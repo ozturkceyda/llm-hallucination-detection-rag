@@ -1,0 +1,13 @@
+# Ham veri depoya konmaz
+data/raw/
+*.jsonl
+data/*.json
+# Ortam ve gizli bilgiler
+.env
+*.key
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+# Büyük ara çıktılar
+*.faiss
+*.index
