@@ -1,7 +1,9 @@
 # Ham veri depoya konmaz
 data/raw/
-*.jsonl
+data/**/*.jsonl
 data/*.json
+# LLM önbelleği (API cevapları; büyük olabilir)
+experiments/cache/
 # Ortam ve gizli bilgiler
 .env
 *.key

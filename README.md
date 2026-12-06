@@ -19,6 +19,9 @@ düzelten agent tabanlı bir doğrulama sistemi; RAG'lı ve RAG'sız yöntemleri
 | `src/retrieval/` | Wikipedia indeksi ve geri getirici |
 | `src/verification/` | İddia çıkarıcı, NLI, LLM yargıç, düzeltici |
 | `src/agent/` | LangGraph hattı |
+| `src/baselines/` | Temel çizgiler: B0 sözcük örtüşmesi, B1 LLM öz-değerlendirme, B2 SelfCheckGPT |
+| `src/llm/` | Groq / Gemini istemcisi (önbellekli, oran sınırına dayanıklı) |
+| `tests/` | Birim testleri (`python -m pytest -q`) |
 | `src/evaluation/` | Metrikler ve istatistik testleri |
 | `experiments/` | Deney ayarları ve sonuçlar (CSV/JSON) |
 | `app/` | Streamlit demosu |
@@ -31,6 +34,29 @@ bash scripts/download_data.sh
 python scripts/ragtruth_halueval_stats.py data/raw   # RAGTruth + HaluEval istatistikleri
 python scripts/halueval_length_baseline.py data/raw/halueval/qa_data.json   # uzunluk yanlılığı
 ```
+
+## Aşama 2: Temel çizgiler
+
+En kolay yol Colab: `notebooks/02_temel_cizgiler.ipynb` dosyasını açın ve hücreleri sırayla çalıştırın.
+Komut satırından:
+
+```bash
+bash scripts/download_data.sh
+python scripts/make_subsets.py                       # sabit seed'li alt kümeler (depoda hazır)
+python scripts/run_baseline.py --method b0_lexical --subset experiments/subsets/ragtruth_dev.json
+python scripts/run_baseline.py --method b0_lexical --subset experiments/subsets/ragtruth_test.json
+python scripts/run_baseline.py --method m1_nli     --subset experiments/subsets/ragtruth_test.json   # GPU önerilir
+GROQ_API_KEY=... python scripts/run_baseline.py --method b1_self_eval --provider groq --model llama-3.1-8b-instant --subset ...
+python scripts/evaluate.py --methods b0_lexical m1_nli b1_self_eval b2_selfcheck
+```
+
+| Alt küme | İçerik | Kullanım |
+| --- | --- | --- |
+| `ragtruth_test.json` | Test'ten görev başına 200 cevap (600) | Raporlanan sonuçlar |
+| `ragtruth_dev.json` | Train'den görev başına 100 cevap (300) | Yalnızca eşik seçimi |
+| `halueval_qa.json` | 300 soru | Deney 2 (RAG'lı / RAG'sız üretim) |
+
+Eşikler dev kümesinde seçilir, test kümesine o haliyle uygulanır; test sonuçlarına bakarak ayar yapılmaz.
 
 ## Kurallar
 - API anahtarları koda veya notebook'a yazılmaz; Colab "Secrets" veya `.env` kullanılır.

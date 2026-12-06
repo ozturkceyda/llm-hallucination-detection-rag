@@ -1,7 +1,12 @@
-# Aşama 2'de sürümler sabitlenecek
-datasets
-pandas
-numpy
-scikit-learn
-matplotlib
-seaborn
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+requests>=2.31
+matplotlib>=3.8
+seaborn>=0.13
+pytest>=8
+# NLI modeli (M1, B2) için; Colab'da hazır gelir:
+torch>=2.1
+transformers>=4.40
+sentencepiece>=0.2
