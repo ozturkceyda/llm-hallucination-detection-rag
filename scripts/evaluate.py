@@ -5,6 +5,8 @@ test'e o haliyle uygulanır. Dev tahmini yoksa 0,5 kullanılır (raporda belirti
 
 Kullanım:
   python scripts/evaluate.py --methods b0_lexical m1_nli b1_self_eval
+  python scripts/evaluate.py --methods b0_lexical m1_nli b1_self_eval b2_selfcheck --tag _small \
+      --test experiments/subsets/ragtruth_test_small.json --dev experiments/subsets/ragtruth_dev_small.json
 Çıktılar: experiments/results/summary.csv ve summary.md
 """
 import argparse
@@ -25,8 +27,14 @@ from src.evaluation import metrics as M  # noqa: E402
 RES = ROOT / "experiments" / "results"
 
 
-def read_preds(path: Path) -> dict:
-    return {json.loads(l)["id"]: json.loads(l) for l in path.open(encoding="utf-8")} if path.exists() else {}
+def read_preds(method: str) -> dict:
+    """Bir yöntemin tüm sonuç dosyalarını birleştirir (ör. küçük alt küme tam kümenin parçasıdır)."""
+    out = {}
+    for path in sorted(RES.glob(f"{method}__*.jsonl")):
+        for line in path.open(encoding="utf-8"):
+            r = json.loads(line)
+            out[r["id"]] = r
+    return out
 
 
 def main() -> None:
@@ -36,6 +44,7 @@ def main() -> None:
     ap.add_argument("--test", default=str(ROOT / "experiments/subsets/ragtruth_test.json"))
     ap.add_argument("--dev", default=str(ROOT / "experiments/subsets/ragtruth_dev.json"))
     ap.add_argument("--bootstrap", type=int, default=1000)
+    ap.add_argument("--tag", default="", help="çıktı dosyası soneki, ör. _small")
     a = ap.parse_args()
 
     test = ragtruth.load_subset(a.raw, a.test)
@@ -44,12 +53,11 @@ def main() -> None:
     pos_rate = y.mean()
     rows, preds_bin = [], {}
     for m in a.methods:
-        pt = read_preds(RES / f"{m}__{Path(a.test).stem}.jsonl")
+        pt = pd_ = read_preds(m)
         missing = [e.id for e in test if e.id not in pt]
         if missing:
             print(f"UYARI: {m} için {len(missing)} test tahmini eksik, atlanıyor.")
             continue
-        pd_ = read_preds(RES / f"{m}__{Path(a.dev).stem}.jsonl")
         dev_ok = all(e.id in pd_ for e in dev)
         thr = M.best_threshold([e.label for e in dev], [pd_[e.id]["score"] for e in dev]) if dev_ok else 0.5
         s = np.array([pt[e.id]["score"] for e in test])
@@ -76,7 +84,7 @@ def main() -> None:
     print(f"\nTest: {len(test)} cevap, halüsinasyon oranı %{100 * pos_rate:.1f}. "
           f"Her şeye 'halüsinasyon' diyen yöntemin F1'i: {ref_f1:.3f}; AUPRC'nin rastgele değeri: {pos_rate:.3f}\n")
     keys = list(dict.fromkeys(k for r in rows for k in r))
-    with (RES / "summary.csv").open("w", newline="", encoding="utf-8") as f:
+    with (RES / f"summary{a.tag}.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
@@ -92,7 +100,7 @@ def main() -> None:
             t = M.mcnemar(y, preds_bin[x], preds_bin[z])
             lines.append(f"- {x} vs {z}: yalnız {x} doğru {t['a_only_correct']}, yalnız {z} doğru "
                          f"{t['b_only_correct']}, p = {t['p_value']:.4f}")
-    (RES / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (RES / f"summary{a.tag}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 

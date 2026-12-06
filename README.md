@@ -46,7 +46,9 @@ python scripts/make_subsets.py                       # sabit seed'li alt kümele
 python scripts/run_baseline.py --method b0_lexical --subset experiments/subsets/ragtruth_dev.json
 python scripts/run_baseline.py --method b0_lexical --subset experiments/subsets/ragtruth_test.json
 python scripts/run_baseline.py --method m1_nli     --subset experiments/subsets/ragtruth_test.json   # GPU önerilir
-GROQ_API_KEY=... python scripts/run_baseline.py --method b1_self_eval --provider groq --model llama-3.1-8b-instant --subset ...
+GROQ_API_KEY=... python scripts/run_baseline.py --method b1_self_eval --provider groq --model qwen/qwen3.8-27b --reasoning-effort none --subset ...
+# B2 (yerel model, küçük alt kümeler; GPU gerekir):
+python scripts/run_baseline.py --method b2_selfcheck --provider local --model Qwen/Qwen2.5-3B-Instruct --samples 3 --subset experiments/subsets/ragtruth_test_small.json
 python scripts/evaluate.py --methods b0_lexical m1_nli b1_self_eval b2_selfcheck
 ```
 

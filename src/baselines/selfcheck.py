@@ -7,8 +7,11 @@ her cümle bu örneklerle NLI modeli ile karşılaştırılır. Model bir bilgiy
 Cümle skoru = örnekler üzerinden ortalama P(çelişki) / (P(çelişki) + P(destekler))
 Cevap skoru = cümle skorlarının en büyüğü (diğer yöntemlerle aynı birleştirme)
 
-Not: Detektör kaynak belgeyi doğrudan görmez; yalnızca modelin kendi tutarlılığına bakar.
+Not: Detektör kaynak belgeyi doğrudan görmez; yalnızca örneklerin tutarlılığına bakar.
 RAGTruth istemleri kaynak belgeyi içerdiği için örnekler o belgeyle üretilir; raporda belirtilmeli.
+Sınırlama: Orijinal cevapları üreten modellere (GPT-4, Llama-2 vb.) erişimimiz olmadığı için örnekler
+başka bir modelle üretilir. Bu, yöntemi "kendi kendini kontrol" yerine "başka bir modelin
+örnekleriyle çapraz kontrol" haline getirir; raporda açıkça yazılmalıdır.
 """
 from __future__ import annotations
 
@@ -18,6 +21,9 @@ from src.verification.nli import NLIScorer
 
 
 def sample_responses(llm: LLMClient, prompt: str, n: int = 5, temperature: float = 1.0) -> list[str]:
+    msgs = [{"role": "user", "content": prompt}]
+    if hasattr(llm, "chat_n"):  # yerel model: n örneği tek seferde üretir
+        return llm.chat_n(msgs, n, temperature=temperature, max_tokens=300)
     return [llm.chat([{"role": "user", "content": prompt}], temperature=temperature, max_tokens=400, sample_index=i)
             for i in range(n)]
 

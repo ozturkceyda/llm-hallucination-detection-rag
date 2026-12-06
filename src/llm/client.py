@@ -23,7 +23,7 @@ PROVIDERS = {
 
 class LLMClient:
     def __init__(self, provider: str, model: str, cache_path: str | Path = "experiments/cache/llm_cache.jsonl",
-                 max_retries: int = 8, min_interval: float = 0.0):
+                 max_retries: int = 8, min_interval: float = 0.0, reasoning_effort: str | None = None):
         if provider not in PROVIDERS:
             raise ValueError(f"Desteklenen sağlayıcılar: {list(PROVIDERS)}")
         cfg = PROVIDERS[provider]
@@ -32,6 +32,9 @@ class LLMClient:
         if not self.api_key:
             raise RuntimeError(f"{cfg['key_env']} ortam değişkeni tanımlı değil (Colab'da Secrets bölümüne ekleyin).")
         self.max_retries, self.min_interval = max_retries, min_interval
+        # Akıl yürüten modellerde (gpt-oss, qwen3) düşünme belirteçleri kotayı hızla tüketir.
+        # Groq'ta qwen için "none" düşünmeyi kapatır; gpt-oss için "low" en ucuz ayardır.
+        self.reasoning_effort = reasoning_effort
         self.cache_path = Path(cache_path)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         self._cache: dict[str, str] = {}
@@ -44,7 +47,8 @@ class LLMClient:
     def chat(self, messages: list[dict], temperature: float = 0.0, max_tokens: int = 512, sample_index: int = 0) -> str:
         """Tek bir cevap döner. Aynı istem için farklı örnekler gerekiyorsa sample_index değiştirilir."""
         key = hashlib.sha256(
-            json.dumps([self.provider, self.model, messages, temperature, max_tokens, sample_index],
+            json.dumps([self.provider, self.model, messages, temperature, max_tokens, sample_index,
+                        self.reasoning_effort],
                        ensure_ascii=False).encode()
         ).hexdigest()
         if key in self._cache:
@@ -57,6 +61,10 @@ class LLMClient:
 
     def _request(self, messages, temperature, max_tokens) -> str:
         body = {"model": self.model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
+            if self.model.startswith("openai/gpt-oss"):
+                body["include_reasoning"] = False
         headers = {"Authorization": f"Bearer {self.api_key}"}
         delay = 2.0
         for attempt in range(self.max_retries):
@@ -76,5 +84,10 @@ class LLMClient:
                 time.sleep(float(r.headers.get("retry-after", delay)))
                 delay = min(delay * 2, 60)
                 continue
-            raise RuntimeError(f"API hatası {r.status_code}: {r.text[:300]}")
+            hint = ""
+            if r.status_code in (400, 404) and "model" in r.text.lower():
+                hint = " -> Model adı geçersiz veya kaldırılmış olabilir; sağlayıcının model listesini kontrol edin."
+            if r.status_code == 401:
+                hint = " -> API anahtarı geçersiz; Colab Secrets'taki anahtarı ve 'Notebook access' ayarını kontrol edin."
+            raise RuntimeError(f"API hatası {r.status_code}: {r.text[:300]}{hint}")
         raise RuntimeError("API çağrısı yeniden denemelere rağmen başarısız oldu (kota dolmuş olabilir).")
