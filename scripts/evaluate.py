@@ -70,7 +70,9 @@ def main() -> None:
         row["f1_ci"] = f"[{lo:.3f}, {hi:.3f}]"
         lo, hi = M.bootstrap_ci(lambda yy, ss: M.ranking_metrics(yy, ss)["auroc"], y, s, a.bootstrap)
         row["auroc_ci"] = f"[{lo:.3f}, {hi:.3f}]"
-        if all(pt[e.id].get("sentences") for e in test if e.response.strip()):
+        # Aralık (span) tahmini veren yöntemler: B0, M1 (cümle skorları), M3 doğrulayıcı (işaretlenen aralıklar).
+        # Doğrulayıcı temiz bulduğu cevaplarda boş liste döner; bu da geçerli bir tahmindir.
+        if all("sentences" in pt[e.id] for e in test) and any(pt[e.id]["sentences"] for e in test):
             gold = [[(st, en) for st, en, _ in e.spans] for e in test]
             pred = [[(x["start"], x["end"]) for x in pt[e.id].get("sentences", []) if x["score"] >= thr] for e in test]
             row |= M.span_f1(gold, pred)

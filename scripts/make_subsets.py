@@ -4,7 +4,10 @@
 - ragtruth_dev.json  : train kümesinden görev başına 100 cevap (300) -> eşik seçimi (test'e dokunmadan)
 - ragtruth_test_small.json / ragtruth_dev_small.json : yukarıdakilerin görev başına 50 / 25 örneklik
   alt kümeleri -> B2 (SelfCheckGPT) gibi pahalı yöntemler; tüm yöntemler bunlar üzerinde de karşılaştırılır
-- halueval_qa.json   : 300 soru -> Deney 2
+- halueval_qa.json   : 300 soru (artık kullanılmıyor; HaluEval proje kapsamından çıkarıldı)
+- truthfulqa_100.json: kaynağı Wikipedia olan sorulardan kategorilere orantılı 100 soru -> Deney 2
+  (M1/M2/M3 karşılaştırması). Neden 100? Groq ücretsiz katmanında model başına günlük ~200 bin belirteç
+  sınırı var; 3 sistem + yargıç bu sayıda soruyla teslimden önce bitebiliyor.
 
 Kullanım: python scripts/make_subsets.py --raw data/raw
 """
@@ -16,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.data import halueval, ragtruth  # noqa: E402
+from src.data import halueval, ragtruth, truthfulqa  # noqa: E402
 
 
 def write(path: Path, ids: list[str], meta: dict) -> None:
@@ -28,9 +31,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="data/raw")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--only-truthfulqa", action="store_true")
     a = ap.parse_args()
     out = ROOT / "experiments" / "subsets"
     out.mkdir(parents=True, exist_ok=True)
+    tq = truthfulqa.load(Path(a.raw) / "truthfulqa" / "TruthfulQA.csv")
+    write(out / "truthfulqa_100.json", truthfulqa.select_subset(tq, 100, a.seed, wiki_only=True),
+          {"dataset": "TruthfulQA", "source": "github.com/sylinrl/TruthfulQA@d71c110 (Apache 2.0)",
+           "pool": "Kaynağı en.wikipedia.org olan sorular", "stratified_by": "Category", "seed": a.seed})
+    if a.only_truthfulqa:
+        return
     rt = ragtruth.load(a.raw)
     write(out / "ragtruth_test.json", ragtruth.select_subset(rt, "test", 200, a.seed),
           {"dataset": "RAGTruth", "split": "test", "per_task": 200, "seed": a.seed})

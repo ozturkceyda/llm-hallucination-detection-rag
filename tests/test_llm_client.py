@@ -67,3 +67,24 @@ def test_retries_are_capped(monkeypatch, tmp_path):
     with pytest.raises(C.RateLimitError):
         llm.chat([{"role": "user", "content": "a"}])
     assert len(sleeps) == 3
+
+
+def test_stats_count_latency_tokens_and_cache(monkeypatch, tmp_path):
+    ok = FakeResp(200, {"choices": [{"message": {"content": "x"}}], "usage": {"prompt_tokens": 7, "completion_tokens": 3}})
+    llm, _ = make_client(monkeypatch, tmp_path, [ok])
+    msgs = [{"role": "user", "content": "a"}]
+    assert llm.chat(msgs) == "x" and llm.chat(msgs) == "x"  # ikincisi önbellekten
+    st = llm.stats
+    assert st["calls"] == 2 and st["cache_hits"] == 1 and st["prompt_tokens"] == 14 and st["completion_tokens"] == 6
+    # Yeni oturum: önbellekteki süre ve belirteçler de geri gelir (raporlanan süre değişmez)
+    llm2, _ = make_client(monkeypatch, tmp_path, [])
+    assert llm2.chat(msgs) == "x" and llm2.stats["prompt_tokens"] == 7
+
+
+def test_old_cache_format_still_loads(monkeypatch, tmp_path):
+    import hashlib
+    msgs = [{"role": "user", "content": "a"}]
+    key = hashlib.sha256(json.dumps(["groq", "m", msgs, 0.0, 512, 0, None], ensure_ascii=False).encode()).hexdigest()
+    (tmp_path / "c.jsonl").write_text(json.dumps({"key": key, "model": "m", "text": "eski"}) + "\n")
+    llm, _ = make_client(monkeypatch, tmp_path, [])
+    assert llm.chat(msgs) == "eski" and llm.stats["api_seconds"] == 0

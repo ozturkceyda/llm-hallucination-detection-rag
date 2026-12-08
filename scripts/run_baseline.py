@@ -5,6 +5,7 @@ Yöntemler:
   b1_self_eval LLM öz-değerlendirme, kanıtsız (API anahtarı gerekir)
   b2_selfcheck SelfCheckGPT-NLI (API anahtarı + NLI modeli gerekir)
   m1_nli       NLI doğrulayıcı, kanıtlı (NLI modeli gerekir, GPU önerilir)
+  m3_verifier  M3'ün Verification Agent'ı tek başına, kanıtlı (API anahtarı gerekir)
 
 Örnek:
   python scripts/run_baseline.py --method m1_nli --subset experiments/subsets/ragtruth_test.json
@@ -26,7 +27,8 @@ from src.data import ragtruth  # noqa: E402
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["b0_lexical", "b1_self_eval", "b2_selfcheck", "m1_nli"])
+    ap.add_argument("--method", required=True, choices=["b0_lexical", "b1_self_eval", "b2_selfcheck", "m1_nli",
+                                                            "m3_verifier"])
     ap.add_argument("--subset", required=True)
     ap.add_argument("--raw", default="data/raw")
     ap.add_argument("--out", default=None)
@@ -54,7 +56,7 @@ def main() -> None:
         return
 
     llm = nli = None
-    if a.method in ("b1_self_eval", "b2_selfcheck"):
+    if a.method in ("b1_self_eval", "b2_selfcheck", "m3_verifier"):
         if not a.model:
             sys.exit("--model gerekli (ör. Groq için qwen/qwen3.8-27b, yerel için Qwen/Qwen2.5-3B-Instruct)")
         if a.provider == "local":
@@ -94,6 +96,9 @@ def _run(a, examples, out, llm, nli) -> None:
             elif a.method == "m1_nli":
                 from src.verification.nli import score_response
                 r = score_response(nli, e.context, e.response)
+            elif a.method == "m3_verifier":
+                from src.agent.verifier import verify_ragtruth
+                r = verify_ragtruth(llm, e.task, e.question, e.context, e.response)
             elif a.method == "b1_self_eval":
                 from src.baselines.self_eval import self_eval
                 r = self_eval(llm, e.task, e.question, e.response)

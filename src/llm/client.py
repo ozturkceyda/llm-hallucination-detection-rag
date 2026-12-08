@@ -96,12 +96,24 @@ class LLMClient:
         self.reasoning_effort = reasoning_effort
         self.cache_path = Path(cache_path)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        self._cache: dict[str, str] = {}
+        self._cache: dict[str, dict] = {}
         if self.cache_path.exists():
             for line in self.cache_path.open(encoding="utf-8"):
                 r = json.loads(line)
-                self._cache[r["key"]] = r["text"]
+                self._cache[r["key"]] = r
         self._last = 0.0
+        # Sayaçlar: yanıt süresi ve maliyet ölçümü için. api_seconds yalnızca başarılı isteklerin
+        # süresidir (oran sınırı beklemeleri hariç). Önbellekten gelen cevaplarda ilk ölçülen süre eklenir,
+        # böylece Colab yeniden başlatılsa da raporlanan süre değişmez.
+        self.stats = {"calls": 0, "cache_hits": 0, "api_seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
+
+    def _count(self, rec: dict, hit: bool) -> None:
+        self.stats["calls"] += 1
+        self.stats["cache_hits"] += int(hit)
+        self.stats["api_seconds"] += float(rec.get("latency") or 0.0)
+        usage = rec.get("usage") or {}
+        self.stats["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
+        self.stats["completion_tokens"] += int(usage.get("completion_tokens") or 0)
 
     def chat(self, messages: list[dict], temperature: float = 0.0, max_tokens: int = 512, sample_index: int = 0) -> str:
         """Tek bir cevap döner. Aynı istem için farklı örnekler gerekiyorsa sample_index değiştirilir."""
@@ -111,14 +123,18 @@ class LLMClient:
                        ensure_ascii=False).encode()
         ).hexdigest()
         if key in self._cache:
-            return self._cache[key]
-        text = self._request(messages, temperature, max_tokens)
-        self._cache[key] = text
+            rec = self._cache[key]
+            self._count(rec, hit=True)
+            return rec["text"]
+        text, latency, usage = self._request(messages, temperature, max_tokens)
+        rec = {"key": key, "model": self.model, "text": text, "latency": round(latency, 3), "usage": usage}
+        self._cache[key] = rec
+        self._count(rec, hit=False)
         with self.cache_path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps({"key": key, "model": self.model, "text": text}, ensure_ascii=False) + "\n")
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         return text
 
-    def _request(self, messages, temperature, max_tokens) -> str:
+    def _request(self, messages, temperature, max_tokens) -> tuple[str, float, dict]:
         body = {"model": self.model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
         if self.reasoning_effort:
             body["reasoning_effort"] = self.reasoning_effort
@@ -130,7 +146,7 @@ class LLMClient:
             wait = self.min_interval - (time.time() - self._last)
             if wait > 0:
                 time.sleep(wait)
-            self._last = time.time()
+            self._last = t0 = time.time()
             try:
                 r = requests.post(f"{self.base_url}/chat/completions", json=body, headers=headers, timeout=120)
             except requests.RequestException:
@@ -138,7 +154,9 @@ class LLMClient:
                 delay = min(delay * 2, 60)
                 continue
             if r.status_code == 200:
-                return r.json()["choices"][0]["message"]["content"] or ""
+                data = r.json()
+                usage = {k: v for k, v in (data.get("usage") or {}).items() if k in ("prompt_tokens", "completion_tokens")}
+                return data["choices"][0]["message"]["content"] or "", time.time() - t0, usage
             if r.status_code == 429:
                 daily, wait, msg = describe_429(r.headers, r.text)
                 if daily:

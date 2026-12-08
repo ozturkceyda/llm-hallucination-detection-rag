@@ -10,3 +10,7 @@ pytest>=8
 torch>=2.1
 transformers>=4.40
 sentencepiece>=0.2
+# Deney 2 (M1/M2/M3): ajan akışı, geri getirici
+langgraph>=1.0
+faiss-cpu>=1.8
+sentence-transformers>=3.0
