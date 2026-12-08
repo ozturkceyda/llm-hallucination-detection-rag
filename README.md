@@ -107,6 +107,28 @@ turu ve düzeltme), yargıç 4 çağrı (M1, M2, M3 ve M3 taslağı; aynı metin
 örneklem (güven aralıkları bu yüzden raporlanır); yargıç bir LLM'dir (insan değerlendirmesi değil), bu yüzden benzerlik
 ölçütüyle çapraz kontrol edilir; Wikipedia sayfaları TruthfulQA'nın yazıldığı 2021'den bu yana değişmiş olabilir.
 
+## Demo (Streamlit)
+
+Colab'da `notebooks/04_demo.ipynb` dosyasını açıp **Tümünü çalıştır**; en alttaki `https://...trycloudflare.com` bağlantısını açın.
+Yerelde: `GROQ_API_KEY=... streamlit run app/streamlit_app.py`.
+
+- Soru M3 ile cevaplanır; ajan adımları canlı görünür.
+- Cevaptaki her iddia renklendirilir: yeşil = doğru (kaynakla destekleniyor), kırmızı = yanlış (kaynakla çelişiyor),
+  gri = doğrulanamadı. Her iddianın dayandığı Wikipedia parçası gösterilir.
+- Güvenilirlik skoru (0-100) = 100 x (1 - Verification Agent'ın halüsinasyon skoru); düzeltilmiş cevap ve düzeltme öncesi taslak.
+- Aynı soru M1 ve M2 ile de cevaplanır, üçü aynı doğrulayıcıyla yan yana karşılaştırılır.
+- Demoda bilgi kaynağı canlı Wikipedia aramasıyla büyüyen bir havuzdur (`app/demo_core.py: LiveWikiIndex`); M1/M2/M3 kodu
+  deneydekiyle aynıdır. Groq ücretsiz anahtarı yeterlidir; bir soru tüm seçeneklerle ~6-9 LLM çağrısı harcar.
+
+## Rapor ve sunum
+
+- `report/rapor.md`: raporun tamamı (giriş, literatür, veri, yöntem, sonuçlar, tartışma, kaynakça).
+- `python scripts/build_report.py`: sonuç tablolarını ve grafiklerini deney çıktılarından üretip rapordaki
+  `<!-- OTO:... -->` bölümlerine yazar (`--docx` ile Word dosyası da üretir; pandoc gerekir). Sonuç yoksa sayı uydurmaz,
+  "sonuçlar henüz yok" yazar.
+- `report/sonuc_tablolari.md`: bütün sonuç tabloları tek dosyada (03 notebook'u her çalıştırmada günceller).
+- `report/sunum_taslagi.md`: 12 slaytlık sunum taslağı ve konuşmacı notları.
+
 ## Klasör yapısı
 | Klasör | İçerik |
 | --- | --- |
@@ -121,7 +143,7 @@ turu ve düzeltme), yargıç 4 çağrı (M1, M2, M3 ve M3 taslağı; aynı metin
 | `tests/` | Birim testleri (`python -m pytest -q`) |
 | `src/evaluation/` | Metrikler, istatistik testleri, TruthfulQA yargıcı |
 | `experiments/` | Deney ayarları ve sonuçlar (CSV/JSON) |
-| `app/` | Streamlit demosu |
+| `app/` | Streamlit demosu (`streamlit_app.py` arayüz, `demo_core.py` arka uç) |
 | `report/` | Rapor ve sunum grafikleri |
 | `scripts/` | Yardımcı betikler (Aşama 1 veri analizi dahil) |
 

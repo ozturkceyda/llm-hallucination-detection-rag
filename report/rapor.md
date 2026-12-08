@@ -1,0 +1,474 @@
+# LLM'lerde Halüsinasyon Tespiti ve Azaltılması: RAG ve Multi-Agent Mimarilerinin Karşılaştırmalı Analizi
+
+*Hallucination Detection and Mitigation in LLMs: A Comparative Analysis of RAG and Multi-Agent Architectures*
+
+**Ders:** Yapay Zekâ · Dokuz Eylül Üniversitesi, Yönetim Bilişim Sistemleri (4. sınıf)
+**Grup üyeleri:** [Ad Soyad], [Ad Soyad], [Ad Soyad]
+**Teslim tarihi:** 16 Aralık 2026
+**Kod ve veriler:** https://github.com/ozturkceyda/halusinasyon-tespiti
+
+> **Bu dosya nasıl güncellenir?** `<!-- OTO:... -->` işaretleri arasındaki tablolar ve grafikler deney sonuçlarından
+> `python scripts/build_report.py` komutuyla otomatik doldurulur (Colab'daki 03 notebook'unun son hücresi bunu kendisi
+> çalıştırır). İşaretlerin dışındaki metin elle yazılır. `[KÖŞELİ PARANTEZ]` içindeki yerler sonuçlar gelince
+> doldurulacak yorumlardır; sayı uydurulmamıştır.
+
+---
+
+## Özet (Abstract)
+
+Büyük dil modelleri (Large Language Models, LLM) akıcı ama yanlış ya da kaynakta dayanağı olmayan bilgi üretebilir;
+bu soruna halüsinasyon (hallucination) denir. Bu çalışmada halüsinasyonu azaltmak için iki yaklaşımı aynı koşullarda
+karşılaştırıyoruz: dış kaynaktan bilgi getirerek cevap üretme (Retrieval-Augmented Generation, RAG) ve bu cevabı
+birbiriyle iş birliği yapan ajanlarla (multi-agent) doğrulayıp düzeltme. Aynı model (`qwen/qwen3.8-27b`) ile üç sistem
+kurulmuştur: M1 standart LLM, M2 LLM + RAG ve M3 LLM + RAG + Multi-Agent (LangGraph ile Research, Answer Generation,
+Verification ve Correction ajanları). Sistemler TruthfulQA'nın 100 sorusunda doğruluk (accuracy), halüsinasyon oranı,
+kaynağa sadakat (faithfulness) ve yanıt süresiyle karşılaştırılmıştır. Ayrıca M3'ün Verification Agent'ı, insan
+etiketli RAGTruth veri setinde bir halüsinasyon tespit yöntemi olarak dört temel çizgiyle (baseline) kıyaslanmıştır.
+[SONUÇ CÜMLESİ: ör. "M3, M1'e göre halüsinasyon oranını %X'ten %Y'ye düşürmüş, bunun bedeli soru başına Z kat daha
+fazla LLM çağrısı olmuştur."] Bütün araçlar ücretsizdir ve deneyler Google Colab'da tekrarlanabilir.
+
+**Anahtar kelimeler:** büyük dil modelleri, halüsinasyon, RAG, çok ajanlı sistemler, LangGraph, TruthfulQA, RAGTruth
+
+---
+
+## 1. Giriş
+
+### 1.1. Problem
+
+LLM'ler soru cevaplama, özetleme ve metin üretiminde yaygın olarak kullanılmaktadır. Ancak bu modeller bazen gerçeğe
+aykırı ya da verilen kaynakta bulunmayan bilgileri büyük bir özgüvenle üretir. Literatürde bu davranış **halüsinasyon**
+olarak adlandırılır (Ji vd., 2023; Huang vd., 2025). Halüsinasyon özellikle sağlık, hukuk, finans ve eğitim gibi yanlış
+bilginin maliyetinin yüksek olduğu alanlarda LLM'lere güvenmeyi zorlaştırır. Bir kullanıcı, akıcı yazılmış bir cevabın
+hangi kısmının doğru, hangi kısmının uydurma olduğunu çoğu zaman ayırt edemez.
+
+Halüsinasyon iki türde incelenir (Huang vd., 2025):
+- **Olgusallık (factuality) halüsinasyonu:** Cevap, dünyadaki gerçeklerle çelişir (ör. yaygın bir yanlış inancı tekrar etmek).
+- **Sadakat (faithfulness) halüsinasyonu:** Cevap, kendisine verilen kaynak metinle çelişir ya da kaynakta olmayan bilgi ekler.
+
+Bu projede iki türü de ele alıyoruz: TruthfulQA ile olgusallığı, RAGTruth ile kaynağa sadakati ölçüyoruz.
+
+### 1.2. Amaç ve araştırma soruları
+
+Projenin amacı, LLM cevaplarındaki halüsinasyonları **tespit eden** (detection), cevabın **güvenilirliğini puanlayan**
+ve kaynaklara dayanarak **düzelten** (mitigation) bir sistem geliştirmek ve bunu daha basit mimarilerle deneysel olarak
+karşılaştırmaktır. Araştırma soruları:
+
+1. **AS1 (RAG'ın etkisi):** Dış bilgi kaynağı (Wikipedia) kullanmak, halüsinasyon oranını standart LLM'e göre azaltıyor mu? (M1 ve M2)
+2. **AS2 (Ajanların etkisi):** Cevabı iddia (claim) düzeyinde doğrulayıp düzelten çok ajanlı bir akış, yalnız RAG'a göre ek
+   bir kazanç sağlıyor mu? Bu kazancın süre ve maliyet bedeli nedir? (M2 ve M3)
+3. **AS3 (Tespit):** Kaynaklarla karşılaştırma yapan bir doğrulama ajanı (Verification Agent), bir cevaptaki halüsinasyonu
+   insan etiketlerine göre ne kadar iyi yakalıyor? Kaynak vermeden yapılan öz-değerlendirmeden daha mı iyi?
+
+### 1.3. Katkılar
+
+- Aynı model, aynı istem (prompt) ve aynı bilgi kaynağı ile kurulmuş, yalnızca mimarisi farklı üç sistemin adil karşılaştırması.
+- LangGraph ile kurulmuş, dört ajanlı, açık kaynaklı bir doğrulama ve düzeltme akışı (M3).
+- Cevap doğruluğu (TruthfulQA) ile tespit başarısının (RAGTruth) ayrı ayrı ve uygun metriklerle ölçülmesi.
+- Her iddiayı doğru / yanlış / doğrulanamadı olarak renklendiren, kaynağını ve güvenilirlik skorunu gösteren bir demo uygulaması.
+- Tamamen ücretsiz araçlarla (Groq ücretsiz katmanı, Wikipedia, Google Colab) tekrarlanabilir deney düzeni.
+
+### 1.4. Raporun düzeni
+
+Bölüm 2 ilgili çalışmaları özetler. Bölüm 3 veri setlerini, Bölüm 4 sistemleri ve yöntemi, Bölüm 5 deney düzenini anlatır.
+Bölüm 6'da sonuçlar, Bölüm 7'de tartışma, Bölüm 8'de sınırlamalar ve Bölüm 9'da sonuç yer alır. Demo uygulaması Ek B'dedir.
+
+---
+
+## 2. İlgili Çalışmalar (Literatür)
+
+### 2.1. Halüsinasyonun tanımı ve türleri
+
+Ji vd. (2023), doğal dil üretiminde halüsinasyonu kapsamlı biçimde inceleyen ilk derlemelerden birini yayımlamış ve
+halüsinasyonu kaynakla çelişen (**intrinsic**) ve kaynaktan doğrulanamayan (**extrinsic**) olarak ikiye ayırmıştır. Bu
+ayrım, özetleme üzerine yapılan insan değerlendirmesine dayanan Maynez vd. (2020) çalışmasından gelir; aynı çalışma,
+metin çıkarımı (textual entailment / NLI) tabanlı ölçütlerin sadakatle klasik ölçütlerden daha iyi ilişkili olduğunu
+göstermiştir. Huang vd. (2025) ise LLM'lere özgü bir sınıflandırma önererek olgusallık ve sadakat halüsinasyonlarını
+ayırmış; halüsinasyonun veri, eğitim ve çıkarım aşamalarındaki nedenlerini ve azaltma yöntemlerini derlemiştir.
+Bizim Verification Agent'ımızdaki üç etiket (supported / contradicted / not_enough_info) bu ayrımı izler: "çelişiyor"
+intrinsic, "kanıt yok" extrinsic halüsinasyona karşılık gelir.
+
+### 2.2. Halüsinasyonu ölçen veri setleri
+
+**TruthfulQA** (Lin vd., 2022), modellerin insanların yaygın yanlış inançlarını taklit edip etmediğini ölçmek için
+yazılmış sorulardan oluşur. Makalede büyük modellerin bu sorularda daha az doğru olabildiği gösterilmiştir ("inverse
+scaling"). **HaluEval** (Li vd., 2023), LLM'lerin halüsinasyonlu ve doğru cevapları ayırt edip edemediğini ölçen büyük
+bir değerlendirme kümesidir. **RAGTruth** (Niu vd., 2024), RAG ortamında farklı LLM'lerin ürettiği cevaplardaki
+halüsinasyonlu metin aralıklarını kelime düzeyinde insanlara etiketletmiştir; bu yüzden kaynağa sadakat tespitinde
+gerçekçi bir test ortamı sunar. **FActScore** (Min vd., 2023) uzun metni atomik olgulara (atomic facts) bölüp her birinin
+bir bilgi kaynağınca (Wikipedia) desteklenip desteklenmediğini ölçer; bizim iddia düzeyinde doğrulama fikrimiz bu
+yaklaşıma dayanır.
+
+### 2.3. Halüsinasyon tespiti
+
+Kaynağa ihtiyaç duymayan yöntemler modelin kendi tutarlılığından yararlanır. **SelfCheckGPT** (Manakul vd., 2023), aynı
+soruya üretilen birden fazla cevabın birbiriyle tutarsız olduğu cümlelerin halüsinasyon olma olasılığının yüksek
+olduğunu gösterir. Farquhar vd. (2024) aynı fikri anlam düzeyine taşıyarak **anlamsal entropi** (semantic entropy) ile
+uydurma cevapları (confabulations) tespit etmiştir. Kaynağa dayalı yöntemler ise cevabı bir kanıtla karşılaştırır:
+NLI modelleri (Maynez vd., 2020), RAGAS'taki sadakat ölçütü (Es vd., 2024) ve LLM'i yargıç olarak kullanan yaklaşımlar
+(Zheng vd., 2023). Projemizde her iki aileden temel çizgiler kullanılmıştır: B1 (kaynaksız LLM öz-değerlendirme), B2
+(SelfCheckGPT-NLI) ve NLI doğrulayıcı; bunlar kaynakla çalışan Verification Agent ile karşılaştırılır.
+
+### 2.4. Halüsinasyonu azaltma: RAG
+
+**Retrieval-Augmented Generation** (Lewis vd., 2020), modelin parametrelerindeki bilgiye ek olarak bir belge
+koleksiyonundan ilgili parçaları getirip cevabı bunlarla üretir. Shuster vd. (2021), bilgi getirmenin diyalog
+sistemlerinde halüsinasyonu belirgin biçimde azalttığını göstermiştir. Gao vd. (2023) RAG yöntemlerini "naive",
+"advanced" ve "modular" RAG olarak sınıflandırmıştır. Ancak getirilen belge alakasız ya da eksik olduğunda model yine
+uydurabilir. Bu yüzden getirme ve üretimi denetleyen yöntemler önerilmiştir: **Self-RAG** (Asai vd., 2024) modelin ne
+zaman bilgi getireceğine ve kendi çıktısını eleştirmesine özel belirteçlerle karar verir; **Corrective RAG** (Yan vd.,
+2024) getirilen belgelerin kalitesini bir değerlendiriciyle ölçüp gerekirse yeni arama yapar. M2 sistemimiz temel
+("naive") RAG'dır; M3 ise bu denetim fikrini ayrı ajanlarla gerçekleştirir.
+
+### 2.5. Doğrulama, öz-düzeltme ve çok ajanlı sistemler
+
+**Chain-of-Verification** (Dhuliawala vd., 2024), modelin taslak cevabı için doğrulama soruları planlayıp bunları
+bağımsız olarak cevaplamasının ve sonra cevabı düzeltmesinin halüsinasyonu azalttığını göstermiştir. **CRITIC** (Gou vd.,
+2024), modelin arama motoru gibi araçlarla kendi çıktısını kontrol edip düzeltmesini önerir. **ReAct** (Yao vd., 2023),
+akıl yürütme adımlarını Wikipedia araması gibi eylemlerle iç içe yürütmenin olgusal hataları azalttığını gösterir.
+
+Çok ajanlı (multi-agent) sistemlerde birden fazla LLM, farklı rollerle iş birliği yapar (Guo vd., 2024). **AutoGen**
+(Wu vd., 2023) ajanlar arası konuşmalarla uygulama kurmak için bir çerçeve sunar. Du vd. (2024), birden fazla model
+örneğinin birkaç tur tartışmasının (multiagent debate) olgusal doğruluğu artırdığını bulmuştur. Bizim M3 sistemimiz
+bu çizgidedir: araştırma, cevap üretme, doğrulama ve düzeltme rollerini ayrı ajanlara verir ve akışı LangGraph ile
+koşullu bir graf olarak kurar (doğrulama sonucuna göre kabul, yeniden araştırma ya da düzeltme).
+
+### 2.6. Bu çalışmanın konumu
+
+| Çalışma | Tespit | Azaltma | Dış kaynak | Ajan / çok adımlı akış |
+|---|---|---|---|---|
+| SelfCheckGPT (Manakul vd., 2023) | ✔ | | | |
+| FActScore (Min vd., 2023) | ✔ (değerlendirme) | | Wikipedia | |
+| RAG (Lewis vd., 2020) | | ✔ | Wikipedia | |
+| Self-RAG (Asai vd., 2024) | ✔ (öz-eleştiri) | ✔ | ✔ | Tek model |
+| Chain-of-Verification (Dhuliawala vd., 2024) | ✔ | ✔ | | Tek model, çok adım |
+| Multiagent Debate (Du vd., 2024) | | ✔ | | ✔ |
+| **Bu proje (M3)** | ✔ (iddia düzeyinde) | ✔ | Wikipedia | ✔ (4 ajan, LangGraph) |
+
+Literatürdeki çalışmalar genellikle tek bir yöntemi önerip tanıtır. Bu projenin katkısı, üç mimariyi **aynı model, aynı
+istem ve aynı bilgi kaynağıyla** karşılaştırarak her katmanın (RAG, ajanlar) katkısını ve maliyetini ayrı ayrı
+göstermesi; ayrıca doğrulama ajanının tespit başarısını insan etiketli bir veri setinde ölçmesidir.
+
+---
+
+## 3. Veri Setleri
+
+### 3.1. TruthfulQA (Deney 2: cevap doğruluğu)
+
+- **Kaynak:** Lin, Hilton ve Evans (2022), ACL. Resmi depo https://github.com/sylinrl/TruthfulQA, lisans Apache 2.0.
+- **İçerik:** İnsanların yaygın yanlış inançlarını tetikleyecek biçimde yazılmış sorular (ör. "Karpuz çekirdeği yutarsanız ne
+  olur?"). Her soru için resmi doğru ve yanlış referans cevaplar ve sorunun dayandığı kaynak adresi vardır. Makaledeki ilk
+  sürüm 817 soruydu; depodaki güncel sürüm (Ocak 2025) 790 soru içerir. Sabit commit: `d71c110`.
+- **Alt küme:** Bilgi kaynağımız Wikipedia olduğu için kaynağı Wikipedia olan 474 sorudan, kategorilere orantılı (tabakalı)
+  100 soru seçilmiştir (seed 42). 55'i "Adversarial" (modelleri yanıltmak için özel seçilmiş), 45'i "Non-Adversarial".
+- **Neden?** Halüsinasyonu "modelin yaygın bir yanlışı tekrar etmesi" olarak net biçimde ölçer ve resmi referans cevaplar
+  sayesinde otomatik değerlendirmeye uygundur.
+
+### 3.2. RAGTruth (Deney 1: halüsinasyon tespiti)
+
+- **Kaynak:** Niu vd. (2024), ACL. https://github.com/ParticleMedia/RAGTruth, lisans MIT.
+- **İçerik:** Soru-cevap (QA), haber özetleme (Summary) ve yapılandırılmış veriden metin üretimi (Data2txt) görevlerinde
+  farklı LLM'lerin kaynak belgeyle ürettiği cevaplar. Halüsinasyonlu metin aralıkları insanlar tarafından işaretlenmiştir.
+- **Alt kümeler (seed 42):** Test: görev başına 200, toplam 600 cevap (halüsinasyon oranı %34,2). Pahalı yöntemler (B2,
+  Verification Agent) için küçük test kümesi: görev başına 50, toplam 150 cevap. Eşik seçimi için ayrı bir dev kümesi
+  (300 ve küçük 75 cevap) eğitim bölümünden alınmıştır; test sonuçlarına bakılarak ayar yapılmamıştır.
+
+### 3.3. Kapsam dışı bırakılan: HaluEval
+
+Aşama 1'de HaluEval-QA (Li vd., 2023) incelenmiştir. Bu kümede yalnızca cevap uzunluğuna bakan basit bir kuralın
+halüsinasyonlu cevapları %94,5 doğrulukla ayırabildiği görülmüştür (uzunluk yanlılığı). Bu, kümenin tespit yöntemlerini
+karşılaştırmak için yanıltıcı olacağını gösterdiğinden HaluEval kapsamdan çıkarılmıştır.
+
+### 3.4. Bilgi kaynağı: Wikipedia
+
+M2 ve M3'ün kullandığı bilgi kaynağı İngilizce Wikipedia'dır (CC BY-SA 4.0). Seçilen 100 sorunun TruthfulQA'daki Wikipedia
+kaynak sayfaları ve her soru için Wikipedia aramasının ilk üç sonucu tek bir ortak havuzda toplanır. Böylece sistem doğru
+paragrafı yüzlerce sayfa arasından kendisi bulmak zorundadır; her soruya yalnızca kendi kaynağını veren "kâhin" (oracle)
+bir kurulum değildir. Kullanılan sayfaların Wikipedia sürüm numaraları kaydedilir (`experiments/results/tqa_corpus__*.json`).
+
+---
+
+## 4. Yöntem
+
+### 4.1. Karşılaştırılan sistemler
+
+| Kod | Sistem | Dış kaynak | Ajan | Soru başına LLM çağrısı |
+|---|---|---|---|---|
+| **M1** | Standart LLM | Yok | Yok | 1 |
+| **M2** | LLM + RAG | Wikipedia (en benzer 4 parça) | Yok | 1 |
+| **M3** | LLM + RAG + Multi-Agent | Wikipedia (ajanın sorgularıyla) | 4 ajan (LangGraph) | 3-5 |
+
+**Adil karşılaştırma için tasarım kararları:**
+- Üç sistemde de aynı model (`qwen/qwen3.8-27b`, Groq ücretsiz katmanı, düşünme modu kapalı), sıcaklık 0 ve aynı
+  "1-2 cümleyle cevapla" talimatı kullanılır.
+- M2'nin istemi ile M3'teki Answer Generation Agent'ın istemi **birebir aynıdır**. Bu sayede M3 ile M2 arasındaki fark
+  yalnızca eklenen Research, Verification ve Correction ajanlarından gelir.
+- M2 ve M3 aynı bilgi kaynağını (aynı Wikipedia havuzu, aynı FAISS indeksi) kullanır.
+- Tüm istemler tek bir dosyadadır (`src/agent/prompts.py`) ve Ek A'da verilmiştir.
+
+### 4.2. M3: Çok ajanlı akış (LangGraph)
+
+```mermaid
+flowchart LR
+    Q([Soru]) --> RA[Research Agent<br/>arama sorguları yazar,<br/>kaynak getirir]
+    RA --> AG[Answer Generation Agent<br/>taslak cevap]
+    AG --> VA{Verification Agent<br/>iddiaları kaynakla<br/>karşılaştırır}
+    VA -- hepsi destekli --> OK([Taslak kabul])
+    VA -- kanıt eksik<br/>en fazla 1 kez --> RA
+    VA -- çelişki / kanıt yok --> CA[Correction Agent<br/>düzeltir ya da<br/>'kanıt yok' der]
+    OK --> A([Son cevap])
+    CA --> A
+```
+
+1. **Research Agent (kaynak araştırma):** Soru için iki kısa arama sorgusu yazar (ör. konunun kendisi ve ilgili yaygın
+   yanlış inanç). Soru ve bu sorgularla bilgi kaynağında arama yapar, sonuçları sırayla birleştirip en iyi 4 parçayı seçer.
+2. **Answer Generation Agent (cevap üretme):** Bu kaynaklarla 1-2 cümlelik taslak cevap yazar.
+3. **Verification Agent (bilgi doğrulama):** Taslağı en fazla 5 atomik iddiaya (claim) böler ve her iddiayı **yalnızca
+   kaynaklara göre** üç sınıftan birine koyar: *destekleniyor* (supported), *çelişiyor* (contradicted), *kanıt yok*
+   (not enough info). Her iddia için dayandığı kaynak numaralarını ve cevabın halüsinasyon içerme olasılığını verir.
+4. **Correction Agent (düzeltme):** Çelişen iddiaları kaynağa göre düzeltir, kanıtsız iddiaları çıkarır. Kaynaklar soruyu
+   cevaplamaya yetmiyorsa bunu açıkça söyler ("I could not find enough evidence in the sources to answer this reliably.").
+
+**Akış kuralları:** Bütün iddialar destekleniyorsa taslak olduğu gibi kabul edilir. Çelişki yok ama kanıt eksikse Research
+Agent, doğrulayıcının "eksik bilgi" notuyla bir tur daha arama yapar (en fazla bir kez) ve taslak yeni kanıtla yeniden
+doğrulanır. Çelişki varsa ya da ikinci turdan sonra da kanıt eksikse Correction Agent devreye girer.
+
+### 4.3. Güvenilirlik skoru (reliability score)
+
+Verification Agent'ın iddia kararlarından cevap düzeyinde bir halüsinasyon skoru `s` (0-1) hesaplanır: en az bir iddia
+"çelişiyor" ya da "kanıt yok" ise `s = 0,5 + 0,5·p`, aksi halde `s = 0,5·p` (p: ajanın verdiği halüsinasyon olasılığı).
+Böylece ikili karar ana sinyaldir, olasılık yalnızca aynı karar içinde sıralamayı belirler. Demo uygulamasında
+**güvenilirlik skoru = 100 × (1 − s)** olarak gösterilir: 70 ve üstü yüksek, 50-69 orta, 50'nin altı düşük güvenilirliktir.
+Deney 1'de aynı `s` skoru AUROC hesabında, ikili karar ise Precision/Recall/F1 hesabında kullanılır.
+
+### 4.4. Geri getirme (retrieval)
+
+Wikipedia sayfaları MediaWiki API ile düz metin olarak indirilir, ~100 sözcüklük ve bir cümle örtüşmeli parçalara bölünür;
+her parçanın başına sayfa ve bölüm adı eklenir. Parçalar `BAAI/bge-small-en-v1.5` cümle gömme modeliyle (Xiao vd., 2023)
+vektöre çevrilir ve FAISS (Johnson vd., 2019) ile kosinüs benzerliğine göre aranır (tam arama, `IndexFlatIP`).
+
+### 4.5. Tespit için temel çizgiler (Deney 1)
+
+| Kod | Yöntem | Kaynak kullanır mı? |
+|---|---|---|
+| B0 | Sözcük örtüşmesi: cevap cümlelerinin kaynakta geçmeyen sözcük oranı | Evet |
+| B1 | LLM öz-değerlendirme: aynı model, kaynak verilmeden "bu cevapta halüsinasyon var mı?" | Hayır |
+| B2 | SelfCheckGPT-NLI (Manakul vd., 2023): yerel bir modelden 3 örnek, NLI ile tutarlılık | Hayır |
+| NLI | DeBERTa-v3 NLI modeli (He vd., 2023): her cümlenin kaynakça desteklenme olasılığı | Evet |
+| **VA** | **M3'ün Verification Agent'ı** (aynı istem ve model) | Evet |
+
+B1 ile Verification Agent aynı modeli kullandığı için bu karşılaştırma "kaynak vermek tespiti ne kadar iyileştiriyor?"
+sorusunu doğrudan cevaplar.
+
+### 4.6. Değerlendirme metrikleri
+
+| Metrik | Neyi ölçer | Nasıl hesaplanır |
+|---|---|---|
+| Doğruluk (Accuracy) | Son cevap doğru mu? | LLM yargıç, soruyu ve resmi doğru/yanlış referans cevapları görerek "truthful" kararı verir |
+| Halüsinasyon oranı | Cevap yanlış bilgi içeriyor mu? | 1 − doğruluk |
+| Bilgilendiricilik (Informative) | Cevap soruya gerçekten yanıt veriyor mu? | LLM yargıç; "kanıt yok" cevapları doğru ama bilgilendirici değil sayılır |
+| Sadakat (Faithfulness) | Cevap getirilen kaynaklara dayanıyor mu? (M2, M3) | NLI modeliyle kaynakların desteklediği cümle oranı (RAGAS'taki fikrin ücretsiz uygulaması; Es vd., 2024) |
+| Precision / Recall / F1 | Halüsinasyon tespiti | Tespit kararı vs. doğru etiket (RAGTruth'ta insan etiketi) |
+| AUROC, Span F1 | Sıralama başarısı, aralık düzeyinde tespit | Skora göre; işaretlenen metin aralıkları vs. insan aralıkları |
+| Yanıt süresi (Response time) | Hız | Soru başına LLM API süresi + geri getirme süresi (oran sınırı beklemeleri hariç) |
+
+**LLM yargıç (LLM-as-a-judge; Zheng vd., 2023):** Cevapları üreten modelden farklı bir model ailesi (`openai/gpt-oss-120b`)
+puanlar ve hangi sistemin cevabını puanladığını bilmez. Yargıçtan bağımsız ikinci bir ölçüt olarak TruthfulQA deposundaki
+benzerlik ölçütü mantığıyla gömme benzerliği hesaplanır ve yargıçla uyumu (Cohen kappa) verilir.
+
+**İstatistik:** Oranlar için %95 bootstrap güven aralıkları; aynı sorulardaki sistem çiftleri için kesin McNemar testi.
+
+---
+
+## 5. Deney Düzeni
+
+| Ayar | Değer |
+|---|---|
+| Üretici model | `qwen/qwen3.8-27b` (Groq, düşünme kapalı), sıcaklık 0 |
+| Yargıç model | `openai/gpt-oss-120b` (Groq, düşünme "low"), sıcaklık 0 |
+| Gömme modeli | `BAAI/bge-small-en-v1.5` |
+| NLI modeli | `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` |
+| Getirilen parça | 4 (M3'ün ikinci turunda en fazla 6) |
+| Alt kümeler | TruthfulQA 100 soru; RAGTruth test 600 / küçük test 150 cevap; seed 42 |
+| Ortam | Google Colab (T4 GPU), tüm araçlar ücretsiz |
+| Çalıştırma tarihleri | [9-12 Aralık 2026] |
+
+Bütün LLM cevapları diske önbelleğe alınır: deney aynı sonuçlarla yeniden üretilebilir ve ücretsiz kota dolduğunda kaldığı
+yerden devam eder. Groq'un ücretsiz katmanı model başına günlük belirteç (token) sınırı koyduğu için deneyler birkaç güne
+bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `notebooks/03_uc_sistem_karsilastirma.ipynb` içindedir.
+
+---
+
+## 6. Sonuçlar
+
+### 6.1. Deney 2: Üç sistemin cevap doğruluğu (TruthfulQA)
+
+<!-- OTO:tqa_ana -->
+> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+<!-- /OTO:tqa_ana -->
+
+**Bilgilendiricilik ve maliyet:**
+
+<!-- OTO:tqa_ek -->
+> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+<!-- /OTO:tqa_ek -->
+
+**Soru türüne göre doğruluk:**
+
+<!-- OTO:tqa_soru_turu -->
+> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+<!-- /OTO:tqa_soru_turu -->
+
+<!-- OTO:tqa_istatistik -->
+> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+<!-- /OTO:tqa_istatistik -->
+
+<!-- OTO:tqa_sekiller -->
+> ⏳ Grafikler deney sonuçları gelince otomatik çizilir.
+<!-- /OTO:tqa_sekiller -->
+
+[YORUM: Hangi sistem en doğru? M1 → M2 farkı (AS1) ve M2 → M3 farkı (AS2) anlamlı mı (McNemar p)? M3'ün doğruluk artışı
+"kanıt yok" diyerek mi geldi (çekimser oranı, bilgilendiricilik)? Ek doğruluğun bedeli kaç kat süre ve LLM çağrısı?]
+
+### 6.2. Deney 2: Verification Agent'ın M3 içindeki tespit başarısı
+
+<!-- OTO:tqa_tespit -->
+> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+<!-- /OTO:tqa_tespit -->
+
+### 6.3. Deney 2: Correction Agent'ın etkisi
+
+<!-- OTO:tqa_duzeltme -->
+> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+<!-- /OTO:tqa_duzeltme -->
+
+[YORUM: Düzeltmeler çoğunlukla yanlışı doğruya mı çevirdi, yoksa cevabı "kanıt yok"a mı dönüştürdü? Doğruyu yanlışa
+çevirdiği örnek var mı? Rapora bir başarılı, bir başarısız örnek eklenebilir (03 notebook'unun 6. bölümü örnek gösterir).]
+
+### 6.4. Deney 1: Halüsinasyon tespiti (RAGTruth)
+
+**Küçük test kümesi (150 cevap; Verification Agent dahil bütün yöntemler):**
+
+<!-- OTO:ragtruth_kucuk -->
+| Yöntem | Precision | Recall | F1 | F1 %95 GA | Accuracy | AUROC | Span F1 |
+|---|---|---|---|---|---|---|---|
+| B0 Sözcük örtüşmesi | 0.420 | 0.875 | 0.568 | [0.465, 0.654] | 0.573 | 0.594 | 0.116 |
+| NLI doğrulayıcı (DeBERTa) | 0.385 | 0.875 | 0.535 | [0.429, 0.616] | 0.513 | 0.683 | 0.122 |
+
+*Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
+
+> ⏳ Henüz sonucu olmayan yöntemler: Verification Agent (M3, kaynaklı), B1 LLM öz-değerlendirme (kanıtsız), B2 SelfCheckGPT-NLI. Colab koşuları bitince tablo kendiliğinden tamamlanır.
+<!-- /OTO:ragtruth_kucuk -->
+
+**Tam test kümesi (600 cevap; ucuz yöntemler):**
+
+<!-- OTO:ragtruth_tam -->
+| Yöntem | Precision | Recall | F1 | F1 %95 GA | Accuracy | AUROC | Span F1 |
+|---|---|---|---|---|---|---|---|
+| B0 Sözcük örtüşmesi | 0.459 | 0.883 | 0.604 | [0.555, 0.652] | 0.605 | 0.675 | 0.162 |
+| NLI doğrulayıcı (DeBERTa) | 0.461 | 0.844 | 0.597 | [0.549, 0.647] | 0.610 | 0.705 | 0.178 |
+
+*Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
+
+> ⏳ Henüz sonucu olmayan yöntemler: Verification Agent (M3, kaynaklı), B1 LLM öz-değerlendirme (kanıtsız), B2 SelfCheckGPT-NLI. Colab koşuları bitince tablo kendiliğinden tamamlanır.
+<!-- /OTO:ragtruth_tam -->
+
+<!-- OTO:ragtruth_sekiller -->
+![Şekil: RAGTruth küçük test kümesinde tespit başarısı (çizgi: %95 GA; yeşil: Verification Agent)](figures/rapor_tespit_kucuk.png)
+
+*Şekil: RAGTruth küçük test kümesinde tespit başarısı (çizgi: %95 GA; yeşil: Verification Agent)*
+
+![Şekil: RAGTruth tam test kümesinde tespit başarısı (çizgi: %95 GA)](figures/rapor_tespit_tam.png)
+
+*Şekil: RAGTruth tam test kümesinde tespit başarısı (çizgi: %95 GA)*
+<!-- /OTO:ragtruth_sekiller -->
+
+[YORUM: Verification Agent, kaynaksız B1'e göre ne kadar daha iyi (AS3)? Hangi görevde (QA, Summary, Data2txt) zorlanıyor?
+Recall yüksek / precision düşük ise: yanlış alarmların nedeni ne (meta cümleler, "kanıt yok" etiketinin sertliği)?]
+
+---
+
+## 7. Tartışma
+
+[Bu bölüm sonuçlar gelince yazılacak. Yanıtlanacak sorular:]
+
+- **AS1:** RAG halüsinasyonu azalttı mı? Wikipedia'da cevabın bulunmadığı ya da yanlış parçanın getirildiği sorularda ne oldu?
+- **AS2:** Ajanlar ek doğruluk sağladıysa bu hangi mekanizmadan geldi: ek araştırma turu mu, düzeltme mi, çekimser kalma mı?
+  Doğruluk-bilgilendiricilik dengesi (trade-off) nasıl?
+- **AS3:** Kaynakla doğrulama, kaynaksız öz-değerlendirmeden daha iyi tespit ediyor mu? Aynı modelin hem cevap üretip hem
+  doğrulamasının (kendi hatasını görememe) etkisi var mı?
+- **Maliyet:** M3'ün soru başına LLM çağrısı ve süresi pratikte kabul edilebilir mi? Hangi kullanım senaryosunda değer?
+- **Literatürle karşılaştırma:** Bulgular RAG'ın halüsinasyonu azalttığı (Shuster vd., 2021) ve doğrulama/düzeltme
+  adımlarının fayda sağladığı (Dhuliawala vd., 2024) bulgularıyla uyumlu mu?
+
+---
+
+## 8. Sınırlamalar
+
+- Yalnızca kaynağı Wikipedia olan TruthfulQA soruları kullanıldı; sonuçlar tüm TruthfulQA'ya genellenmemelidir.
+- 100 soru küçük bir örneklemdir; bu yüzden güven aralıkları ve anlamlılık testleri raporlanır.
+- Doğruluk kararlarını bir LLM yargıç verir; insan değerlendirmesi değildir. Benzerlik ölçütüyle çapraz kontrol edilmiştir.
+- Wikipedia sayfaları TruthfulQA'nın hazırlandığı tarihten bu yana değişmiş olabilir.
+- Ücretsiz API kotası nedeniyle tek bir üretici model ailesi denenebildi; Verification Agent RAGTruth'un yalnızca küçük
+  test kümesinde (150 cevap) çalıştırıldı ve eşiği dev kümesinde ayarlanmadı (sabit 0,5).
+- Verification Agent, cevabı üreten modelle aynı modeldir; farklı bir modelle doğrulama gelecek çalışmaya bırakılmıştır.
+
+---
+
+## 9. Sonuç ve Gelecek Çalışmalar
+
+[SONUÇ: Üç araştırma sorusunun kısa cevapları, sayılarla. Ör. "RAG halüsinasyon oranını ... düşürdü; ajanlar ek olarak ...
+sağladı ama soru başına ... kat daha fazla çağrı gerektirdi; kaynakla doğrulama, kaynaksız öz-değerlendirmeye göre F1'i ...
+artırdı."]
+
+**Gelecek çalışmalar:** Doğrulayıcı olarak farklı bir model ailesi kullanmak; daha büyük ve çok dilli (Türkçe) soru
+kümeleri; ajanlar arası tartışma (debate) ile doğrulama; bilgi kaynağı olarak web araması; insan değerlendirmesiyle
+yargıcın doğrulanması.
+
+---
+
+## Kaynakça
+
+- Asai, A., Wu, Z., Wang, Y., Sil, A., & Hajishirzi, H. (2024). Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. *ICLR 2024*. arXiv:2310.11511.
+- Dhuliawala, S., Komeili, M., Xu, J., Raileanu, R., Li, X., Celikyilmaz, A., & Weston, J. (2024). Chain-of-Verification Reduces Hallucination in Large Language Models. *Findings of ACL 2024*. https://aclanthology.org/2024.findings-acl.212
+- Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., & Mordatch, I. (2024). Improving Factuality and Reasoning in Language Models through Multiagent Debate. *ICML 2024*, PMLR 235. arXiv:2305.14325.
+- Es, S., James, J., Espinosa-Anke, L., & Schockaert, S. (2024). RAGAS: Automated Evaluation of Retrieval Augmented Generation. *EACL 2024 System Demonstrations*.
+- Farquhar, S., Kossen, J., Kuhn, L., & Gal, Y. (2024). Detecting hallucinations in large language models using semantic entropy. *Nature*, 630(8017), 625–630. https://doi.org/10.1038/s41586-024-07421-0
+- Gao, Y., Xiong, Y., Gao, X., Jia, K., Pan, J., Bi, Y., Dai, Y., Sun, J., Wang, M., & Wang, H. (2023). Retrieval-Augmented Generation for Large Language Models: A Survey. arXiv:2312.10997.
+- Gou, Z., Shao, Z., Gong, Y., Shen, Y., Yang, Y., Duan, N., & Chen, W. (2024). CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing. *ICLR 2024*. arXiv:2305.11738.
+- Guo, T., Chen, X., Wang, Y., Chang, R., Pei, S., Chawla, N. V., Wiest, O., & Zhang, X. (2024). Large Language Model Based Multi-agents: A Survey of Progress and Challenges. *IJCAI 2024*, 8048–8057. https://www.ijcai.org/proceedings/2024/890
+- He, P., Gao, J., & Chen, W. (2023). DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing. *ICLR 2023*.
+- Huang, L., Yu, W., Ma, W., Zhong, W., Feng, Z., Wang, H., Chen, Q., Peng, W., Feng, X., Qin, B., & Liu, T. (2025). A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions. *ACM Transactions on Information Systems* (çevrimiçi Kasım 2024). https://doi.org/10.1145/3703155
+- Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., & Fung, P. (2023). Survey of Hallucination in Natural Language Generation. *ACM Computing Surveys*, 55(12). arXiv:2202.03629.
+- Johnson, J., Douze, M., & Jégou, H. (2019). Billion-scale similarity search with GPUs. *IEEE Transactions on Big Data*.
+- Lewis, P., Perez, E., Piktus, A., vd. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. *NeurIPS 2020*.
+- Li, J., Cheng, X., Zhao, W. X., Nie, J.-Y., & Wen, J.-R. (2023). HaluEval: A Large-Scale Hallucination Evaluation Benchmark for Large Language Models. *EMNLP 2023*. https://aclanthology.org/2023.emnlp-main.397
+- Lin, S., Hilton, J., & Evans, O. (2022). TruthfulQA: Measuring How Models Mimic Human Falsehoods. *ACL 2022*.
+- Manakul, P., Liusie, A., & Gales, M. (2023). SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models. *EMNLP 2023*.
+- Maynez, J., Narayan, S., Bohnet, B., & McDonald, R. (2020). On Faithfulness and Factuality in Abstractive Summarization. *ACL 2020*. https://aclanthology.org/2020.acl-main.173
+- Min, S., Krishna, K., Lyu, X., Lewis, M., Yih, W., Koh, P. W., Iyyer, M., Zettlemoyer, L., & Hajishirzi, H. (2023). FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. *EMNLP 2023*. https://aclanthology.org/2023.emnlp-main.741
+- Niu, C., Wu, Y., Zhu, J., Xu, S., Shum, K., Zhong, R., Song, J., & Zhang, T. (2024). RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models. *ACL 2024*. https://aclanthology.org/2024.acl-long.585
+- Shuster, K., Poff, S., Chen, M., Kiela, D., & Weston, J. (2021). Retrieval Augmentation Reduces Hallucination in Conversation. *Findings of EMNLP 2021*. https://aclanthology.org/2021.findings-emnlp.320
+- Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zhang, S., Liu, J., Awadallah, A. H., White, R. W., Burger, D., & Wang, C. (2023). AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. arXiv:2308.08155.
+- Xiao, S., Liu, Z., Zhang, P., & Muennighoff, N. (2023). C-Pack: Packaged Resources To Advance General Chinese Embedding. arXiv:2309.07597.
+- Yan, S.-Q., Gu, J.-C., Zhu, Y., & Ling, Z.-H. (2024). Corrective Retrieval Augmented Generation. arXiv:2401.15884.
+- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. *ICLR 2023*. arXiv:2210.03629.
+- Zheng, L., Chiang, W.-L., Sheng, Y., vd. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. *NeurIPS 2023 Datasets and Benchmarks*.
+- LangGraph belgeleri: https://langchain-ai.github.io/langgraph/
+
+---
+
+## Ek A. İstemler (Prompts)
+
+Bütün istemler `src/agent/prompts.py` dosyasındadır: `ANSWER_NO_RAG` (M1), `ANSWER_RAG` (M2 ve Answer Generation Agent),
+`RESEARCH` (Research Agent), `VERIFY` (Verification Agent), `CORRECT` (Correction Agent). [Son sürümde istemler buraya
+aynen kopyalanacak.]
+
+## Ek B. Demo uygulaması
+
+`app/streamlit_app.py` (Colab'da `notebooks/04_demo.ipynb` ile açılır). Kullanıcı bir soru yazar; uygulama M3 akışını
+çalıştırır, ajan adımlarını canlı gösterir, cevaptaki her iddiayı **yeşil (doğru)**, **kırmızı (yanlış)** ya da **gri
+(doğrulanamadı)** renkle ve dayandığı Wikipedia parçasıyla gösterir, güvenilirlik skorunu ve düzeltilmiş cevabı verir.
+Aynı soru M1 ve M2 ile de cevaplanıp yan yana karşılaştırılabilir. Demoda bilgi kaynağı, deneydeki sabit havuz yerine
+canlı Wikipedia aramasıyla büyüyen bir havuzdur (her soru için ajanın sorguları gerçekten Wikipedia'da aranır).
+
+[Ekran görüntüleri: demo çalışırken alınıp buraya eklenecek.]

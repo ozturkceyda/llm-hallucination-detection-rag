@@ -99,3 +99,33 @@ def test_full_pipeline_with_resume(env, monkeypatch):
     md = (res / "summary_truthfulqa.md").read_text()
     assert "M3 LLM+RAG+Multi-Agent" in md and "Verification Agent" in md and "McNemar" in md
     assert (tmp / "figures" / "tqa_rates.png").exists() and (tmp / "figures" / "tqa_latency.png").exists()
+
+
+def test_report_filled_from_results(env, monkeypatch, tmp_path):
+    """Deney çıktıları -> scripts/build_report.py: rapordaki otomatik bölümler dolar, elle yazılan metin korunur."""
+    import scripts.build_report as br
+    import scripts.evaluate_truthfulqa as ev
+    import scripts.judge_truthfulqa as jt
+    import scripts.run_truthfulqa as rt
+
+    tmp, csv, sub, _ = env
+    for m in (rt, jt, ev):
+        assert run(m, ["--subset", str(sub), "--csv", str(csv)], monkeypatch) == 0
+    rep = tmp / "report"
+    (rep / "figures").mkdir(parents=True)
+    src = br.ROOT / "report" / "rapor.md"
+    (rep / "rapor.md").write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(br, "RES", tmp / "experiments" / "results")
+    monkeypatch.setattr(br, "REPORT", rep)
+    monkeypatch.setattr(br, "FIG", rep / "figures")
+    blocks = br.build(rep / "rapor.md")
+    text = (rep / "rapor.md").read_text(encoding="utf-8")
+    assert "| M3 LLM + RAG + Multi-Agent |" in blocks["tqa_ana"] and "Sonuçlar henüz yok" not in blocks["tqa_ana"]
+    assert "McNemar" in blocks["tqa_istatistik"] and "Precision" in blocks["tqa_tespit"]
+    assert "Yanlıştan doğruya" in blocks["tqa_duzeltme"]
+    assert "Sonuçlar henüz yok" in blocks["ragtruth_kucuk"]  # RAGTruth sonucu yok: uydurulmaz
+    assert "## 7. Tartışma" in text and blocks["tqa_ana"] in text
+    assert (rep / "figures" / "rapor_soru_turu.png").exists() and (rep / "figures" / "rapor_maliyet.png").exists()
+    # İkinci çalıştırma aynı sonucu verir (işaretler bozulmaz)
+    br.build(rep / "rapor.md")
+    assert (rep / "rapor.md").read_text(encoding="utf-8") == text

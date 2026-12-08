@@ -1,5 +1,7 @@
 # Rapor taslağı: Yöntem ve Deney Düzeni
 
+> **Not (9 Aralık):** Bu metin güncellenerek `report/rapor.md` dosyasına taşındı. Raporun güncel hali oradadır.
+
 > Bu dosya raporun "Yöntem" ve "Deney Düzeni" bölümleri için başlangıç metnidir. Sonuç sayıları deneyler bitince
 > `experiments/results/summary_truthfulqa.md` ve `summary_small.md` dosyalarından alınacaktır; burada sayı uydurulmamıştır.
 
