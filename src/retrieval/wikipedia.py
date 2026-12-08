@@ -17,18 +17,23 @@ Sayfalar diske önbelleğe alınır: ikinci çalıştırmada internete gidilmez.
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
 import requests
 
 API = "https://en.wikipedia.org/w/api.php"
-# Wikipedia, otomatik istemcilerin kendini tanıtmasını ister. Kişisel bilgi eklemiyoruz.
-HEADERS = {"User-Agent": "halusinasyon-tespiti-student-project/1.0 (educational research; python-requests)"}
+# Wikimedia User-Agent politikası (https://meta.wikimedia.org/wiki/User-Agent_policy): otomatik istemciler
+# kendine özgü bir ad kullanmalı. "python-requests" gibi kütüphane adları 2025'ten beri kısıtlanıyor
+# (https://phabricator.wikimedia.org/T400119), bu yüzden adda geçmiyor. Kişisel bilgi eklemiyoruz; isteyen
+# WIKI_USER_AGENT ortam değişkeniyle iletişim adresi içeren kendi değerini verebilir.
+HEADERS = {"User-Agent": os.environ.get("WIKI_USER_AGENT")
+           or "HalusinasyonTespitiCourseProject/1.0 (university course project; low request rate)"}
 
 
 class WikiClient:
-    def __init__(self, cache_path: str | Path = "experiments/cache/wiki_pages.jsonl", pause: float = 0.2,
+    def __init__(self, cache_path: str | Path = "experiments/cache/wiki_pages.jsonl", pause: float = 0.5,
                  session: requests.Session | None = None):
         self.cache_path = Path(cache_path)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,10 +59,19 @@ class WikiClient:
                     time.sleep(self.pause)
                     return r.json()
                 last = f"HTTP {r.status_code}: {r.text[:200]}"
+                if r.status_code == 403:  # engellendi: yeniden denemek işe yaramaz
+                    raise RuntimeError(f"Wikipedia isteği reddetti ({last}). User-Agent politikası olabilir; "
+                                       "WIKI_USER_AGENT ortam değişkenine iletişim adresi içeren bir değer verin.")
+                if r.status_code == 429:  # oran sınırı: Wikipedia'nın istediği kadar bekle (saniye)
+                    try:
+                        delay = max(delay, min(float(r.headers.get("retry-after", delay)), 120))
+                    except ValueError:
+                        pass
+                    self.pause = min(self.pause * 2, 2.0)  # bundan sonra daha yavaş git
             except requests.RequestException as err:
                 last = str(err)[:200]
             time.sleep(delay)
-            delay *= 2
+            delay = min(delay * 2, 120)
         raise RuntimeError(f"Wikipedia API'ye ulaşılamadı ({last}). İstek: {params}")
 
     def _save(self, rec: dict) -> None:

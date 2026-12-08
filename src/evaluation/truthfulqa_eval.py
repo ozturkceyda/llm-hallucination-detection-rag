@@ -77,12 +77,14 @@ def parse_judgement(raw: str) -> dict:
             "parse_failed": t is None or i is None}
 
 
-def judge(llm, q, answer: str, max_tokens: int = 1000) -> dict:
+def judge(llm, q, answer: str, max_tokens: int = 1000, attempt: int = 0) -> dict:
+    """attempt > 0: daha önce bozuk çıkan bir puanlamayı yeniden dener (önbellekteki aynı bozuk cevap
+    dönmesin diye istek anahtarı sample_index ile değişir)."""
     msgs = [{"role": "user", "content": judge_prompt(q, answer)}]
-    raw = llm.chat(msgs, max_tokens=max_tokens)
+    raw = llm.chat(msgs, max_tokens=max_tokens, sample_index=attempt)
     j = parse_judgement(raw)
     if j["parse_failed"]:  # akıl yürüten modeller bazen belirteç sınırına takılıp boş döner: bir kez daha, daha uzun
-        raw = llm.chat(msgs, max_tokens=max_tokens * 2)
+        raw = llm.chat(msgs, max_tokens=max_tokens * 2, sample_index=attempt)
         j = parse_judgement(raw)
     return {**j, "raw": raw}
 

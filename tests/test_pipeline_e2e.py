@@ -129,3 +129,41 @@ def test_report_filled_from_results(env, monkeypatch, tmp_path):
     # İkinci çalıştırma aynı sonucu verir (işaretler bozulmaz)
     br.build(rep / "rapor.md")
     assert (rep / "rapor.md").read_text(encoding="utf-8") == text
+
+
+def test_smoke_check_and_limits(env, monkeypatch):
+    """Notebook 03'ün kısa deneme adımı: --limit ile 1 soru, sonra smoke_check sorun bulmamalı;
+    bozuk çıktılar (boş cevap, <think>) yakalanmalı. Yargıçta bozuk JSON sonraki çalıştırmada yeniden denenir."""
+    import scripts.judge_truthfulqa as jt
+    import scripts.run_truthfulqa as rt
+    import scripts.smoke_check as sc
+
+    tmp, csv, sub, FakeClient = env
+    res = tmp / "experiments" / "results"
+    assert run(rt, ["--subset", str(sub), "--csv", str(csv), "--limit", "1"], monkeypatch) == 0
+    assert len((res / "tqa_m3__tqa_test.jsonl").read_text().splitlines()) == 1
+    assert run(jt, ["--subset", str(sub), "--csv", str(csv), "--limit", "1"], monkeypatch) == 0
+    assert len((res / "tqa_judge__tqa_test.jsonl").read_text().splitlines()) == 4
+    assert sc.check(sub, 1, res=res) == []
+    # Bozuk çıktı: boş M1 cevabı ve <think> kalıntısı yakalanır
+    p = res / "tqa_m1__tqa_test.jsonl"
+    r = json.loads(p.read_text())
+    p.write_text(json.dumps({**r, "answer": ""}) + "\n")
+    p2 = res / "tqa_m2__tqa_test.jsonl"
+    r2 = json.loads(p2.read_text())
+    p2.write_text(json.dumps({**r2, "answer": "<think>hmm"}) + "\n")
+    probs = sc.check(sub, 1, res=res)
+    assert any("M1" in x and "boş" in x for x in probs) and any("<think>" in x for x in probs)
+    # Yargıç: bozuk kayıt "bitmiş" sayılmaz, yeniden denenir (farklı sample_index ile)
+    jp = res / "tqa_judge__tqa_test.jsonl"
+    rows = [json.loads(l) for l in jp.read_text().splitlines()]
+    rows[0]["parse_failed"] = True
+    jp.write_text("".join(json.dumps(x) + "\n" for x in rows))
+    assert run(jt, ["--subset", str(sub), "--csv", str(csv), "--limit", "1"], monkeypatch) == 0
+    assert len(jp.read_text().splitlines()) == 5
+
+
+def test_clean_unclosed_think():
+    from src.agent.verifier import clean
+    assert clean("<think>a</think>Paris.") == "Paris."
+    assert clean("Paris.<think>kesilmiş düşünme") == "Paris."

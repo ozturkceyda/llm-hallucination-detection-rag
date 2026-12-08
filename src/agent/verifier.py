@@ -24,6 +24,8 @@ _THINK = re.compile(r"<think>.*?</think>", re.S)
 def clean(text: str) -> str:
     """Akıl yürüten modellerin <think> bloklarını ve kod çitlerini temizler."""
     text = _THINK.sub("", text or "")
+    if "<think>" in text:  # belirteç sınırında kesilmiş, kapanmamış düşünme bloğu: geri kalanı at
+        text = text.split("<think>")[0]
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     return text.strip()
 

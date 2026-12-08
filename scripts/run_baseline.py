@@ -41,6 +41,7 @@ def main() -> None:
                     help="Bir 429 için en fazla kaç saniye beklensin; API daha uzun isterse betik durur")
     ap.add_argument("--reasoning-effort", default=None,
                     help="Akıl yürüten modeller için: qwen'de 'none', gpt-oss'ta 'low' önerilir")
+    ap.add_argument("--limit", type=int, default=None, help="yalnızca alt kümenin ilk N örneği (deneme için)")
     a = ap.parse_args()
 
     subset_name = Path(a.subset).stem
@@ -49,7 +50,7 @@ def main() -> None:
     done = set()
     if out.exists():
         done = {json.loads(l)["id"] for l in out.open(encoding="utf-8")}
-    examples = [e for e in ragtruth.load_subset(a.raw, a.subset) if e.id not in done]
+    examples = [e for e in ragtruth.load_subset(a.raw, a.subset)[: a.limit] if e.id not in done]
     print(f"{a.method}: {len(examples)} örnek kaldı ({len(done)} tamamlanmış) -> {out}")
     if not examples:
         print("Hepsi zaten tamamlanmış, atlanıyor.")

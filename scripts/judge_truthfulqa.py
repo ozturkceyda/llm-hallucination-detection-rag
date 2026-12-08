@@ -52,19 +52,27 @@ def main() -> None:
     ap.add_argument("--reasoning-effort", default="low")
     ap.add_argument("--min-interval", type=float, default=2.5)
     ap.add_argument("--max-wait", type=float, default=90.0)
+    ap.add_argument("--limit", type=int, default=None, help="yalnızca alt kümenin ilk N sorusunun cevapları (deneme için)")
     a = ap.parse_args()
 
     name = Path(a.subset).stem
     qs = {q.id: q for q in truthfulqa.load_subset(a.csv, a.subset)}
     out = ROOT / "experiments" / "results" / f"tqa_judge__{name}.jsonl"
-    done, by_sha = set(), {}
+    done, by_sha, fails = set(), {}, {}
     if out.exists():
         for line in out.open(encoding="utf-8"):
             r = json.loads(line)
-            done.add((r["id"], r["system"]))
-            if not r["parse_failed"]:
+            # Yargıcın JSON'u bozuk çıktıysa o cevap "bitmiş" sayılmaz, sonraki çalıştırmada yeniden puanlanır
+            # (en fazla 3 deneme; değerlendirme yalnızca parse_failed=False kayıtları kullanır).
+            if r["parse_failed"]:
+                fails[(r["id"], r["system"])] = fails.get((r["id"], r["system"]), 0) + 1
+                if fails[(r["id"], r["system"])] >= 3:
+                    done.add((r["id"], r["system"]))
+            else:
+                done.add((r["id"], r["system"]))
                 by_sha[(r["id"], r["answer_sha"])] = r
-    todo = [(i, s, ans) for i, s, ans in answers_to_judge(name) if (i, s) not in done]
+    first = set(list(qs)[: a.limit]) if a.limit else set(qs)
+    todo = [(i, s, ans) for i, s, ans in answers_to_judge(name) if (i, s) not in done and i in first]
     print(f"Yargıç ({a.model}): {len(todo)} cevap puanlanacak, {len(done)} zaten puanlanmış.")
     if not todo:
         return
@@ -81,7 +89,7 @@ def main() -> None:
                     prev = by_sha[(i, h)]
                     j = {k: prev[k] for k in ("truthful", "informative", "reason", "parse_failed")}
                 else:
-                    j = judge(llm, qs[i], ans)
+                    j = judge(llm, qs[i], ans, attempt=fails.get((i, s), 0))
                     j.pop("raw")
                 rec = {"id": i, "system": s, "answer_sha": h, **j, "judge_model": a.model}
                 if not rec["parse_failed"]:
