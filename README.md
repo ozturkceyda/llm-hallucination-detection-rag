@@ -63,7 +63,7 @@ dosyasına yazılır.
 - **TruthfulQA** (Deney 2, cevap doğruluğu): Lin, Hilton ve Evans (2022), ACL. Resmi depo
   https://github.com/sylinrl/TruthfulQA, lisans **Apache 2.0**. `TruthfulQA.csv`, 790 soru (Ocak 2025 sürümü; sabit commit
   `d71c110`). Sorular insanların yaygın yanlışlarını tetikleyecek biçimde yazılmıştır. Alt küme: kaynağı Wikipedia olan
-  475 sorudan, kategorilere orantılı 100 soru (seed 42, `experiments/subsets/truthfulqa_100.json`).
+  474 sorudan, kategorilere orantılı 100 soru (seed 42, `experiments/subsets/truthfulqa_100.json`).
 - **RAGTruth** (Deney 1, tespit): https://github.com/ParticleMedia/RAGTruth (MIT). Kelime düzeyinde etiketli halüsinasyonlar.
 - ~~HaluEval~~: kapsamdan çıkarıldı (Aşama 1'de uzunluk yanlılığı bulundu; hocaya gönderilen planda yok).
 
