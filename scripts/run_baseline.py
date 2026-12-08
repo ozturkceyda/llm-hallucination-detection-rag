@@ -49,6 +49,9 @@ def main() -> None:
         done = {json.loads(l)["id"] for l in out.open(encoding="utf-8")}
     examples = [e for e in ragtruth.load_subset(a.raw, a.subset) if e.id not in done]
     print(f"{a.method}: {len(examples)} örnek kaldı ({len(done)} tamamlanmış) -> {out}")
+    if not examples:
+        print("Hepsi zaten tamamlanmış, atlanıyor.")
+        return
 
     llm = nli = None
     if a.method in ("b1_self_eval", "b2_selfcheck"):
