@@ -35,6 +35,8 @@ def main() -> None:
     ap.add_argument("--nli-model", default=None)
     ap.add_argument("--samples", type=int, default=5, help="B2 için örnek sayısı")
     ap.add_argument("--min-interval", type=float, default=2.0, help="LLM çağrıları arası en az saniye (oran sınırı)")
+    ap.add_argument("--max-wait", type=float, default=90.0,
+                    help="Bir 429 için en fazla kaç saniye beklensin; API daha uzun isterse betik durur")
     ap.add_argument("--reasoning-effort", default=None,
                     help="Akıl yürüten modeller için: qwen'de 'none', gpt-oss'ta 'low' önerilir")
     a = ap.parse_args()
@@ -57,11 +59,30 @@ def main() -> None:
             llm = LocalLLMClient(a.model)
         else:
             from src.llm.client import LLMClient
-            llm = LLMClient(a.provider, a.model, min_interval=a.min_interval, reasoning_effort=a.reasoning_effort)
+            llm = LLMClient(a.provider, a.model, min_interval=a.min_interval, reasoning_effort=a.reasoning_effort,
+                            max_wait=a.max_wait)
     if a.method in ("b2_selfcheck", "m1_nli"):
         from src.verification.nli import DEFAULT_MODEL, NLIScorer
         nli = NLIScorer(a.nli_model or DEFAULT_MODEL)
 
+    try:
+        _run(a, examples, out, llm, nli)
+    except Exception as err:
+        if type(err).__name__ != "RateLimitError":
+            raise
+        saved = sum(1 for _ in out.open(encoding="utf-8"))
+        print(f"\nDURDURULDU: {err}")
+        print(f"Kaydedilen: {saved}/{len(done) + len(examples)} örnek -> {out}")
+        if err.daily:
+            print("Günlük kota dolu: API'nin önerdiği süre dolmadan yeniden denemek işe yaramaz. Sonra aynı komutu yeniden çalıştırın.")
+        else:
+            print("Birkaç dakika bekleyip aynı komutu yeniden çalıştırın.")
+        print("Tamamlanan örnekler atlanır. Colab oturumu kapanacaksa önce sonuçları yedekleyin (notebook'taki yedek hücresi).")
+        sys.exit(3)
+    print("Bitti.")
+
+
+def _run(a, examples, out, llm, nli) -> None:
     with out.open("a", encoding="utf-8") as f:
         for i, e in enumerate(examples, 1):
             if a.method == "b0_lexical":
@@ -79,8 +100,7 @@ def main() -> None:
             f.write(json.dumps({"id": e.id, **r}, ensure_ascii=False) + "\n")
             f.flush()
             if i % 25 == 0:
-                print(f"  {i}/{len(examples)}")
-    print("Bitti.")
+                print(f"  {i}/{len(examples)}", flush=True)
 
 
 if __name__ == "__main__":

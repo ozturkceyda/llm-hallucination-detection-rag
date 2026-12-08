@@ -3,13 +3,16 @@
 - API anahtarı ortam değişkeninden okunur (GROQ_API_KEY / GEMINI_API_KEY); koda yazılmaz.
 - Her çağrı diske önbelleğe alınır: aynı istek ikinci kez kota harcamaz ve
   Colab oturumu koparsa kalan yerden devam edilir.
-- Ücretsiz katmanlarda 429 (oran sınırı) sık görülür; bekleyip yeniden denenir.
+- Ücretsiz katmanlarda 429 (oran sınırı) sık görülür. Kısa beklemeler (dakikalık sınır) için
+  bekleyip yeniden denenir; günlük kota dolduysa ya da API çok uzun bekleme isterse beklemek
+  yerine RateLimitError fırlatılır, böylece betik o ana kadarki sonuçları koruyup temiz biçimde durur.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -21,9 +24,64 @@ PROVIDERS = {
 }
 
 
+class RateLimitError(RuntimeError):
+    """Oran sınırına takıldık ve beklemek mantıklı değil (günlük kota ya da çok uzun bekleme)."""
+
+    def __init__(self, message: str, daily: bool, wait_s: float | None):
+        super().__init__(message)
+        self.daily, self.wait_s = daily, wait_s
+
+
+_DURATION = re.compile(r"(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?")
+
+
+def parse_duration(text: str) -> float | None:
+    """'1h2m3.5s', '7m12.5s', '33.6s', '530ms' gibi süreleri saniyeye çevirir."""
+    m = _DURATION.fullmatch(text.strip())
+    if not m or not any(m.groups()):
+        return None
+    h, mi, sec, ms = (float(g) if g else 0.0 for g in m.groups())
+    return h * 3600 + mi * 60 + sec + ms / 1000
+
+
+def describe_429(headers, body: str) -> tuple[bool, float | None, str]:
+    """429 yanıtından (günlük mü, kaç saniye beklenmeli, API'nin mesajı) çıkarır.
+
+    Groq: mesajda 'requests per day (RPD)' / 'tokens per day (TPD)' ve 'Please try again in 7m12.5s' geçer.
+    Gemini: 'PerDay' içeren kota kimliği ve 'Please retry in 33.6s' geçer.
+    """
+    try:
+        data = json.loads(body)
+        err = (data[0] if isinstance(data, list) else data).get("error", {})
+        msg = err.get("message") or body
+    except (ValueError, AttributeError, IndexError):
+        msg = body
+    low = body.lower()
+    daily = "per day" in low or "perday" in low or "(rpd)" in low or "(tpd)" in low
+    wait = None
+    m = re.search(r"(?:try again|retry) in ([\d.hms]+)", msg)
+    if m:
+        wait = parse_duration(m.group(1).rstrip("."))
+    if wait is None and headers.get("retry-after"):
+        try:
+            wait = float(headers["retry-after"])
+        except ValueError:
+            pass
+    return daily, wait, " ".join(msg.split())[:400]
+
+
+def _fmt(seconds: float | None) -> str:
+    if seconds is None:
+        return "bilinmiyor"
+    seconds = int(seconds)
+    h, rem = divmod(seconds, 3600)
+    return f"{h} sa {rem // 60} dk" if h else f"{rem // 60} dk {rem % 60} sn"
+
+
 class LLMClient:
     def __init__(self, provider: str, model: str, cache_path: str | Path = "experiments/cache/llm_cache.jsonl",
-                 max_retries: int = 8, min_interval: float = 0.0, reasoning_effort: str | None = None):
+                 max_retries: int = 6, min_interval: float = 0.0, reasoning_effort: str | None = None,
+                 max_wait: float = 90.0):
         if provider not in PROVIDERS:
             raise ValueError(f"Desteklenen sağlayıcılar: {list(PROVIDERS)}")
         cfg = PROVIDERS[provider]
@@ -31,7 +89,8 @@ class LLMClient:
         self.api_key = os.environ.get(cfg["key_env"])
         if not self.api_key:
             raise RuntimeError(f"{cfg['key_env']} ortam değişkeni tanımlı değil (Colab'da Secrets bölümüne ekleyin).")
-        self.max_retries, self.min_interval = max_retries, min_interval
+        # max_wait: tek bir 429 için en fazla bu kadar saniye beklenir; API daha uzun isterse durulur.
+        self.max_retries, self.min_interval, self.max_wait = max_retries, min_interval, max_wait
         # Akıl yürüten modellerde (gpt-oss, qwen3) düşünme belirteçleri kotayı hızla tüketir.
         # Groq'ta qwen için "none" düşünmeyi kapatır; gpt-oss için "low" en ucuz ayardır.
         self.reasoning_effort = reasoning_effort
@@ -80,8 +139,21 @@ class LLMClient:
                 continue
             if r.status_code == 200:
                 return r.json()["choices"][0]["message"]["content"] or ""
-            if r.status_code in (429, 500, 502, 503, 504):
-                time.sleep(float(r.headers.get("retry-after", delay)))
+            if r.status_code == 429:
+                daily, wait, msg = describe_429(r.headers, r.text)
+                if daily:
+                    raise RateLimitError(f"Günlük kota doldu ({self.provider}/{self.model}). API'nin önerdiği bekleme: "
+                                         f"{_fmt(wait)}. API mesajı: {msg}", daily=True, wait_s=wait)
+                if wait is not None and wait > self.max_wait:
+                    raise RateLimitError(f"Oran sınırı: API {_fmt(wait)} beklenmesini istiyor (sınır {int(self.max_wait)} sn). "
+                                         f"API mesajı: {msg}", daily=False, wait_s=wait)
+                wait = delay if wait is None else wait
+                print(f"    429 (dakikalık sınır), {wait:.0f} sn bekleniyor... [{attempt + 1}/{self.max_retries}]", flush=True)
+                time.sleep(wait + 0.5)
+                delay = min(delay * 2, self.max_wait)
+                continue
+            if r.status_code in (500, 502, 503, 504):
+                time.sleep(delay)
                 delay = min(delay * 2, 60)
                 continue
             hint = ""
@@ -90,4 +162,5 @@ class LLMClient:
             if r.status_code == 401:
                 hint = " -> API anahtarı geçersiz; Colab Secrets'taki anahtarı ve 'Notebook access' ayarını kontrol edin."
             raise RuntimeError(f"API hatası {r.status_code}: {r.text[:300]}{hint}")
-        raise RuntimeError("API çağrısı yeniden denemelere rağmen başarısız oldu (kota dolmuş olabilir).")
+        raise RateLimitError(f"API çağrısı {self.max_retries} denemede başarısız oldu (oran sınırı veya sunucu hatası).",
+                             daily=False, wait_s=None)
