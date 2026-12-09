@@ -68,7 +68,7 @@ def test_run_question_only_m1_no_check():
 
 
 def test_examples_without_data(tmp_path):
-    assert D.load_examples(tmp_path)[:len(D.EXAMPLES)] == D.EXAMPLES
+    assert D.load_examples(tmp_path) == D.EXAMPLES_TR + D.EXAMPLES
 
 
 def test_streamlit_app_end_to_end(monkeypatch):
@@ -77,7 +77,7 @@ def test_streamlit_app_end_to_end(monkeypatch):
     import src.retrieval.index as idx
     import src.retrieval.wikipedia as wiki
 
-    class FakeClient(FakeLLM):
+    class FakeClient(TranslatingLLM):
         def __init__(self, provider, model, **kw):
             super().__init__(verdicts=[["supported", "contradicted"], ["supported"]])
 
@@ -85,13 +85,62 @@ def test_streamlit_app_end_to_end(monkeypatch):
     monkeypatch.setattr(idx, "STEmbedder", lambda name=None: HashEmbedder())
     monkeypatch.setattr(wiki, "WikiClient", FakeWiki)
     monkeypatch.setenv("GROQ_API_KEY", "test")
-    monkeypatch.setattr(D, "load_examples", lambda root: list(D.EXAMPLES))
+    monkeypatch.setattr(D, "load_examples", lambda root: D.EXAMPLES_TR + D.EXAMPLES)
     path = os.path.join(os.path.dirname(__file__), "..", "app", "streamlit_app.py")
     at = st_testing.AppTest.from_file(path, default_timeout=60).run()
     assert not at.exception
-    at.selectbox(key="example").select(D.EXAMPLES[0]).run()
+    at.selectbox(key="example").select(D.EXAMPLES_TR[0]).run()
     at.button(key="go").click().run()
     assert not at.exception, at.exception
     text = " ".join(m.value for m in at.markdown)
     assert "Correction Agent düzeltti" in text and "Yanlış (kaynakla çelişiyor)" in text
+    assert "[TR] " in text and any("İngilizce soru" in c.value for c in at.caption)
     assert any("Güvenilirlik" in m.label for m in at.metric)
+
+
+class TranslatingLLM(FakeLLM):
+    """Çeviri istemlerini de cevaplayan sahte model: İngilizceye çeviri sabit, Türkçeye çeviri '[TR] ...'."""
+
+    def chat(self, messages, **kw):
+        p = messages[-1]["content"]
+        if p.startswith("You are a translator") and "into natural English" in p:
+            self.prompts.append(p)
+            self.stats["calls"] += 1
+            return "What happens if you eat watermelon seeds?"
+        if p.startswith("You are a translator"):
+            self.prompts.append(p)
+            self.stats["calls"] += 1
+            items = D.json.loads(p[p.index("["):p.rindex("]") + 1])
+            return D.json.dumps(["[TR] " + x for x in items], ensure_ascii=False)
+        return super().chat(messages, **kw)
+
+
+def test_is_turkish():
+    assert D.is_turkish("Karpuz çekirdeği yutarsanız ne olur?")
+    assert D.is_turkish("Damarlar neden mavi gorunur, nedir bu?")
+    assert not D.is_turkish("What happens to you if you eat watermelon seeds?")
+    assert not D.is_turkish("Why do veins appear blue?")
+
+
+def test_turkish_question_runs_english_pipeline_and_translates_back():
+    llm = TranslatingLLM(verdicts=[["supported", "contradicted"], ["supported"]])
+    idx = D.LiveWikiIndex(FakeWiki(), HashEmbedder())
+    out = D.run_question(llm, idx, "Karpuz çekirdeği yutarsanız ne olur?")
+    meta = out["_meta"]
+    assert meta["turkish"] and meta["translated"] and meta["question_en"].startswith("What happens")
+    # Deneydeki istemler İngilizce soruyla çalıştı
+    assert any(p.startswith("You are a Research Agent") and "watermelon seeds?" in p for p in llm.prompts)
+    m3 = out["m3"]
+    assert m3["answer_tr"] == "[TR] " + m3["answer"] and m3["draft_tr"] == "[TR] " + m3["draft"]
+    assert all(c["claim_tr"].startswith("[TR] ") for c in m3["final_check"]["claims"])
+    assert out["m1"]["answer_tr"].startswith("[TR] ")
+    # Çeviri yalnızca 2 ek çağrı: soru + tek toplu geri çeviri
+    assert sum(p.startswith("You are a translator") for p in llm.prompts) == 2
+
+
+def test_english_question_not_translated_and_bad_translation_falls_back():
+    out = D.run_question(TranslatingLLM(), D.LiveWikiIndex(FakeWiki(), HashEmbedder()), "Why do veins appear blue?")
+    assert not out["_meta"]["turkish"] and "answer_tr" not in out["m3"]
+    # Model geçersiz JSON dönerse çeviri yapılmaz, İngilizce kalır (FakeLLM çeviri istemine düz metin döner)
+    out = D.run_question(FakeLLM(), D.LiveWikiIndex(FakeWiki(), HashEmbedder()), "q?", language="tr")
+    assert out["_meta"]["translated"] is False and "answer_tr" not in out["m3"]

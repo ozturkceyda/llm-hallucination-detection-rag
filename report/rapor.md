@@ -411,6 +411,11 @@ Recall yüksek / precision düşük ise: yanlış alarmların nedeni ne (meta c�
 - Ücretsiz API kotası nedeniyle tek bir üretici model ailesi denenebildi; Verification Agent RAGTruth'un yalnızca küçük
   test kümesinde (150 cevap) çalıştırıldı ve eşiği dev kümesinde ayarlanmadı (sabit 0,5).
 - Verification Agent, cevabı üreten modelle aynı modeldir; farklı bir modelle doğrulama gelecek çalışmaya bırakılmıştır.
+- Deneyler yalnızca İngilizce yapılmıştır (TruthfulQA ve RAGTruth İngilizcedir). Demo uygulaması Türkçe soru kabul eder,
+  ancak bunu çeviriyle yapar: Türkçe soru LLM ile İngilizceye çevrilir, aynı İngilizce akış İngilizce Wikipedia ile çalışır,
+  cevaplar ve iddialar Türkçeye çevrilerek gösterilir. Doğrulama İngilizce metin üzerinde yapıldığı için çeviri hatası
+  doğrulama kararını değiştirmez, ama Türkçe gösterimde anlam kayması olabilir. Sistemin Türkçe sorulardaki başarısı
+  ölçülmemiştir; Türkçe bir değerlendirme kümesi gelecek çalışmaya bırakılmıştır.
 
 ---
 
@@ -470,5 +475,12 @@ aynen kopyalanacak.]
 (doğrulanamadı)** renkle ve dayandığı Wikipedia parçasıyla gösterir, güvenilirlik skorunu ve düzeltilmiş cevabı verir.
 Aynı soru M1 ve M2 ile de cevaplanıp yan yana karşılaştırılabilir. Demoda bilgi kaynağı, deneydeki sabit havuz yerine
 canlı Wikipedia aramasıyla büyüyen bir havuzdur (her soru için ajanın sorguları gerçekten Wikipedia'da aranır).
+
+**Türkçe soru desteği:** Sunumda sorular Türkçe sorulabilir. Türkçe soru önce İngilizceye çevrilir (1 LLM çağrısı), deneyde
+ölçülen İngilizce akış hiç değiştirilmeden çalışır, sonra cevaplar ve iddialar tek bir çağrıyla Türkçeye çevrilir.
+Türkçe Wikipedia yerine bu yolun seçilme nedenleri: (1) İngilizce Wikipedia çok daha büyüktür ve TruthfulQA konularını
+daha iyi kapsar; (2) demoda gösterilen sistem, deneyde ölçülen sistemin aynısı olur (istemler ve doğrulayıcı aynı);
+(3) doğrulama İngilizce kaynak ile İngilizce cevap arasında yapıldığından çeviri yalnızca gösterimi etkiler. Arayüz,
+Türkçe cevabın altında doğrulanan İngilizce aslını da gösterir.
 
 [Ekran görüntüleri: demo çalışırken alınıp buraya eklenecek.]

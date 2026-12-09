@@ -97,9 +97,18 @@ def highlight(answer: str, claims: list[dict]) -> str:
     return "".join(out)
 
 
-def answer_box(answer: str, claims: list[dict]):
-    st.markdown(f'<div style="font-size:1.15rem;line-height:1.7;padding:12px 16px;border:1px solid #dadce0;'
-                f'border-radius:8px">{highlight(answer, claims)}</div>', unsafe_allow_html=True)
+BOX = 'font-size:1.15rem;line-height:1.7;padding:12px 16px;border:1px solid #dadce0;border-radius:8px'
+
+
+def answer_box(d: dict, key: str, claims: list[dict]):
+    """Cevabı gösterir. Türkçe çevirisi varsa önce Türkçesi, altında iddiaları renkli İngilizce aslı."""
+    text, tr = d[key], d.get(f"{key}_tr")
+    if tr:
+        st.markdown(f'<div style="{BOX}">{html.escape(tr)}</div>', unsafe_allow_html=True)
+        with st.expander("İngilizce aslı (doğrulanan metin, iddialar renkli)"):
+            st.markdown(f'<div style="{BOX}">{highlight(text, claims)}</div>', unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div style="{BOX}">{highlight(text, claims)}</div>', unsafe_allow_html=True)
 
 
 def reliability_view(check: dict | None, answer: str = ""):
@@ -124,7 +133,10 @@ def claims_view(claims: list[dict]):
     for c in claims:
         bg, fg = COLORS[c["verdict"]]
         st.markdown(f'<div style="background:{bg};color:{fg};padding:8px 12px;border-radius:6px;margin:4px 0">'
-                    f'{ICON[c["verdict"]]} <b>{html.escape(c["verdict_tr"])}</b>: {html.escape(c["claim"])}</div>',
+                    f'{ICON[c["verdict"]]} <b>{html.escape(c["verdict_tr"])}</b>: '
+                    f'{html.escape(c.get("claim_tr") or c["claim"])}'
+                    + (f'<br><span style="opacity:.7;font-size:.85em"><i>{html.escape(c["claim"])}</i></span>'
+                       if c.get("claim_tr") else "") + '</div>',
                     unsafe_allow_html=True)
         for s in c["sources"]:
             with st.expander(f'Kaynak [{s["n"]}]: {s["title"]}' + (f' > {s["section"]}' if s.get("section") else "")):
@@ -160,6 +172,10 @@ with st.sidebar:
     model = st.selectbox("Model", models, index=models.index(DEFAULT_MODEL),
                          help="Deneylerde üç sistemde de bu model kullanıldı. Deneyler sürerken başka bir model seçmek, "
                               "deneyin günlük kotasını korur.")
+    language = st.radio("Soru dili", ["auto", "tr", "en"], horizontal=True,
+                        format_func={"auto": "Otomatik", "tr": "Türkçe", "en": "English"}.get,
+                        help="Türkçe soru İngilizceye çevrilir, deneydeki akış İngilizce Wikipedia ile çalışır, "
+                             "cevaplar ve iddialar Türkçeye çevrilerek gösterilir (+2 LLM çağrısı).")
     systems = st.multiselect("Karşılaştırılacak sistemler", ["m3", "m2", "m1"], default=["m3", "m2", "m1"],
                              format_func=lambda s: SYSTEM_TR[s])
     verify_others = st.checkbox("M1 ve M2 cevaplarını da doğrula (+2 çağrı)", value=True,
@@ -175,7 +191,7 @@ with st.sidebar:
 
 # ------------------------------------------------------------------ ana sayfa
 st.title("🔎 LLM Halüsinasyon Tespiti ve Düzeltme")
-st.markdown("Bir soru sorun. **M3** (LLM + RAG + Multi-Agent) Wikipedia'da kaynak arar, cevap yazar, cevaptaki her "
+st.markdown("Türkçe ya da İngilizce bir soru sorun. **M3** (LLM + RAG + Multi-Agent) Wikipedia'da kaynak arar, cevap yazar, cevaptaki her "
             "iddiayı (claim) kaynaklarla doğrular ve gerekiyorsa düzeltir. Aynı soru **M1** (yalnız LLM) ve **M2** "
             "(LLM + RAG) ile de cevaplanır.")
 legend()
@@ -186,7 +202,7 @@ with c1:
     pick = st.selectbox("Örnek soru (TruthfulQA)", ["(kendi sorumu yazacağım)"] + ex, key="example")
 with c2:
     st.write("")
-question = st.text_area("Soru (İngilizce önerilir; kaynak İngilizce Wikipedia)",
+question = st.text_area("Soru (Türkçe ya da İngilizce yazabilirsiniz)",
                         value="" if pick.startswith("(") else pick, height=80)
 go = st.button("Cevapla ve doğrula", type="primary", key="go", disabled=not (key and question.strip() and systems))
 if not key:
@@ -198,7 +214,9 @@ if go:
     index = get_index()
     labels = {**AGENT_TR, "final_check": "Verification Agent: son cevap yeniden doğrulanıyor",
               "m2": "M2 (LLM + RAG) çalışıyor", "m1": "M1 (standart LLM) çalışıyor",
-              "check_m1": "M1 cevabı doğrulanıyor", "check_m2": "M2 cevabı doğrulanıyor"}
+              "check_m1": "M1 cevabı doğrulanıyor", "check_m2": "M2 cevabı doğrulanıyor",
+              "translate_in": "Soru İngilizceye çevriliyor (kaynak: İngilizce Wikipedia)",
+              "translate_out": "Cevaplar ve iddialar Türkçeye çevriliyor"}
     with st.status("Çalışıyor...", expanded=True) as status:
         def on_step(node, state):
             extra = ""
@@ -212,7 +230,7 @@ if go:
         try:
             st.session_state.result = run_question(llm, index, question.strip(), systems=tuple(systems),
                                                    verify_final=verify_final, verify_others=verify_others,
-                                                   on_step=on_step)
+                                                   on_step=on_step, language=language)
             st.session_state.result_q = question.strip()
             status.update(label=f'Bitti ({st.session_state.result["_meta"]["wall_s"]:.0f} sn)', state="complete",
                           expanded=False)
@@ -227,6 +245,12 @@ if go:
 res = st.session_state.get("result")
 if res:
     st.subheader(f'Soru: {st.session_state.result_q}')
+    meta = res["_meta"]
+    if meta.get("turkish"):
+        st.caption(f'Sistemlere giden İngilizce soru: "{meta["question_en"]}". Kaynaklar İngilizce Wikipedia\'dan gelir; '
+                   "doğrulama İngilizce metin üzerinde yapılır, sonuç Türkçeye çevrilerek gösterilir.")
+        if not meta.get("translated"):
+            st.warning("Türkçe çeviri yapılamadı; cevaplar İngilizce gösteriliyor.")
     tabs = st.tabs(["M3 ayrıntı (ajanlar)", "M1 / M2 / M3 karşılaştırma", "Getirilen kaynaklar"])
 
     with tabs[0]:
@@ -237,12 +261,12 @@ if res:
             left, right = st.columns([2, 1])
             with left:
                 st.markdown("#### Son cevap" + (" (Correction Agent düzeltti)" if r["corrected"] else " (taslak kabul edildi)"))
-                answer_box(r["answer"], r["final_check"]["claims"])
+                answer_box(r, "answer", r["final_check"]["claims"])
                 if is_abstention(r["answer"]):
                     st.caption("M3, kaynaklarda yeterli kanıt bulamadığını açıkça söyledi (uydurmak yerine çekimser kaldı).")
                 if r["corrected"]:
                     st.markdown("#### Düzeltme öncesi taslak (Answer Generation Agent)")
-                    answer_box(r["draft"], r["verification"]["claims"])
+                    answer_box(r, "draft", r["verification"]["claims"])
             with right:
                 reliability_view(r["final_check"], r["answer"])
                 st.caption(cost_line(r))
@@ -269,7 +293,7 @@ if res:
             chk = r.get("final_check")
             with col:
                 st.markdown(f"#### {SYSTEM_TR[s]}")
-                answer_box(r["answer"], (chk or {}).get("claims", []))
+                answer_box(r, "answer", (chk or {}).get("claims", []))
                 reliability_view(chk, r["answer"])
                 if chk:
                     n = {v: sum(c["verdict"] == v for c in chk["claims"]) for v in COLORS}

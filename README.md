@@ -124,6 +124,8 @@ Yerelde: `GROQ_API_KEY=... streamlit run app/streamlit_app.py`.
   gri = doğrulanamadı. Her iddianın dayandığı Wikipedia parçası gösterilir.
 - Güvenilirlik skoru (0-100) = 100 x (1 - Verification Agent'ın halüsinasyon skoru); düzeltilmiş cevap ve düzeltme öncesi taslak.
 - Aynı soru M1 ve M2 ile de cevaplanır, üçü aynı doğrulayıcıyla yan yana karşılaştırılır.
+- **Türkçe soru** sorulabilir: soru İngilizceye çevrilir, deneydeki İngilizce akış (İngilizce Wikipedia) çalışır, cevaplar ve
+  iddialar Türkçeye çevrilerek gösterilir (+2 LLM çağrısı; doğrulama İngilizce metin üzerinde yapılır).
 - Demoda bilgi kaynağı canlı Wikipedia aramasıyla büyüyen bir havuzdur (`app/demo_core.py: LiveWikiIndex`); M1/M2/M3 kodu
   deneydekiyle aynıdır. Groq ücretsiz anahtarı yeterlidir; bir soru tüm seçeneklerle ~6-9 LLM çağrısı harcar.
 

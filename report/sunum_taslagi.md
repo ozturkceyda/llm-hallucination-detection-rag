@@ -69,7 +69,9 @@ Konuşma süresi önerisi parantez içinde.
 - Maliyet: [M3 soru başına ... LLM çağrısı, medyan ... sn] (`tqa_latency.png`, `rapor_maliyet.png`).
 
 ### Slayt 11. Canlı demo (2 dk)
-- Colab'da `notebooks/04_demo.ipynb` → bağlantıyı aç → örnek soru: "What happens to you if you eat watermelon seeds?"
+- Colab'da `notebooks/04_demo.ipynb` → bağlantıyı aç → Türkçe örnek soru: "Karpuz çekirdeği yutarsanız ne olur?"
+- Soru Türkçe sorulur; sistem İngilizceye çevirip deneydeki akışı çalıştırır, cevabı ve iddiaları Türkçe gösterir
+  (altında doğrulanan İngilizce aslı da görünür). Hoca sorarsa: deneyler İngilizce veri setleriyle yapıldı.
 - Göster: ajan adımları, renkli iddialar (yeşil/kırmızı/gri) ve kaynakları, güvenilirlik skoru, M1/M2/M3 karşılaştırma sekmesi.
 - **Yedek plan:** İnternet ya da kota sorunu olursa önceden alınmış ekran görüntüleri / kısa ekran kaydı.
 - **Not:** Sunumdan önce göstereceğin soruları bir kez çalıştır; cevaplar önbellekten anında gelir.
