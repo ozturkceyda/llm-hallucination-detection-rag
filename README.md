@@ -88,6 +88,13 @@ benzerliği (TruthfulQA deposundaki BLEURT ölçütünün mantığı) ve yargı�
 En kolay yol Colab: `notebooks/03_uc_sistem_karsilastirma.ipynb` dosyasını açıp **Tümünü çalıştır**. Groq ücretsiz kotası
 (model başına günde ~200 bin belirteç) nedeniyle iş birkaç güne bölünür; her çalıştırma kaldığı yerden devam eder.
 
+**GPU yoksa:** 03 GPU olmadan da çalışır. Colab "GPU arka ucuna bağlanılamıyor" derse **GPU olmadan bağlan** deyin.
+Groq adımları GPU kullanmaz; gömme (bge-small) ve NLI adımları CPU'da çalışır (ilk gün ~10-15 dk daha uzun). GPU isteyen
+tek adım B2'dir (yerel Qwen ile SelfCheckGPT); GPU yoksa atlanır ve GPU'nun olduğu bir günde kendiliğinden tamamlanır.
+Colab'ın ücretsiz GPU sınırı uzun süre açılmazsa yedek seçenek **Kaggle Notebooks** (haftada ~30 saat ücretsiz GPU,
+telefon doğrulaması gerekir). Kaggle'da Google Drive ve `google.colab` yoktur: anahtarlar *Add-ons > Secrets* ile
+eklenir ve kurulum hücresinin uyarlanması gerekir, bu yüzden yalnızca B2 gibi GPU isteyen işler için önerilir.
+
 ```bash
 bash scripts/download_data.sh
 export GROQ_API_KEY=...
