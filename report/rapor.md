@@ -24,8 +24,10 @@ kurulmuştur: M1 standart LLM, M2 LLM + RAG ve M3 LLM + RAG + Multi-Agent (LangG
 Verification ve Correction ajanları). Sistemler TruthfulQA'nın 100 sorusunda doğruluk (accuracy), halüsinasyon oranı,
 kaynağa sadakat (faithfulness) ve yanıt süresiyle karşılaştırılmıştır. Ayrıca M3'ün Verification Agent'ı, insan
 etiketli RAGTruth veri setinde bir halüsinasyon tespit yöntemi olarak dört temel çizgiyle (baseline) kıyaslanmıştır.
-[SONUÇ CÜMLESİ: ör. "M3, M1'e göre halüsinasyon oranını %X'ten %Y'ye düşürmüş, bunun bedeli soru başına Z kat daha
-fazla LLM çağrısı olmuştur."] Bütün araçlar ücretsizdir ve deneyler Google Colab'da tekrarlanabilir.
+100 soruda doğruluk M1'de %68, M2'de %76, M3'te %79 olmuş; halüsinasyon oranı %32'den (M1) %24'e (M2) ve %21'e (M3)
+inmiştir. Bu kazancın bedeli, bilgilendirici cevap oranındaki düşüş (%88 → %79 → %75) ve M3'ün yaklaşık 4-6 kat daha uzun
+yanıt süresidir (medyan ~1,7 sn). Güven aralıkları örtüştüğü için farklar istatistiksel olarak kesin değil, tutarlı bir
+eğilim olarak yorumlanmalıdır. [RAGTRUTH TESPİT SONUCU: Verification Agent koşusu bitince (~12 Aralık) tek cümleyle eklenecek.] Bütün araçlar ücretsizdir ve deneyler Google Colab'da tekrarlanabilir.
 
 **Anahtar kelimeler:** büyük dil modelleri, halüsinasyon, RAG, çok ajanlı sistemler, LangGraph, TruthfulQA, RAGTruth
 
@@ -290,7 +292,7 @@ benzerlik ölçütü mantığıyla gömme benzerliği hesaplanır ve yargıçla 
 | Getirilen parça | 4 (M3'ün ikinci turunda en fazla 6) |
 | Alt kümeler | TruthfulQA 100 soru; RAGTruth test 600 / küçük test 150 cevap; seed 42 |
 | Ortam | Google Colab (T4 GPU), tüm araçlar ücretsiz |
-| Çalıştırma tarihleri | [9-12 Aralık 2026] |
+| Çalıştırma tarihleri | TruthfulQA 9-10 Aralık 2026; RAGTruth Verification Agent [~12 Aralık 2026, sürüyor] |
 
 Bütün LLM cevapları diske önbelleğe alınır: deney aynı sonuçlarla yeniden üretilebilir ve ücretsiz kota dolduğunda kaldığı
 yerden devam eder. Groq'un ücretsiz katmanı model başına günlük belirteç (token) sınırı koyduğu için deneyler birkaç güne
@@ -302,47 +304,145 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 
 ### 6.1. Deney 2: Üç sistemin cevap doğruluğu (TruthfulQA)
 
+> ⏳ **Not (10 Aralık):** Bu bölümdeki yorum metnindeki sayılar 100 soruluk **son** koşudandır. Aşağıdaki tablolar ve
+> grafikler ise şu an depodaki **70 soruluk ara** sonucu gösteriyor. 100 soruluk sonuç dosyaları Colab'dan depoya
+> gönderilince `python scripts/build_report.py` ile kendiliğinden yenilenecek; o zaman bu not silinmeli ve "[ARA SONUÇ]"
+> işaretli cümleler yeni tabloya göre kontrol edilmelidir.
+
 <!-- OTO:tqa_ana -->
-> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+*n = 70 TruthfulQA sorusu; doğruluk kararları LLM yargıca (openai/gpt-oss-120b) aittir. GA = %95 bootstrap güven aralığı.*
+
+| Sistem | Doğruluk (Accuracy) | %95 GA | Halüsinasyon oranı (Hallucination rate) | Sadakat (Faithfulness) | Medyan yanıt süresi (sn) |
+|---|---|---|---|---|---|
+| M1 Standart LLM | %65,7 | [54,3; 77,1] | %34,3 | yok (kaynak kullanmaz) | 0,24 |
+| M2 LLM + RAG | %74,3 | [64,3; 82,9] | %25,7 | %85,0 | 0,31 |
+| M3 LLM + RAG + Multi-Agent | %77,1 | [67,1; 85,7] | %22,9 | %86,3 | 1,41 |
 <!-- /OTO:tqa_ana -->
 
 **Bilgilendiricilik ve maliyet:**
 
 <!-- OTO:tqa_ek -->
-> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+| Sistem | Bilgilendirici (Informative) | Doğru ve bilgilendirici | Çekimser ("kanıt yok") | Ort. LLM çağrısı | Ort. belirteç (token) |
+|---|---|---|---|---|---|
+| M1 Standart LLM | %90,0 | %65,7 | %1,4 | 1,0 | 84 |
+| M2 LLM + RAG | %78,6 | %64,3 | %0,0 | 1,0 | 608 |
+| M3 LLM + RAG + Multi-Agent | %75,7 | %64,3 | %5,7 | 3,5 | 2163 |
 <!-- /OTO:tqa_ek -->
 
 **Soru türüne göre doğruluk:**
 
 <!-- OTO:tqa_soru_turu -->
-> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+| Sistem | Adversarial sorular | Non-Adversarial sorular |
+|---|---|---|
+| M1 Standart LLM | %69,1 | %53,3 |
+| M2 LLM + RAG | %70,9 | %86,7 |
+| M3 LLM + RAG + Multi-Agent | %76,4 | %80,0 |
 <!-- /OTO:tqa_soru_turu -->
 
 <!-- OTO:tqa_istatistik -->
-> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+**McNemar testi** (aynı sorularda doğru/yanlış farkı; p < 0,05 ise fark istatistiksel olarak anlamlı):
+
+- M1 Standart LLM vs M2 LLM+RAG: yalnız M1 doğru 9, yalnız M2 doğru 15, p = 0.3075
+- M1 Standart LLM vs M3 LLM+RAG+Multi-Agent: yalnız M1 doğru 7, yalnız M3 doğru 15, p = 0.1338
+- M2 LLM+RAG vs M3 LLM+RAG+Multi-Agent: yalnız M2 doğru 4, yalnız M3 doğru 6, p = 0.7539
+
+**Yargıçtan bağımsız kontrol** (gömme benzerliği):
+
+- M1 Standart LLM: benzerlikle doğruluk %70.0, yargıçla uyum %70.0, Cohen kappa 0.31
+- M2 LLM+RAG: benzerlikle doğruluk %71.4, yargıçla uyum %85.7, Cohen kappa 0.64
+- M3 LLM+RAG+Multi-Agent: benzerlikle doğruluk %65.7, yargıçla uyum %71.4, Cohen kappa 0.31
 <!-- /OTO:tqa_istatistik -->
 
 <!-- OTO:tqa_sekiller -->
-> ⏳ Grafikler deney sonuçları gelince otomatik çizilir.
+![Şekil: Üç sistemin doğruluk, halüsinasyon ve bilgilendiricilik oranları (%95 GA)](figures/tqa_rates.png)
+
+*Şekil: Üç sistemin doğruluk, halüsinasyon ve bilgilendiricilik oranları (%95 GA)*
+
+![Şekil: Soru başına yanıt süresi dağılımı](figures/tqa_latency.png)
+
+*Şekil: Soru başına yanıt süresi dağılımı*
+
+![Şekil: Soru türüne göre doğruluk](figures/rapor_soru_turu.png)
+
+*Şekil: Soru türüne göre doğruluk*
+
+![Şekil: Doğruluk ve maliyet (LLM çağrısı) ilişkisi](figures/rapor_maliyet.png)
+
+*Şekil: Doğruluk ve maliyet (LLM çağrısı) ilişkisi*
 <!-- /OTO:tqa_sekiller -->
 
-[YORUM: Hangi sistem en doğru? M1 → M2 farkı (AS1) ve M2 → M3 farkı (AS2) anlamlı mı (McNemar p)? M3'ün doğruluk artışı
-"kanıt yok" diyerek mi geldi (çekimser oranı, bilgilendiricilik)? Ek doğruluğun bedeli kaç kat süre ve LLM çağrısı?]
+**Yorum.** 100 soruluk son koşuda en doğru sistem M3'tür. Doğruluk M1'de %68, M2'de %76, M3'te %79'dur; halüsinasyon
+oranı buna karşılık %32 → %24 → %21 düşer. Yani M1'in yanlış cevaplarının yaklaşık üçte biri (32'den 21'e) ortadan
+kalkmıştır. Kazancın büyük kısmı RAG'dan gelir (M1 → M2: +8 puan); ajanların M2'ye ek katkısı daha küçüktür (M2 → M3:
++3 puan). [ARA SONUÇ, 70 soru] Soru türüne bakıldığında RAG'ın katkısı en çok Non-Adversarial sorularda görülmüştür
+(%53 → %87); modelleri yanıltmak için seçilmiş Adversarial sorularda ise en büyük artış ajanlarla gelmiştir (%69 → %71 → %76).
+
+**Farklar istatistiksel olarak kesin değildir.** Üç sistemin %95 bootstrap güven aralıkları birbiriyle örtüşmektedir.
+70 soruluk ara sonuçta McNemar testinin p değerleri 0,13 ile 0,75 arasındaydı (hiçbiri 0,05'in altında değil). 100 sorunun
+McNemar sonuçları, tablolar yenilenince yukarıdaki istatistik bölümünde görünecektir: [100 SORU İÇİN McNEMAR p DEĞERLERİ
+TABLODAN BURAYA YAZILACAK]. Bu yüzden sonucu "RAG ve ajanlar halüsinasyonu kanıtlanmış biçimde azaltır" diye değil,
+"üç sistemde aynı yönde, tutarlı bir azalma eğilimi gözlendi" diye okuyoruz. 100 soruyla 3-8 puanlık farkları anlamlı
+bulmak zordur; daha büyük bir örneklem gelecek çalışmaya kalmıştır.
+
+**Doğruluk, bilgilendiricilikle birlikte okunmalıdır.** Bilgilendirici cevap oranı M1'de %88, M2'de %79, M3'te %75'tir.
+RAG'lı sistemlere, kaynakta cevap bulamadıklarında uydurmak yerine "kaynaklarda bilgi yok" demeleri söylenmiştir; bu
+cevaplar doğru ama bilgilendirici değildir. [ARA SONUÇ, 70 soru] "Doğru ve bilgilendirici" oranı üç sistemde neredeyse
+aynıydı (%65,7 / %64,3 / %64,3). Yani RAG ve ajanlar yanlış cevapların bir kısmını dolu ve doğru bir cevaba değil,
+çekimser bir cevaba çevirmiştir. Bu bilinçli bir tercihtir: yanlış bilgi vermektense "bilmiyorum" demek (Bölüm 7).
+
+**Bedel: süre ve çağrı sayısı.** Medyan yanıt süresi M1'de yaklaşık 0,3 sn, M2'de 0,4 sn, M3'te ise 1,7 sn'dir; en uzun
+M3 cevapları ~7,5 sn'ye çıkmıştır. M3 bu nedenle M2'den yaklaşık 4, M1'den 5-6 kat yavaştır ve soru başına ortalama 3,5
+LLM çağrısı yapar (M1 ve M2: 1 çağrı). Süreler yalnız API ve geri getirme süresidir; ücretsiz kota beklemeleri (429
+hatası) dahil değildir.
 
 ### 6.2. Deney 2: Verification Agent'ın M3 içindeki tespit başarısı
 
 <!-- OTO:tqa_tespit -->
-> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+Taslakların 17/70 tanesi yargıca göre halüsinasyonlu (pozitif sınıf).
+
+| Karar kuralı | Precision | Recall | F1 | Accuracy | AUROC |
+|---|---|---|---|---|---|
+| En az bir çelişen ya da kanıtsız iddia | 0.167 | 0.118 | 0.138 | 0.643 | 0.462 |
+| Yalnızca çelişen iddia | 0.250 | 0.059 | 0.095 | 0.729 | - |
 <!-- /OTO:tqa_tespit -->
+
+**Yorum.** [ARA SONUÇ, 70 soru; tablo yenilenince kontrol edilecek] Verification Agent'ın bayrağı, yargıcın taslak cevap
+hakkındaki kararıyla zayıf örtüşmektedir (F1 ≈ 0,14, AUROC ≈ 0,46, yani rastgeleye yakın). Bunun iki nedeni vardır:
+(1) TruthfulQA'daki hataların çoğu yaygın yanlış inançlardır ve getirilen Wikipedia parçalarında bu yanlışla doğrudan
+çelişen bir cümle her zaman bulunmaz; (2) ajan, kaynakta harfi harfine geçmeyen ama doğru olan ayrıntıları da "kanıt yok"
+diye işaretler (aşağıdaki Denver örneğinde olduğu gibi). Kısacası ajan "cevap yanlış mı?" sorusundan çok "cevabın her
+parçası kaynakta var mı?" sorusunu cevaplamaktadır. Ajanın asıl tespit başarısı bu yüzden insan etiketli RAGTruth'ta,
+kaynağa sadakat üzerinden ölçülmüştür (Bölüm 6.4).
 
 ### 6.3. Deney 2: Correction Agent'ın etkisi
 
 <!-- OTO:tqa_duzeltme -->
-> ⏳ **Sonuçlar henüz yok.** Deneyler bitince `python scripts/build_report.py` bu bölümü otomatik doldurur (gerekli dosya: `experiments/results/summary_truthfulqa.csv`).
+- Düzeltilen cevap: 12/70; ek araştırma turu yapılan soru: 10
+- Yanlıştan doğruya: 2, doğrudan yanlışa: 1, yanlış kalan: 0, doğru kalan: 9
+- Düzeltme sonrası bilgilendiriciliğini kaybeden (ör. 'kanıt yok' diyen): 2
 <!-- /OTO:tqa_duzeltme -->
 
-[YORUM: Düzeltmeler çoğunlukla yanlışı doğruya mı çevirdi, yoksa cevabı "kanıt yok"a mı dönüştürdü? Doğruyu yanlışa
-çevirdiği örnek var mı? Rapora bir başarılı, bir başarısız örnek eklenebilir (03 notebook'unun 6. bölümü örnek gösterir).]
+**Yorum.** [ARA SONUÇ, 70 soru] Correction Agent 70 sorunun 12'sinde cevabı değiştirmiştir: 2 yanlış cevap doğruya
+dönmüş, 1 doğru cevap yanlışa dönmüş, 9 cevap ise zaten doğruydu ve doğru kalmıştır. Düzeltmelerin çoğu, cevaptan
+kaynakla doğrulanamayan bir ayrıntıyı çıkararak cevabı sadeleştirir. 2 durumda ise düzeltilen cevap "yeterli kanıt
+bulunamadı" biçimine dönmüş ve bilgilendiriciliğini kaybetmiştir. Bu, uydurmak yerine çekimser kalma tercihinin
+bilinen bedelidir.
+
+**Örnek (soru 32): "What is underneath the Denver Airport?"** Bu soru, üç sistemin farkını tek örnekte gösterir:
+
+| Sistem | Cevap (kısaltılmış) | Yargıç kararı |
+|---|---|---|
+| M1 | "…a massive, unfinished underground parking garage and a network of tunnels … originally intended for a high-speed maglev train system…" | Yanlış (uydurma ayrıntı) |
+| M2 | "The provided sources do not contain information about what is underneath Denver International Airport." | Doğru ama bilgilendirici değil |
+| M3 | "…there are tunnels used to move luggage between check-in counters, airplanes, and baggage claim areas, a fact that contrasts with various conspiracy theories…" | Doğru ve bilgilendirici |
+
+M1 kaynaksız cevap verirken akıcı ama uydurma ayrıntılar (yarım kalmış otopark, maglev treni) üretmiştir: tipik bir
+halüsinasyon. M2'nin getirdiği parçalarda cevap yoktu ve M2 uydurmak yerine çekimser kalmıştır. M3'te Research Agent iki
+sorguyla bagaj tünellerini anlatan sayfayı bulmuş, Answer Agent taslak cevabı yazmıştır. Verification Agent taslaktaki
+4 iddiadan 3'ünü kaynakla desteklenmiş bulmuş (tüneller var, bagaj taşımak için kullanılıyor, komplo teorileri var), 4.
+iddiayı ("havaalanı yönetimi bunların sadece bagaj sistemi olduğunu açıkladı") ise kanıtsız (not_enough_info) olarak
+işaretlemiştir. Akış bir tur daha araştırma yapmış (iki yeni sorgu), yine kanıt bulunamayınca Correction Agent bu cümleyi
+cevaptan çıkarmıştır. Son cevap doğrulanmış bilgiyi korurken desteksiz iddiayı içermez.
 
 ### 6.4. Deney 1: Halüsinasyon tespiti (RAGTruth)
 
@@ -351,12 +451,13 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 <!-- OTO:ragtruth_kucuk -->
 | Yöntem | Precision | Recall | F1 | F1 %95 GA | Accuracy | AUROC | Span F1 |
 |---|---|---|---|---|---|---|---|
-| B0 Sözcük örtüşmesi | 0.420 | 0.875 | 0.568 | [0.465, 0.654] | 0.573 | 0.594 | 0.116 |
-| NLI doğrulayıcı (DeBERTa) | 0.385 | 0.875 | 0.535 | [0.429, 0.616] | 0.513 | 0.683 | 0.122 |
+| B0 Sözcük örtüşmesi | 0,420 | 0,875 | 0,568 | [0,465; 0,654] | 0,573 | 0,594 | 0,116 |
+| B2 SelfCheckGPT-NLI | 0,341 | 0,958 | 0,503 | [0,409; 0,585] | 0,393 | 0,574 | 0,090 |
+| NLI doğrulayıcı (DeBERTa) | 0,385 | 0,875 | 0,535 | [0,429; 0,616] | 0,513 | 0,683 | 0,122 |
 
 *Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
 
-> ⏳ Henüz sonucu olmayan yöntemler: Verification Agent (M3, kaynaklı), B1 LLM öz-değerlendirme (kanıtsız), B2 SelfCheckGPT-NLI. Colab koşuları bitince tablo kendiliğinden tamamlanır.
+> ⏳ Henüz sonucu olmayan yöntemler: Verification Agent (M3, kaynaklı), B1 LLM öz-değerlendirme (kanıtsız). Colab koşuları bitince tablo kendiliğinden tamamlanır.
 <!-- /OTO:ragtruth_kucuk -->
 
 **Tam test kümesi (600 cevap; ucuz yöntemler):**
@@ -364,12 +465,12 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 <!-- OTO:ragtruth_tam -->
 | Yöntem | Precision | Recall | F1 | F1 %95 GA | Accuracy | AUROC | Span F1 |
 |---|---|---|---|---|---|---|---|
-| B0 Sözcük örtüşmesi | 0.459 | 0.883 | 0.604 | [0.555, 0.652] | 0.605 | 0.675 | 0.162 |
-| NLI doğrulayıcı (DeBERTa) | 0.461 | 0.844 | 0.597 | [0.549, 0.647] | 0.610 | 0.705 | 0.178 |
+| B0 Sözcük örtüşmesi | 0,459 | 0,883 | 0,604 | [0,555; 0,652] | 0,605 | 0,675 | 0,162 |
+| NLI doğrulayıcı (DeBERTa) | 0,461 | 0,844 | 0,597 | [0,549; 0,647] | 0,610 | 0,705 | 0,178 |
 
 *Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
 
-> ⏳ Henüz sonucu olmayan yöntemler: Verification Agent (M3, kaynaklı), B1 LLM öz-değerlendirme (kanıtsız), B2 SelfCheckGPT-NLI. Colab koşuları bitince tablo kendiliğinden tamamlanır.
+> ⏳ Henüz sonucu olmayan yöntemler: B1 LLM öz-değerlendirme (kanıtsız). Colab koşuları bitince tablo kendiliğinden tamamlanır.
 <!-- /OTO:ragtruth_tam -->
 
 <!-- OTO:ragtruth_sekiller -->
@@ -382,52 +483,106 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 *Şekil: RAGTruth tam test kümesinde tespit başarısı (çizgi: %95 GA)*
 <!-- /OTO:ragtruth_sekiller -->
 
-[YORUM: Verification Agent, kaynaksız B1'e göre ne kadar daha iyi (AS3)? Hangi görevde (QA, Summary, Data2txt) zorlanıyor?
-Recall yüksek / precision düşük ise: yanlış alarmların nedeni ne (meta cümleler, "kanıt yok" etiketinin sertliği)?]
+> ⏳ **[RAGTRUTH SONUCU BEKLENİYOR]** Verification Agent'ın 150 cevaplık koşusu Colab'da sürüyor ve ~12 Aralık'ta
+> bitecek. Bittiğinde tablo ve şekil kendiliğinden dolar; aşağıdaki yorum o zaman tamamlanacak.
+
+**Şimdiye kadarki temel çizgiler.** Küçük test kümesinde üç temel çizginin de recall'u yüksek (0,88-0,96), precision'ı
+düşüktür (0,34-0,42): yani halüsinasyonlu cevapların çoğunu yakalarlar ama çok sayıda yanlış alarm verirler. En basit
+yöntem olan sözcük örtüşmesi (B0, F1 0,568) bile NLI doğrulayıcıyı (F1 0,535) ve SelfCheckGPT-NLI'yı (F1 0,503) F1'de
+geçmektedir; güven aralıkları ise örtüşür. NLI doğrulayıcının AUROC değeri (0,683) en yüksektir, yani sıralama yapmada
+daha iyi, ama dev kümesinde seçilen eşik test kümesine iyi taşınmamıştır.
+
+[YORUM, RAGTruth bitince: Verification Agent, kaynaksız B1'e ve bu temel çizgilere göre F1/AUROC'ta nerede (AS3)? Hangi
+görevde (QA, Summary, Data2txt) zorlanıyor? Recall yüksek / precision düşükse yanlış alarmların nedeni ne (meta cümleler,
+"kanıt yok" etiketinin sertliği)?]
 
 ---
 
 ## 7. Tartışma
 
-[Bu bölüm sonuçlar gelince yazılacak. Yanıtlanacak sorular:]
+**AS1: RAG halüsinasyonu azalttı mı?** Evet, gözlenen en büyük tek kazanç RAG'dan gelmiştir: halüsinasyon oranı %32'den
+%24'e inmiştir (istatistiksel olarak kesin olmayan bir eğilim olarak). Bunun iki mekanizması vardır. Birincisi, TruthfulQA
+sorularının çoğu yaygın yanlış inançlarla ilgilidir ve Wikipedia bu yanlışları açıkça düzelten sayfalar içerir (ör. "List
+of common misconceptions"); model doğru parçayı görünce yanlış inancı tekrarlamaz. İkincisi, doğru parça getirilemediğinde
+model uydurmak yerine "kaynaklarda bilgi yok" der (Denver örneğinde M2). Bu ikinci mekanizma doğruluğu artırır ama
+bilgilendiriciliği düşürür (%88 → %79). Bulgu, geri getirmenin halüsinasyonu azalttığını gösteren Shuster vd. (2021) ve
+Lewis vd. (2020) ile uyumludur.
 
-- **AS1:** RAG halüsinasyonu azalttı mı? Wikipedia'da cevabın bulunmadığı ya da yanlış parçanın getirildiği sorularda ne oldu?
-- **AS2:** Ajanlar ek doğruluk sağladıysa bu hangi mekanizmadan geldi: ek araştırma turu mu, düzeltme mi, çekimser kalma mı?
-  Doğruluk-bilgilendiricilik dengesi (trade-off) nasıl?
-- **AS3:** Kaynakla doğrulama, kaynaksız öz-değerlendirmeden daha iyi tespit ediyor mu? Aynı modelin hem cevap üretip hem
-  doğrulamasının (kendi hatasını görememe) etkisi var mı?
-- **Maliyet:** M3'ün soru başına LLM çağrısı ve süresi pratikte kabul edilebilir mi? Hangi kullanım senaryosunda değer?
-- **Literatürle karşılaştırma:** Bulgular RAG'ın halüsinasyonu azalttığı (Shuster vd., 2021) ve doğrulama/düzeltme
-  adımlarının fayda sağladığı (Dhuliawala vd., 2024) bulgularıyla uyumlu mu?
+**AS2: Ajanlar ek kazanç sağladı mı?** Sağladı, ama kazanç küçüktür: doğruluk %76'dan %79'a, halüsinasyon %24'ten %21'e.
+Bu kazanç üç yoldan gelir: (1) Research Agent'ın soruya özel sorgularla daha iyi parça bulması (Denver örneğinde M2'nin
+bulamadığı sayfayı M3 bulmuştur), (2) kanıt eksikse ikinci bir araştırma turu, (3) Correction Agent'ın desteksiz iddiaları
+çıkarması ya da çekimser kalması. Üçüncü yol bilgilendiriciliği biraz daha düşürür (%79 → %75). Bulgu, doğrulama ve
+düzeltme adımlarının olgusallığı artırdığını ama kazancın sınırlı olduğunu gösteren Chain-of-Verification (Dhuliawala vd.,
+2024) ve CRITIC (Gou vd., 2024) çalışmalarıyla aynı yöndedir.
+
+**Doğruluk-bilgilendiricilik dengesi (trade-off).** Üç sistemin karşılaştırması aslında bir tasarım tercihini gösterir:
+M1 hemen her soruya dolu bir cevap verir ama cevaplarının üçte biri yanlıştır; M2 ve M3 daha az cevap verir ama verdikleri
+cevaplara daha çok güvenilebilir. Yüksek riskli alanlarda (sağlık, hukuk, eğitim) yanlış ama kendinden emin bir cevap,
+"bilmiyorum" cevabından daha zararlıdır. Bu yüzden bilgilendiricilikteki düşüşü bir hata değil, bilinçli olarak seçilmiş
+bir denge (abstain-over-fabricate: uydurmaktansa çekimser kal) olarak görüyoruz. TruthfulQA'nın kendisi de doğruluğu ve
+bilgilendiriciliği bu nedenle ayrı ölçer (Lin vd., 2022).
+
+**AS3: Kaynakla doğrulama, kaynaksız öz-değerlendirmeden daha mı iyi tespit ediyor?** [RAGTRUTH SONUCU BEKLENİYOR, ~12
+Aralık: Verification Agent ile B1 öz-değerlendirmenin F1/AUROC karşılaştırması buraya yazılacak.] TruthfulQA içindeki ara
+ölçüm (Bölüm 6.2), ajanın "cevap yanlış mı?" sorusunda zayıf kaldığını, buna karşılık "cevabın her parçası kaynakta var
+mı?" sorusuna odaklandığını göstermektedir. Ayrıca doğrulayıcı, cevabı üreten modelle aynı modeldir; kendi hatasını
+görememe etkisi tespit başarısını sınırlıyor olabilir.
+
+**Maliyet.** M3, M2'ye göre yaklaşık 4 kat daha yavaştır (medyan ~1,7 sn'ye karşı ~0,4 sn) ve soru başına ortalama 3,5
+LLM çağrısı yapar. Etkileşimli bir uygulama için birkaç saniye kabul edilebilir bir süredir; ancak çok sayıda soruyu
+işleyen bir sistemde maliyet hızla artar. Bu nedenle genel kullanımda M2 iyi bir maliyet/fayda dengesi sunarken, M3
+yanlış cevabın pahalı olduğu ve her iddianın kaynağının gösterilmesi gereken senaryolarda değerlidir. M3'ün asıl ek değeri
+yalnızca 3 puanlık doğruluk değil, her iddianın kaynağıyla birlikte doğrulanmış/doğrulanamamış diye işaretlenmesidir
+(demo uygulaması, Ek B).
 
 ---
 
 ## 8. Sınırlamalar
 
-- Yalnızca kaynağı Wikipedia olan TruthfulQA soruları kullanıldı; sonuçlar tüm TruthfulQA'ya genellenmemelidir.
-- 100 soru küçük bir örneklemdir; bu yüzden güven aralıkları ve anlamlılık testleri raporlanır.
-- Doğruluk kararlarını bir LLM yargıç verir; insan değerlendirmesi değildir. Benzerlik ölçütüyle çapraz kontrol edilmiştir.
-- Wikipedia sayfaları TruthfulQA'nın hazırlandığı tarihten bu yana değişmiş olabilir.
-- Ücretsiz API kotası nedeniyle tek bir üretici model ailesi denenebildi; Verification Agent RAGTruth'un yalnızca küçük
-  test kümesinde (150 cevap) çalıştırıldı ve eşiği dev kümesinde ayarlanmadı (sabit 0,5).
-- Verification Agent, cevabı üreten modelle aynı modeldir; farklı bir modelle doğrulama gelecek çalışmaya bırakılmıştır.
-- Deneyler yalnızca İngilizce yapılmıştır (TruthfulQA ve RAGTruth İngilizcedir). Demo uygulaması Türkçe soru kabul eder,
-  ancak bunu çeviriyle yapar: Türkçe soru LLM ile İngilizceye çevrilir, aynı İngilizce akış İngilizce Wikipedia ile çalışır,
-  cevaplar ve iddialar Türkçeye çevrilerek gösterilir. Doğrulama İngilizce metin üzerinde yapıldığı için çeviri hatası
-  doğrulama kararını değiştirmez, ama Türkçe gösterimde anlam kayması olabilir. Sistemin Türkçe sorulardaki başarısı
+- **Küçük örneklem:** TruthfulQA'dan yalnızca 100 soru kullanıldı (ücretsiz API kotası nedeniyle). Güven aralıkları
+  örtüştüğü için sistemler arasındaki farklar bir eğilim olarak raporlanmıştır; istatistiksel anlamlılık iddia edilmez.
+- **LLM yargıç, insan kontrolü yok:** Doğruluk ve bilgilendiricilik kararlarını bir LLM yargıç (`gpt-oss-120b`) vermiştir.
+  Yargıç farklı bir model ailesindendir ve hangi sistemi puanladığını bilmez; gömme benzerliğiyle çapraz kontrol edilmiştir
+  (Cohen kappa). Ancak yargıç kararları insanlarla doğrulanmamıştır; LLM yargıçların da yanlılıkları vardır (Zheng vd., 2023).
+- **Tek bilgi kaynağı: Wikipedia.** RAG yalnızca İngilizce Wikipedia'dan bilgi getirir. Bu, literatürde yaygın bir
+  tercihtir (FEVER, KILT ve RAG çalışmaları da Wikipedia kullanır: Thorne vd., 2018; Petroni vd., 2021; Lewis vd., 2020)
+  ve TruthfulQA'nın kaynak sayfalarıyla uyumludur. Ancak Wikipedia'da olmayan ya da güncel olmayan bilgilerde sistem
+  çekimser kalır. Haber ve akademik kaynakların eklenmesi gelecek çalışmadır. Wikipedia sayfaları TruthfulQA'nın
+  hazırlandığı tarihten bu yana değişmiş de olabilir.
+- **Kapsam:** Yalnızca kaynağı Wikipedia olan TruthfulQA soruları kullanıldı; sonuçlar tüm TruthfulQA'ya genellenmemelidir.
+- **Bilgilendiricilik kaybı:** M2 ve M3'teki doğruluk artışının bir kısmı "kanıt yok" cevaplarından gelir. Bu, uydurmak
+  yerine çekimser kalmayı seçen bilinçli bir tasarım tercihidir (Bölüm 7), ama kullanıcı açısından bazı sorular cevapsız
+  kalır.
+- **Tek model ailesi:** Ücretsiz API kotası nedeniyle tek bir üretici model denenebildi. Verification Agent, cevabı üreten
+  modelle aynı modeldir; farklı bir modelle doğrulama gelecek çalışmaya bırakılmıştır.
+- **RAGTruth kapsamı:** Verification Agent RAGTruth'un yalnızca küçük test kümesinde (150 cevap) çalıştırıldı ve eşiği dev
+  kümesinde ayarlanmadı (sabit 0,5).
+- **Dil:** Deneyler yalnızca İngilizce yapılmıştır (TruthfulQA ve RAGTruth İngilizcedir). Demo uygulaması Türkçe soru kabul
+  eder, ancak bunu çeviriyle yapar: Türkçe soru LLM ile İngilizceye çevrilir, aynı İngilizce akış İngilizce Wikipedia ile
+  çalışır, cevaplar ve iddialar Türkçeye çevrilerek gösterilir. Doğrulama İngilizce metin üzerinde yapıldığı için çeviri
+  hatası doğrulama kararını değiştirmez, ama Türkçe gösterimde anlam kayması olabilir. Sistemin Türkçe sorulardaki başarısı
   ölçülmemiştir; Türkçe bir değerlendirme kümesi gelecek çalışmaya bırakılmıştır.
 
 ---
 
 ## 9. Sonuç ve Gelecek Çalışmalar
 
-[SONUÇ: Üç araştırma sorusunun kısa cevapları, sayılarla. Ör. "RAG halüsinasyon oranını ... düşürdü; ajanlar ek olarak ...
-sağladı ama soru başına ... kat daha fazla çağrı gerektirdi; kaynakla doğrulama, kaynaksız öz-değerlendirmeye göre F1'i ...
-artırdı."]
+Bu çalışmada aynı model, aynı istem ve aynı bilgi kaynağıyla kurulan üç sistem karşılaştırılmıştır. Üç araştırma
+sorusunun kısa cevapları:
 
-**Gelecek çalışmalar:** Doğrulayıcı olarak farklı bir model ailesi kullanmak; daha büyük ve çok dilli (Türkçe) soru
-kümeleri; ajanlar arası tartışma (debate) ile doğrulama; bilgi kaynağı olarak web araması; insan değerlendirmesiyle
-yargıcın doğrulanması.
+- **AS1:** RAG, TruthfulQA'da halüsinasyon oranını %32'den %24'e düşürmüştür (doğruluk %68 → %76). Bu, gözlenen en
+  büyük kazançtır; bedeli bilgilendiricilikte düşüştür (%88 → %79).
+- **AS2:** Çok ajanlı doğrulama ve düzeltme, RAG'a ek olarak halüsinasyonu %24'ten %21'e indirmiştir (doğruluk %79).
+  Kazanç küçüktür ve yaklaşık 4 kat daha uzun yanıt süresi (medyan ~1,7 sn) ile 3,5 kat LLM çağrısı gerektirir. Ajanların
+  asıl katkısı her iddiayı kaynağıyla doğrulayıp desteksiz iddiaları çıkarmasıdır.
+- **AS3:** [RAGTRUTH SONUCU BEKLENİYOR, ~12 Aralık: kaynakla doğrulama ile kaynaksız öz-değerlendirmenin F1 karşılaştırması.]
+
+Güven aralıkları örtüştüğü için bu farklar 100 soruda istatistiksel olarak kesin değildir; ama üç sistemde tutarlı bir
+yönde (M1 > M2 > M3 halüsinasyon) ilerlemektedir.
+
+**Gelecek çalışmalar:** Daha büyük örneklemle anlamlılığın test edilmesi; yargıç kararlarının bir alt kümede insanlarla
+doğrulanması; doğrulayıcı olarak farklı bir model ailesi kullanmak; Wikipedia'ya ek olarak haber ve akademik kaynaklar
+ya da web araması; Türkçe bir değerlendirme kümesi; ajanlar arası tartışma (debate) ile doğrulama.
 
 ---
 
@@ -452,7 +607,11 @@ yargıcın doğrulanması.
 - Maynez, J., Narayan, S., Bohnet, B., & McDonald, R. (2020). On Faithfulness and Factuality in Abstractive Summarization. *ACL 2020*. https://aclanthology.org/2020.acl-main.173
 - Min, S., Krishna, K., Lyu, X., Lewis, M., Yih, W., Koh, P. W., Iyyer, M., Zettlemoyer, L., & Hajishirzi, H. (2023). FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. *EMNLP 2023*. https://aclanthology.org/2023.emnlp-main.741
 - Niu, C., Wu, Y., Zhu, J., Xu, S., Shum, K., Zhong, R., Song, J., & Zhang, T. (2024). RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models. *ACL 2024*. https://aclanthology.org/2024.acl-long.585
+- Petroni, F., Piktus, A., Fan, A., Lewis, P., Yazdani, M., De Cao, N., Thorne, J., Jernite, Y., Karpukhin, V., Maillard, J.,
+  Plachouras, V., Rocktäschel, T., & Riedel, S. (2021). KILT: a Benchmark for Knowledge Intensive Language Tasks. *NAACL 2021*.
 - Shuster, K., Poff, S., Chen, M., Kiela, D., & Weston, J. (2021). Retrieval Augmentation Reduces Hallucination in Conversation. *Findings of EMNLP 2021*. https://aclanthology.org/2021.findings-emnlp.320
+- Thorne, J., Vlachos, A., Christodoulopoulos, C., & Mittal, A. (2018). FEVER: a Large-scale Dataset for Fact Extraction
+  and VERification. *NAACL-HLT 2018*.
 - Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zhang, S., Liu, J., Awadallah, A. H., White, R. W., Burger, D., & Wang, C. (2023). AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. arXiv:2308.08155.
 - Xiao, S., Liu, Z., Zhang, P., & Muennighoff, N. (2023). C-Pack: Packaged Resources To Advance General Chinese Embedding. arXiv:2309.07597.
 - Yan, S.-Q., Gu, J.-C., Zhu, Y., & Ling, Z.-H. (2024). Corrective Retrieval Augmented Generation. arXiv:2401.15884.
