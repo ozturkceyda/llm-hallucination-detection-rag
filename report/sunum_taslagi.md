@@ -70,7 +70,7 @@ Konuşma süresi önerisi parantez içinde.
 
 - Halüsinasyon: %32 → %24 (RAG, +8 puan doğruluk) → %21 (ajanlar, +3 puan).
 - **Dürüst uyarı:** güven aralıkları örtüşüyor → bu bir **eğilim**, istatistiksel olarak kesin değil (100 soru).
-  [100 SORU McNEMAR p DEĞERİ: tablolar yenilenince `sonuc_tablolari.md`'den eklenecek.]
+  McNemar: M1-M2 p = 0,23 · M2-M3 p = 0,58 · M1-M3 p = 0,07 (sınıra yakın ama < 0,05 değil).
 - **Not:** "Kazancın çoğu RAG'dan geliyor. Bilgilendiricilik düşüyor, çünkü sistem uydurmak yerine 'kaynakta bilgi yok'
   diyor. Bunu bilerek seçtik: yanlış ama emin bir cevap, 'bilmiyorum'dan daha zararlı."
 
@@ -82,8 +82,8 @@ Konuşma süresi önerisi parantez içinde.
     açıkladı") **kanıtsız** buldu → bir tur daha araştırdı, yine kanıt yok → Correction Agent o cümleyi **çıkardı**.
     Son cevap doğru ve bilgilendirici.
 - Correction Agent'ın bedeli: 2 cevap düzeltmeden sonra "kanıt yok"a döndü (bilgilendiriciliğini kaybetti).
-- **Maliyet** (`tqa_latency.png`): medyan süre M1 ~0,3 sn · M2 ~0,4 sn · M3 ~1,7 sn (en uzun ~7,5 sn); M3 soru başına
-  ortalama 3,5 LLM çağrısı.
+- **Maliyet** (`tqa_latency.png`): medyan süre M1 0,26 sn · M2 0,34 sn · M3 1,69 sn (en uzun ~7,5 sn); M3 soru başına
+  ortalama 3,3 LLM çağrısı.
 - **Not:** "Ajanların asıl katkısı +3 puandan çok, her iddianın kaynağıyla doğrulanıp işaretlenmesi."
 
 ### Slayt 10b. Sonuç 3: Tespit (RAGTruth) (1 dk) [RAGTRUTH SONUCU BEKLENİYOR, ~12 Aralık]
@@ -103,7 +103,7 @@ Konuşma süresi önerisi parantez içinde.
 
 ### Slayt 12. Sonuç, sınırlamalar ve gelecek çalışma (1 dk)
 - **AS1:** RAG halüsinasyonu %32 → %24 indirdi (en büyük kazanç).
-- **AS2:** Ajanlar %24 → %21; küçük kazanç, ~4 kat süre. Asıl katkı: iddia düzeyinde kaynaklı doğrulama.
+- **AS2:** Ajanlar %24 → %21; küçük kazanç, ~5 kat süre. Asıl katkı: iddia düzeyinde kaynaklı doğrulama.
 - **AS3:** [RAGTRUTH SONUCU BEKLENİYOR: tek cümle.]
 - **Sınırlamalar:** yalnız 100 soru (farklar eğilim, kesin değil); LLM yargıç, insan kontrolü yok; bilgi kaynağı yalnız
   Wikipedia (FEVER/KILT gibi literatürde yaygın); deneyler İngilizce, Türkçe yalnız demoda; bilgilendiricilik düşüşü
@@ -124,7 +124,7 @@ Konuşma süresi önerisi parantez içinde.
   gelecek çalışma.
 - **Neden sadece Wikipedia?** Literatürde standart (FEVER, KILT, RAG makalesi) ve TruthfulQA'nın kaynakları zaten Wikipedia.
   Haber ve akademik kaynaklar gelecek çalışma.
-- **M3 neden bu kadar yavaş?** Soru başına ~3,5 LLM çağrısı (araştırma, cevap, doğrulama, gerekirse düzeltme). Medyan 1,7 sn,
+- **M3 neden bu kadar yavaş?** Soru başına ~3,3 LLM çağrısı (araştırma, cevap, doğrulama, gerekirse düzeltme). Medyan 1,7 sn,
   etkileşimli kullanım için kabul edilebilir; toplu işlemde maliyetli.
 - **Neden bu model?** Ücretsiz Groq katmanında çalışan, düşünme modu kapatılabilen güncel bir açık model; üç sistemde aynı.
 - **Ajanlar gerçekten "ajan" mı?** Her biri ayrı rol ve istemle çalışır; akış doğrulama sonucuna göre dallanır (koşullu

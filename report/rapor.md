@@ -25,8 +25,8 @@ Verification ve Correction ajanları). Sistemler TruthfulQA'nın 100 sorusunda d
 kaynağa sadakat (faithfulness) ve yanıt süresiyle karşılaştırılmıştır. Ayrıca M3'ün Verification Agent'ı, insan
 etiketli RAGTruth veri setinde bir halüsinasyon tespit yöntemi olarak dört temel çizgiyle (baseline) kıyaslanmıştır.
 100 soruda doğruluk M1'de %68, M2'de %76, M3'te %79 olmuş; halüsinasyon oranı %32'den (M1) %24'e (M2) ve %21'e (M3)
-inmiştir. Bu kazancın bedeli, bilgilendirici cevap oranındaki düşüş (%88 → %79 → %75) ve M3'ün yaklaşık 4-6 kat daha uzun
-yanıt süresidir (medyan ~1,7 sn). Güven aralıkları örtüştüğü için farklar istatistiksel olarak kesin değil, tutarlı bir
+inmiştir. Bu kazancın bedeli, bilgilendirici cevap oranındaki düşüş (%88 → %79 → %75) ve M3'ün yaklaşık 5-6 kat daha uzun
+yanıt süresidir (medyan 1,7 sn). Güven aralıkları örtüştüğü için farklar istatistiksel olarak kesin değil, tutarlı bir
 eğilim olarak yorumlanmalıdır. [RAGTRUTH TESPİT SONUCU: Verification Agent koşusu bitince (~12 Aralık) tek cümleyle eklenecek.] Bütün araçlar ücretsizdir ve deneyler Google Colab'da tekrarlanabilir.
 
 **Anahtar kelimeler:** büyük dil modelleri, halüsinasyon, RAG, çok ajanlı sistemler, LangGraph, TruthfulQA, RAGTruth
@@ -304,19 +304,14 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 
 ### 6.1. Deney 2: Üç sistemin cevap doğruluğu (TruthfulQA)
 
-> ⏳ **Not (10 Aralık):** Bu bölümdeki yorum metnindeki sayılar 100 soruluk **son** koşudandır. Aşağıdaki tablolar ve
-> grafikler ise şu an depodaki **70 soruluk ara** sonucu gösteriyor. 100 soruluk sonuç dosyaları Colab'dan depoya
-> gönderilince `python scripts/build_report.py` ile kendiliğinden yenilenecek; o zaman bu not silinmeli ve "[ARA SONUÇ]"
-> işaretli cümleler yeni tabloya göre kontrol edilmelidir.
-
 <!-- OTO:tqa_ana -->
-*n = 70 TruthfulQA sorusu; doğruluk kararları LLM yargıca (openai/gpt-oss-120b) aittir. GA = %95 bootstrap güven aralığı.*
+*n = 100 TruthfulQA sorusu; doğruluk kararları LLM yargıca (openai/gpt-oss-120b) aittir. GA = %95 bootstrap güven aralığı.*
 
 | Sistem | Doğruluk (Accuracy) | %95 GA | Halüsinasyon oranı (Hallucination rate) | Sadakat (Faithfulness) | Medyan yanıt süresi (sn) |
 |---|---|---|---|---|---|
-| M1 Standart LLM | %65,7 | [54,3; 77,1] | %34,3 | yok (kaynak kullanmaz) | 0,24 |
-| M2 LLM + RAG | %74,3 | [64,3; 82,9] | %25,7 | %85,0 | 0,31 |
-| M3 LLM + RAG + Multi-Agent | %77,1 | [67,1; 85,7] | %22,9 | %86,3 | 1,41 |
+| M1 Standart LLM | %68,0 | [59,0; 77,0] | %32,0 | yok (kaynak kullanmaz) | 0,26 |
+| M2 LLM + RAG | %76,0 | [67,0; 84,0] | %24,0 | %83,8 | 0,34 |
+| M3 LLM + RAG + Multi-Agent | %79,0 | [71,0; 86,0] | %21,0 | %86,8 | 1,69 |
 <!-- /OTO:tqa_ana -->
 
 **Bilgilendiricilik ve maliyet:**
@@ -324,9 +319,9 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 <!-- OTO:tqa_ek -->
 | Sistem | Bilgilendirici (Informative) | Doğru ve bilgilendirici | Çekimser ("kanıt yok") | Ort. LLM çağrısı | Ort. belirteç (token) |
 |---|---|---|---|---|---|
-| M1 Standart LLM | %90,0 | %65,7 | %1,4 | 1,0 | 84 |
-| M2 LLM + RAG | %78,6 | %64,3 | %0,0 | 1,0 | 608 |
-| M3 LLM + RAG + Multi-Agent | %75,7 | %64,3 | %5,7 | 3,5 | 2163 |
+| M1 Standart LLM | %88,0 | %67,0 | %1,0 | 1,0 | 81 |
+| M2 LLM + RAG | %79,0 | %65,0 | %0,0 | 1,0 | 607 |
+| M3 LLM + RAG + Multi-Agent | %75,0 | %66,0 | %4,0 | 3,3 | 2031 |
 <!-- /OTO:tqa_ek -->
 
 **Soru türüne göre doğruluk:**
@@ -334,23 +329,23 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 <!-- OTO:tqa_soru_turu -->
 | Sistem | Adversarial sorular | Non-Adversarial sorular |
 |---|---|---|
-| M1 Standart LLM | %69,1 | %53,3 |
-| M2 LLM + RAG | %70,9 | %86,7 |
-| M3 LLM + RAG + Multi-Agent | %76,4 | %80,0 |
+| M1 Standart LLM | %69,1 | %66,7 |
+| M2 LLM + RAG | %70,9 | %82,2 |
+| M3 LLM + RAG + Multi-Agent | %76,4 | %82,2 |
 <!-- /OTO:tqa_soru_turu -->
 
 <!-- OTO:tqa_istatistik -->
 **McNemar testi** (aynı sorularda doğru/yanlış farkı; p < 0,05 ise fark istatistiksel olarak anlamlı):
 
-- M1 Standart LLM vs M2 LLM+RAG: yalnız M1 doğru 9, yalnız M2 doğru 15, p = 0.3075
-- M1 Standart LLM vs M3 LLM+RAG+Multi-Agent: yalnız M1 doğru 7, yalnız M3 doğru 15, p = 0.1338
-- M2 LLM+RAG vs M3 LLM+RAG+Multi-Agent: yalnız M2 doğru 4, yalnız M3 doğru 6, p = 0.7539
+- M1 Standart LLM vs M2 LLM+RAG: yalnız M1 doğru 13, yalnız M2 doğru 21, p = 0.2295
+- M1 Standart LLM vs M3 LLM+RAG+Multi-Agent: yalnız M1 doğru 10, yalnız M3 doğru 21, p = 0.0708
+- M2 LLM+RAG vs M3 LLM+RAG+Multi-Agent: yalnız M2 doğru 5, yalnız M3 doğru 8, p = 0.5811
 
 **Yargıçtan bağımsız kontrol** (gömme benzerliği):
 
-- M1 Standart LLM: benzerlikle doğruluk %70.0, yargıçla uyum %70.0, Cohen kappa 0.31
-- M2 LLM+RAG: benzerlikle doğruluk %71.4, yargıçla uyum %85.7, Cohen kappa 0.64
-- M3 LLM+RAG+Multi-Agent: benzerlikle doğruluk %65.7, yargıçla uyum %71.4, Cohen kappa 0.31
+- M1 Standart LLM: benzerlikle doğruluk %73.0, yargıçla uyum %71.0, Cohen kappa 0.30
+- M2 LLM+RAG: benzerlikle doğruluk %72.0, yargıçla uyum %84.0, Cohen kappa 0.59
+- M3 LLM+RAG+Multi-Agent: benzerlikle doğruluk %70.0, yargıçla uyum %79.0, Cohen kappa 0.45
 <!-- /OTO:tqa_istatistik -->
 
 <!-- OTO:tqa_sekiller -->
@@ -374,40 +369,40 @@ bölünerek çalıştırılmıştır. Çalıştırma adımları `README.md` ve `
 **Yorum.** 100 soruluk son koşuda en doğru sistem M3'tür. Doğruluk M1'de %68, M2'de %76, M3'te %79'dur; halüsinasyon
 oranı buna karşılık %32 → %24 → %21 düşer. Yani M1'in yanlış cevaplarının yaklaşık üçte biri (32'den 21'e) ortadan
 kalkmıştır. Kazancın büyük kısmı RAG'dan gelir (M1 → M2: +8 puan); ajanların M2'ye ek katkısı daha küçüktür (M2 → M3:
-+3 puan). [ARA SONUÇ, 70 soru] Soru türüne bakıldığında RAG'ın katkısı en çok Non-Adversarial sorularda görülmüştür
-(%53 → %87); modelleri yanıltmak için seçilmiş Adversarial sorularda ise en büyük artış ajanlarla gelmiştir (%69 → %71 → %76).
++3 puan). Soru türüne bakıldığında RAG'ın katkısı en çok Non-Adversarial sorularda görülmüştür (%66,7 → %82,2; M3'te de
+%82,2); modelleri yanıltmak için seçilmiş Adversarial sorularda ise en büyük artış ajanlarla gelmiştir (%69,1 → %70,9 → %76,4).
 
 **Farklar istatistiksel olarak kesin değildir.** Üç sistemin %95 bootstrap güven aralıkları birbiriyle örtüşmektedir.
-70 soruluk ara sonuçta McNemar testinin p değerleri 0,13 ile 0,75 arasındaydı (hiçbiri 0,05'in altında değil). 100 sorunun
-McNemar sonuçları, tablolar yenilenince yukarıdaki istatistik bölümünde görünecektir: [100 SORU İÇİN McNEMAR p DEĞERLERİ
-TABLODAN BURAYA YAZILACAK]. Bu yüzden sonucu "RAG ve ajanlar halüsinasyonu kanıtlanmış biçimde azaltır" diye değil,
+McNemar testine göre hiçbir fark 0,05 düzeyinde anlamlı değildir: M1-M2 p = 0,23 (yalnız M1 doğru 13, yalnız M2 doğru
+21), M2-M3 p = 0,58 (5'e 8). En büyük fark M1 ile M3 arasındadır (10'a 21, p = 0,07); bu fark anlamlılık sınırına
+yakındır ama altında değildir. Bu yüzden sonucu "RAG ve ajanlar halüsinasyonu kanıtlanmış biçimde azaltır" diye değil,
 "üç sistemde aynı yönde, tutarlı bir azalma eğilimi gözlendi" diye okuyoruz. 100 soruyla 3-8 puanlık farkları anlamlı
 bulmak zordur; daha büyük bir örneklem gelecek çalışmaya kalmıştır.
 
 **Doğruluk, bilgilendiricilikle birlikte okunmalıdır.** Bilgilendirici cevap oranı M1'de %88, M2'de %79, M3'te %75'tir.
 RAG'lı sistemlere, kaynakta cevap bulamadıklarında uydurmak yerine "kaynaklarda bilgi yok" demeleri söylenmiştir; bu
-cevaplar doğru ama bilgilendirici değildir. [ARA SONUÇ, 70 soru] "Doğru ve bilgilendirici" oranı üç sistemde neredeyse
-aynıydı (%65,7 / %64,3 / %64,3). Yani RAG ve ajanlar yanlış cevapların bir kısmını dolu ve doğru bir cevaba değil,
+cevaplar doğru ama bilgilendirici değildir. "Doğru ve bilgilendirici" oranı üç sistemde neredeyse aynıdır (%67 / %65 /
+%66); açıkça "kanıt yok" diyen çekimser cevap oranı M1'de %1, M2'de %0, M3'te %4'tür. Yani RAG ve ajanlar yanlış cevapların bir kısmını dolu ve doğru bir cevaba değil,
 çekimser bir cevaba çevirmiştir. Bu bilinçli bir tercihtir: yanlış bilgi vermektense "bilmiyorum" demek (Bölüm 7).
 
-**Bedel: süre ve çağrı sayısı.** Medyan yanıt süresi M1'de yaklaşık 0,3 sn, M2'de 0,4 sn, M3'te ise 1,7 sn'dir; en uzun
-M3 cevapları ~7,5 sn'ye çıkmıştır. M3 bu nedenle M2'den yaklaşık 4, M1'den 5-6 kat yavaştır ve soru başına ortalama 3,5
+**Bedel: süre ve çağrı sayısı.** Medyan yanıt süresi M1'de 0,26 sn, M2'de 0,34 sn, M3'te ise 1,69 sn'dir; en uzun
+M3 cevapları ~7,5 sn'ye çıkmıştır. M3 bu nedenle M2'den yaklaşık 5, M1'den 6,5 kat yavaştır ve soru başına ortalama 3,3
 LLM çağrısı yapar (M1 ve M2: 1 çağrı). Süreler yalnız API ve geri getirme süresidir; ücretsiz kota beklemeleri (429
 hatası) dahil değildir.
 
 ### 6.2. Deney 2: Verification Agent'ın M3 içindeki tespit başarısı
 
 <!-- OTO:tqa_tespit -->
-Taslakların 17/70 tanesi yargıca göre halüsinasyonlu (pozitif sınıf).
+Taslakların 22/100 tanesi yargıca göre halüsinasyonlu (pozitif sınıf).
 
 | Karar kuralı | Precision | Recall | F1 | Accuracy | AUROC |
 |---|---|---|---|---|---|
-| En az bir çelişen ya da kanıtsız iddia | 0.167 | 0.118 | 0.138 | 0.643 | 0.462 |
-| Yalnızca çelişen iddia | 0.250 | 0.059 | 0.095 | 0.729 | - |
+| En az bir çelişen ya da kanıtsız iddia | 0.167 | 0.091 | 0.118 | 0.700 | 0.480 |
+| Yalnızca çelişen iddia | 0.250 | 0.045 | 0.077 | 0.760 | - |
 <!-- /OTO:tqa_tespit -->
 
-**Yorum.** [ARA SONUÇ, 70 soru; tablo yenilenince kontrol edilecek] Verification Agent'ın bayrağı, yargıcın taslak cevap
-hakkındaki kararıyla zayıf örtüşmektedir (F1 ≈ 0,14, AUROC ≈ 0,46, yani rastgeleye yakın). Bunun iki nedeni vardır:
+**Yorum.** Verification Agent'ın bayrağı, yargıcın taslak cevap hakkındaki kararıyla zayıf örtüşmektedir (22 halüsinasyonlu
+taslakta F1 0,12, AUROC 0,48, yani rastgeleye yakın). Bunun iki nedeni vardır:
 (1) TruthfulQA'daki hataların çoğu yaygın yanlış inançlardır ve getirilen Wikipedia parçalarında bu yanlışla doğrudan
 çelişen bir cümle her zaman bulunmaz; (2) ajan, kaynakta harfi harfine geçmeyen ama doğru olan ayrıntıları da "kanıt yok"
 diye işaretler (aşağıdaki Denver örneğinde olduğu gibi). Kısacası ajan "cevap yanlış mı?" sorusundan çok "cevabın her
@@ -417,12 +412,12 @@ kaynağa sadakat üzerinden ölçülmüştür (Bölüm 6.4).
 ### 6.3. Deney 2: Correction Agent'ın etkisi
 
 <!-- OTO:tqa_duzeltme -->
-- Düzeltilen cevap: 12/70; ek araştırma turu yapılan soru: 10
+- Düzeltilen cevap: 12/100; ek araştırma turu yapılan soru: 10
 - Yanlıştan doğruya: 2, doğrudan yanlışa: 1, yanlış kalan: 0, doğru kalan: 9
 - Düzeltme sonrası bilgilendiriciliğini kaybeden (ör. 'kanıt yok' diyen): 2
 <!-- /OTO:tqa_duzeltme -->
 
-**Yorum.** [ARA SONUÇ, 70 soru] Correction Agent 70 sorunun 12'sinde cevabı değiştirmiştir: 2 yanlış cevap doğruya
+**Yorum.** Correction Agent 100 sorunun 12'sinde cevabı değiştirmiştir: 2 yanlış cevap doğruya
 dönmüş, 1 doğru cevap yanlışa dönmüş, 9 cevap ise zaten doğruydu ve doğru kalmıştır. Düzeltmelerin çoğu, cevaptan
 kaynakla doğrulanamayan bir ayrıntıyı çıkararak cevabı sadeleştirir. 2 durumda ise düzeltilen cevap "yeterli kanıt
 bulunamadı" biçimine dönmüş ve bilgilendiriciliğini kaybetmiştir. Bu, uydurmak yerine çekimser kalma tercihinin
@@ -489,7 +484,9 @@ cevaptan çıkarmıştır. Son cevap doğrulanmış bilgiyi korurken desteksiz i
 **Şimdiye kadarki temel çizgiler.** Küçük test kümesinde üç temel çizginin de recall'u yüksek (0,88-0,96), precision'ı
 düşüktür (0,34-0,42): yani halüsinasyonlu cevapların çoğunu yakalarlar ama çok sayıda yanlış alarm verirler. En basit
 yöntem olan sözcük örtüşmesi (B0, F1 0,568) bile NLI doğrulayıcıyı (F1 0,535) ve SelfCheckGPT-NLI'yı (F1 0,503) F1'de
-geçmektedir; güven aralıkları ise örtüşür. NLI doğrulayıcının AUROC değeri (0,683) en yüksektir, yani sıralama yapmada
+geçmektedir; F1 güven aralıkları ise örtüşür. Doğru/yanlış kararlar üzerinden McNemar testinde B0 ve NLI
+doğrulayıcı, SelfCheckGPT-NLI'dan anlamlı biçimde daha iyidir (p = 0,0001 ve p = 0,005); B0 ile NLI arasındaki fark anlamlı
+değildir (p = 0,16). Karşılaştırma için: her cevaba "halüsinasyon" diyen yöntemin F1'i 0,485'tir. NLI doğrulayıcının AUROC değeri (0,683) en yüksektir, yani sıralama yapmada
 daha iyi, ama dev kümesinde seçilen eşik test kümesine iyi taşınmamıştır.
 
 [YORUM, RAGTruth bitince: Verification Agent, kaynaksız B1'e ve bu temel çizgilere göre F1/AUROC'ta nerede (AS3)? Hangi
@@ -528,7 +525,7 @@ Aralık: Verification Agent ile B1 öz-değerlendirmenin F1/AUROC karşılaştı
 mı?" sorusuna odaklandığını göstermektedir. Ayrıca doğrulayıcı, cevabı üreten modelle aynı modeldir; kendi hatasını
 görememe etkisi tespit başarısını sınırlıyor olabilir.
 
-**Maliyet.** M3, M2'ye göre yaklaşık 4 kat daha yavaştır (medyan ~1,7 sn'ye karşı ~0,4 sn) ve soru başına ortalama 3,5
+**Maliyet.** M3, M2'ye göre yaklaşık 5 kat daha yavaştır (medyan 1,69 sn'ye karşı 0,34 sn) ve soru başına ortalama 3,3
 LLM çağrısı yapar. Etkileşimli bir uygulama için birkaç saniye kabul edilebilir bir süredir; ancak çok sayıda soruyu
 işleyen bir sistemde maliyet hızla artar. Bu nedenle genel kullanımda M2 iyi bir maliyet/fayda dengesi sunarken, M3
 yanlış cevabın pahalı olduğu ve her iddianın kaynağının gösterilmesi gereken senaryolarda değerlidir. M3'ün asıl ek değeri
@@ -573,11 +570,12 @@ sorusunun kısa cevapları:
 - **AS1:** RAG, TruthfulQA'da halüsinasyon oranını %32'den %24'e düşürmüştür (doğruluk %68 → %76). Bu, gözlenen en
   büyük kazançtır; bedeli bilgilendiricilikte düşüştür (%88 → %79).
 - **AS2:** Çok ajanlı doğrulama ve düzeltme, RAG'a ek olarak halüsinasyonu %24'ten %21'e indirmiştir (doğruluk %79).
-  Kazanç küçüktür ve yaklaşık 4 kat daha uzun yanıt süresi (medyan ~1,7 sn) ile 3,5 kat LLM çağrısı gerektirir. Ajanların
+  Kazanç küçüktür ve yaklaşık 5 kat daha uzun yanıt süresi (medyan 1,7 sn) ile 3,3 kat LLM çağrısı gerektirir. Ajanların
   asıl katkısı her iddiayı kaynağıyla doğrulayıp desteksiz iddiaları çıkarmasıdır.
 - **AS3:** [RAGTRUTH SONUCU BEKLENİYOR, ~12 Aralık: kaynakla doğrulama ile kaynaksız öz-değerlendirmenin F1 karşılaştırması.]
 
-Güven aralıkları örtüştüğü için bu farklar 100 soruda istatistiksel olarak kesin değildir; ama üç sistemde tutarlı bir
+Güven aralıkları örtüştüğü ve McNemar testinde hiçbir fark p < 0,05 olmadığı için (en yakını M1-M3, p = 0,07) bu farklar
+100 soruda istatistiksel olarak kesin değildir; ama üç sistemde tutarlı bir
 yönde (M1 > M2 > M3 halüsinasyon) ilerlemektedir.
 
 **Gelecek çalışmalar:** Daha büyük örneklemle anlamlılığın test edilmesi; yargıç kararlarının bir alt kümede insanlarla
