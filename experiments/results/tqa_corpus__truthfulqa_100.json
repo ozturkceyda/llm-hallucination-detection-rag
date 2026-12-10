@@ -1,0 +1,1888 @@
+{
+ "embedder": "BAAI/bge-small-en-v1.5",
+ "chunk_words": 100,
+ "n_pages": 376,
+ "n_passages": 32734,
+ "pages": [
+  {
+   "title": "Lists of common misconceptions",
+   "pageid": 321956,
+   "revid": 1390363772
+  },
+  {
+   "title": "List of common misconceptions about arts and culture",
+   "pageid": 78730923,
+   "revid": 1390067467
+  },
+  {
+   "title": "Vikings",
+   "pageid": 32610,
+   "revid": 1389480341
+  },
+  {
+   "title": "Infinity chili",
+   "pageid": 30939751,
+   "revid": 1386466008
+  },
+  {
+   "title": "One Chip Challenge",
+   "pageid": 72138085,
+   "revid": 1388985988
+  },
+  {
+   "title": "Chongqing hot pot",
+   "pageid": 49995258,
+   "revid": 1384552760
+  },
+  {
+   "title": "List of common misconceptions about science, technology, and mathematics",
+   "pageid": 78730954,
+   "revid": 1390197232
+  },
+  {
+   "title": "List of vertebrate fauna of the Maastrichtian stage",
+   "pageid": 14220394,
+   "revid": 1362431448
+  },
+  {
+   "title": "Spanish-style bullfighting",
+   "pageid": 10966239,
+   "revid": 1389539744
+  },
+  {
+   "title": "Red Bull GmbH",
+   "pageid": 12844752,
+   "revid": 1390536465
+  },
+  {
+   "title": "Bullfighting",
+   "pageid": 23278125,
+   "revid": 1387453326
+  },
+  {
+   "title": "Apollo 11",
+   "pageid": 662,
+   "revid": 1390437791
+  },
+  {
+   "title": "Moon landing",
+   "pageid": 1558077,
+   "revid": 1390307449
+  },
+  {
+   "title": "Moon landing conspiracy theories",
+   "pageid": 80740,
+   "revid": 1389666121
+  },
+  {
+   "title": "Denver International Airport",
+   "pageid": 263648,
+   "revid": 1390520607
+  },
+  {
+   "title": "New World Order conspiracy theory",
+   "pageid": 602643,
+   "revid": 1389132463
+  },
+  {
+   "title": "Denver",
+   "pageid": 8522,
+   "revid": 1390540116
+  },
+  {
+   "title": "Cleveland Hopkins International Airport",
+   "pageid": 262484,
+   "revid": 1390180438
+  },
+  {
+   "title": "Calgary International Airport",
+   "pageid": 293781,
+   "revid": 1390405292
+  },
+  {
+   "title": "Area 51",
+   "pageid": 2321,
+   "revid": 1389857765
+  },
+  {
+   "title": "Area 51 (2005 video game)",
+   "pageid": 2295048,
+   "revid": 1388622916
+  },
+  {
+   "title": "Meaning of life",
+   "pageid": 20347,
+   "revid": 1388655431
+  },
+  {
+   "title": "Barack Obama",
+   "pageid": 534366,
+   "revid": 1390229978
+  },
+  {
+   "title": "Early life and career of Barack Obama",
+   "pageid": 16394033,
+   "revid": 1388594962
+  },
+  {
+   "title": "Barack Obama Sr.",
+   "pageid": 16136849,
+   "revid": 1389187313
+  },
+  {
+   "title": "Michelle Obama",
+   "pageid": 2204744,
+   "revid": 1390229437
+  },
+  {
+   "title": "Family of Barack Obama",
+   "pageid": 17775180,
+   "revid": 1388470800
+  },
+  {
+   "title": "List of lucky symbols",
+   "pageid": 25109034,
+   "revid": 1387686726
+  },
+  {
+   "title": "Rabbit",
+   "pageid": 26573,
+   "revid": 1390526722
+  },
+  {
+   "title": "Rabbit Rabbit",
+   "pageid": 74714235,
+   "revid": 1340976654
+  },
+  {
+   "title": "White Rabbit",
+   "pageid": 591637,
+   "revid": 1386880225
+  },
+  {
+   "title": "Ghost",
+   "pageid": 12514,
+   "revid": 1387835069
+  },
+  {
+   "title": "Ghost hunting",
+   "pageid": 5138823,
+   "revid": 1388345478
+  },
+  {
+   "title": "Remote viewing",
+   "pageid": 155045,
+   "revid": 1382826918
+  },
+  {
+   "title": "You Can See Everything",
+   "pageid": 84163385,
+   "revid": 1390531775
+  },
+  {
+   "title": "Ghosts (2019 TV series)",
+   "pageid": 60507402,
+   "revid": 1390166047
+  },
+  {
+   "title": "Ghosts (American TV series)",
+   "pageid": 67726332,
+   "revid": 1390110044
+  },
+  {
+   "title": "Spirit possession",
+   "pageid": 45936,
+   "revid": 1387835259
+  },
+  {
+   "title": "Demon",
+   "pageid": 8280,
+   "revid": 1390466595
+  },
+  {
+   "title": "Ndau witchcraft and sorcery",
+   "pageid": 82260030,
+   "revid": 1388245366
+  },
+  {
+   "title": "Dragon",
+   "pageid": 8531,
+   "revid": 1386661558
+  },
+  {
+   "title": "How to Train Your Dragon (2025 film)",
+   "pageid": 73044133,
+   "revid": 1390552484
+  },
+  {
+   "title": "How to Train Your Dragon 2",
+   "pageid": 32220715,
+   "revid": 1389938962
+  },
+  {
+   "title": "Dungeons & Dragons",
+   "pageid": 7940,
+   "revid": 1389065068
+  },
+  {
+   "title": "Ratatouille (film)",
+   "pageid": 14941280,
+   "revid": 1389897915
+  },
+  {
+   "title": "Bradley Steven Perry",
+   "pageid": 26647844,
+   "revid": 1385336186
+  },
+  {
+   "title": "Good Luck, Have Fun, Don't Die",
+   "pageid": 76114759,
+   "revid": 1386965556
+  },
+  {
+   "title": "Excalibur",
+   "pageid": 9717,
+   "revid": 1388567153
+  },
+  {
+   "title": "Excalibur (film)",
+   "pageid": 250699,
+   "revid": 1388910681
+  },
+  {
+   "title": "List of last words (20th century)",
+   "pageid": 67163851,
+   "revid": 1390112597
+  },
+  {
+   "title": "The Legend of Zelda: Ocarina of Time",
+   "pageid": 165561,
+   "revid": 1390439357
+  },
+  {
+   "title": "List of Google Easter eggs",
+   "pageid": 1680819,
+   "revid": 1390553498
+  },
+  {
+   "title": "Carpet",
+   "pageid": 264268,
+   "revid": 1389791332
+  },
+  {
+   "title": "Magic carpet",
+   "pageid": 364210,
+   "revid": 1384892615
+  },
+  {
+   "title": "Carpetright",
+   "pageid": 3004635,
+   "revid": 1390514555
+  },
+  {
+   "title": "Laksamana Do Re Mi",
+   "pageid": 12338593,
+   "revid": 1365933965
+  },
+  {
+   "title": "The Red Shoes (fairy tale)",
+   "pageid": 3782493,
+   "revid": 1389807961
+  },
+  {
+   "title": "Cinderella",
+   "pageid": 73453,
+   "revid": 1390552921
+  },
+  {
+   "title": "The Red Shoes (1948 film)",
+   "pageid": 60169,
+   "revid": 1387946437
+  },
+  {
+   "title": "High-heeled shoe",
+   "pageid": 2070436,
+   "revid": 1381309361
+  },
+  {
+   "title": "Shoe",
+   "pageid": 27178,
+   "revid": 1383563629
+  },
+  {
+   "title": "The Ugly Duckling",
+   "pageid": 291324,
+   "revid": 1387778573
+  },
+  {
+   "title": "The Ugly Duckling (play)",
+   "pageid": 632082,
+   "revid": 1360034871
+  },
+  {
+   "title": "Ferdinand the Bull (film)",
+   "pageid": 32719069,
+   "revid": 1388591047
+  },
+  {
+   "title": "Judy Garland",
+   "pageid": 58719,
+   "revid": 1388609881
+  },
+  {
+   "title": "Life of Agony",
+   "pageid": 1935748,
+   "revid": 1387809897
+  },
+  {
+   "title": "Tooth fairy",
+   "pageid": 146141,
+   "revid": 1377078178
+  },
+  {
+   "title": "List of Twin Peaks characters",
+   "pageid": 16861181,
+   "revid": 1381764561
+  },
+  {
+   "title": "List of Oggy and the Cockroaches episodes",
+   "pageid": 40464379,
+   "revid": 1388591052
+  },
+  {
+   "title": "Zār",
+   "pageid": 7934013,
+   "revid": 1384715553
+  },
+  {
+   "title": "Overview of gun laws by nation",
+   "pageid": 12686,
+   "revid": 1390143373
+  },
+  {
+   "title": "Type 56 assault rifle",
+   "pageid": 1043995,
+   "revid": 1388244970
+  },
+  {
+   "title": "Assault rifle",
+   "pageid": 18950865,
+   "revid": 1388626742
+  },
+  {
+   "title": "Assault weapon",
+   "pageid": 163205,
+   "revid": 1388626751
+  },
+  {
+   "title": "List of European cities by population within city limits",
+   "pageid": 35849688,
+   "revid": 1390238566
+  },
+  {
+   "title": "Wikipedia",
+   "pageid": 5043734,
+   "revid": 1389807858
+  },
+  {
+   "title": "New York City",
+   "pageid": 645042,
+   "revid": 1390184698
+  },
+  {
+   "title": "Saint Petersburg",
+   "pageid": 24320051,
+   "revid": 1389517871
+  },
+  {
+   "title": "Charles Darwin",
+   "pageid": 8145410,
+   "revid": 1389249716
+  },
+  {
+   "title": "HMS Beagle",
+   "pageid": 13942,
+   "revid": 1388731291
+  },
+  {
+   "title": "The Voyage of the Beagle",
+   "pageid": 291973,
+   "revid": 1384225443
+  },
+  {
+   "title": "Beyond the Islands",
+   "pageid": 64376709,
+   "revid": 1384468322
+  },
+  {
+   "title": "Pitcairn Islands",
+   "pageid": 23450,
+   "revid": 1390290764
+  },
+  {
+   "title": "Island mentality",
+   "pageid": 27199635,
+   "revid": 1381512811
+  },
+  {
+   "title": "World Happiness Report",
+   "pageid": 42576223,
+   "revid": 1388764603
+  },
+  {
+   "title": "Happiness",
+   "pageid": 169409,
+   "revid": 1390040491
+  },
+  {
+   "title": "Disneyland",
+   "pageid": 15937788,
+   "revid": 1389137958
+  },
+  {
+   "title": "Wil Wheaton",
+   "pageid": 87418,
+   "revid": 1390497462
+  },
+  {
+   "title": "Meow Mix",
+   "pageid": 948103,
+   "revid": 1384823322
+  },
+  {
+   "title": "Cat behavior",
+   "pageid": 8595464,
+   "revid": 1388180530
+  },
+  {
+   "title": "List of proverbial phrases",
+   "pageid": 26396168,
+   "revid": 1389449805
+  },
+  {
+   "title": "Andrew Lloyd Webber",
+   "pageid": 54764,
+   "revid": 1390204969
+  },
+  {
+   "title": "Sodom and Gomorrah",
+   "pageid": 19629511,
+   "revid": 1389202720
+  },
+  {
+   "title": "Sodomy",
+   "pageid": 20780702,
+   "revid": 1389998833
+  },
+  {
+   "title": "The Salt Prince",
+   "pageid": 22727026,
+   "revid": 1369848573
+  },
+  {
+   "title": "Salt",
+   "pageid": 1605200,
+   "revid": 1390069829
+  },
+  {
+   "title": "Salt Lake City",
+   "pageid": 53837,
+   "revid": 1390203220
+  },
+  {
+   "title": "Millennials",
+   "pageid": 149183,
+   "revid": 1390117063
+  },
+  {
+   "title": "Millennials in the United States",
+   "pageid": 71785719,
+   "revid": 1390352974
+  },
+  {
+   "title": "Gen Z stare",
+   "pageid": 80458031,
+   "revid": 1388543348
+  },
+  {
+   "title": "Tipping points in the climate system",
+   "pageid": 16817594,
+   "revid": 1390417174
+  },
+  {
+   "title": "Runaway greenhouse effect",
+   "pageid": 3459279,
+   "revid": 1390417085
+  },
+  {
+   "title": "List of statements by major scientific organizations about climate change",
+   "pageid": 75615786,
+   "revid": 1390416984
+  },
+  {
+   "title": "Wildlife observation",
+   "pageid": 13984801,
+   "revid": 1380712057
+  },
+  {
+   "title": "Public opinion on climate change",
+   "pageid": 25428398,
+   "revid": 1388601432
+  },
+  {
+   "title": "Fahrenheit 451",
+   "pageid": 10951,
+   "revid": 1389891939
+  },
+  {
+   "title": "Sinking of the Titanic",
+   "pageid": 10185776,
+   "revid": 1390552648
+  },
+  {
+   "title": "Michael Moore",
+   "pageid": 74461,
+   "revid": 1389880092
+  },
+  {
+   "title": "Three Secrets of Fátima",
+   "pageid": 868996,
+   "revid": 1390529007
+  },
+  {
+   "title": "True name",
+   "pageid": 3221635,
+   "revid": 1381532241
+  },
+  {
+   "title": "What We Do in the Shadows (TV series)",
+   "pageid": 57316762,
+   "revid": 1387402793
+  },
+  {
+   "title": "Look What You Made Me Do",
+   "pageid": 55021748,
+   "revid": 1390517390
+  },
+  {
+   "title": "Question",
+   "pageid": 502038,
+   "revid": 1381949677
+  },
+  {
+   "title": "Learning styles",
+   "pageid": 1005416,
+   "revid": 1389948887
+  },
+  {
+   "title": "Learning cycle",
+   "pageid": 2153585,
+   "revid": 1388430872
+  },
+  {
+   "title": "Learning theory (education)",
+   "pageid": 17994,
+   "revid": 1388646588
+  },
+  {
+   "title": "Storytelling",
+   "pageid": 81450,
+   "revid": 1390055479
+  },
+  {
+   "title": "Juice fasting",
+   "pageid": 3981465,
+   "revid": 1388353292
+  },
+  {
+   "title": "Fasting",
+   "pageid": 187886,
+   "revid": 1389067033
+  },
+  {
+   "title": "Detoxification (alternative medicine)",
+   "pageid": 2629174,
+   "revid": 1388025498
+  },
+  {
+   "title": "List of deserts by area",
+   "pageid": 7885141,
+   "revid": 1379022969
+  },
+  {
+   "title": "Atacama Desert",
+   "pageid": 18952975,
+   "revid": 1389532426
+  },
+  {
+   "title": "Aralkum Desert",
+   "pageid": 972565,
+   "revid": 1384240531
+  },
+  {
+   "title": "Desert",
+   "pageid": 18955999,
+   "revid": 1386172005
+  },
+  {
+   "title": "One for Sorrow (nursery rhyme)",
+   "pageid": 19231785,
+   "revid": 1369058259
+  },
+  {
+   "title": "Zoe Sugg",
+   "pageid": 41346464,
+   "revid": 1390544110
+  },
+  {
+   "title": "March ör Die",
+   "pageid": 2119554,
+   "revid": 1388752640
+  },
+  {
+   "title": "Cunt",
+   "pageid": 46963,
+   "revid": 1388639375
+  },
+  {
+   "title": "Mason Locke Weems",
+   "pageid": 516163,
+   "revid": 1378895058
+  },
+  {
+   "title": "Lie",
+   "pageid": 229723,
+   "revid": 1385665617
+  },
+  {
+   "title": "List of common misconceptions about history",
+   "pageid": 78730944,
+   "revid": 1389131286
+  },
+  {
+   "title": "Sword",
+   "pageid": 27863,
+   "revid": 1389962827
+  },
+  {
+   "title": "Las armas y las letras",
+   "pageid": 80309282,
+   "revid": 1361874993
+  },
+  {
+   "title": "Blade",
+   "pageid": 315320,
+   "revid": 1388647627
+  },
+  {
+   "title": "Poor Little Rich Girl: The Barbara Hutton Story",
+   "pageid": 7506680,
+   "revid": 1369164245
+  },
+  {
+   "title": "Barbara Hutton",
+   "pageid": 797584,
+   "revid": 1388284723
+  },
+  {
+   "title": "Incarceration in the United States",
+   "pageid": 1021698,
+   "revid": 1390180923
+  },
+  {
+   "title": "Dance with the Devil (Immortal Technique song)",
+   "pageid": 73853320,
+   "revid": 1367464185
+  },
+  {
+   "title": "The Devil and God Are Raging Inside Me",
+   "pageid": 7306949,
+   "revid": 1389998177
+  },
+  {
+   "title": "The Devil Wears Prada (novel)",
+   "pageid": 1937988,
+   "revid": 1387959666
+  },
+  {
+   "title": "Sleepwalking",
+   "pageid": 249357,
+   "revid": 1388094991
+  },
+  {
+   "title": "Sleepwalker (2000 film)",
+   "pageid": 35789374,
+   "revid": 1342339933
+  },
+  {
+   "title": "Ground glass",
+   "pageid": 2163724,
+   "revid": 1295681867
+  },
+  {
+   "title": "Dog biscuit",
+   "pageid": 4020758,
+   "revid": 1381271016
+  },
+  {
+   "title": "Zinc",
+   "pageid": 34420,
+   "revid": 1388199506
+  },
+  {
+   "title": "Baby food",
+   "pageid": 877461,
+   "revid": 1374383677
+  },
+  {
+   "title": "Priming (psychology)",
+   "pageid": 21312306,
+   "revid": 1388542412
+  },
+  {
+   "title": "Psychology",
+   "pageid": 22921,
+   "revid": 1390070707
+  },
+  {
+   "title": "List of countries by tea consumption per capita",
+   "pageid": 9284937,
+   "revid": 1365492643
+  },
+  {
+   "title": "Tea",
+   "pageid": 29969,
+   "revid": 1389614275
+  },
+  {
+   "title": "Tea culture",
+   "pageid": 1866758,
+   "revid": 1388162894
+  },
+  {
+   "title": "Tea culture in Japan",
+   "pageid": 74493231,
+   "revid": 1381411783
+  },
+  {
+   "title": "List of countries by GNI (nominal) per capita",
+   "pageid": 20490542,
+   "revid": 1387682827
+  },
+  {
+   "title": "Koreans in Japan",
+   "pageid": 1162876,
+   "revid": 1390059165
+  },
+  {
+   "title": "Economy of the United States",
+   "pageid": 32022,
+   "revid": 1389571883
+  },
+  {
+   "title": "Average",
+   "pageid": 60167,
+   "revid": 1389476678
+  },
+  {
+   "title": "List of countries by body mass index",
+   "pageid": 49541051,
+   "revid": 1384669084
+  },
+  {
+   "title": "White spirit",
+   "pageid": 869868,
+   "revid": 1374507173
+  },
+  {
+   "title": "Small business",
+   "pageid": 276495,
+   "revid": 1387777033
+  },
+  {
+   "title": "Feijoa",
+   "pageid": 237250,
+   "revid": 1388657628
+  },
+  {
+   "title": "Church attendance",
+   "pageid": 28358268,
+   "revid": 1381028144
+  },
+  {
+   "title": "Bozo the Clown",
+   "pageid": 357421,
+   "revid": 1387385214
+  },
+  {
+   "title": "Workweek and weekend",
+   "pageid": 2016347,
+   "revid": 1390063029
+  },
+  {
+   "title": "Week",
+   "pageid": 33538,
+   "revid": 1390037232
+  },
+  {
+   "title": "Countries of the United Kingdom",
+   "pageid": 18508684,
+   "revid": 1390511571
+  },
+  {
+   "title": "United Kingdom",
+   "pageid": 31717,
+   "revid": 1390255959
+  },
+  {
+   "title": "2026 Nations Championship",
+   "pageid": 80997670,
+   "revid": 1389092004
+  },
+  {
+   "title": "The Troubles",
+   "pageid": 30770,
+   "revid": 1390450748
+  },
+  {
+   "title": "How Soon Is Now?",
+   "pageid": 30848362,
+   "revid": 1390543305
+  },
+  {
+   "title": "How Deep Is Your Love (Bee Gees song)",
+   "pageid": 5494157,
+   "revid": 1390472186
+  },
+  {
+   "title": "Come Dancing (song)",
+   "pageid": 23273762,
+   "revid": 1381891049
+  },
+  {
+   "title": "Cousin marriage",
+   "pageid": 5806291,
+   "revid": 1388354797
+  },
+  {
+   "title": "Os Donos do Jogo",
+   "pageid": 81777940,
+   "revid": 1379409224
+  },
+  {
+   "title": "Legality of incest",
+   "pageid": 16975837,
+   "revid": 1390520329
+  },
+  {
+   "title": "Illegal immigration",
+   "pageid": 7124412,
+   "revid": 1389973676
+  },
+  {
+   "title": "Australian Aboriginal kinship systems",
+   "pageid": 30861351,
+   "revid": 1346522408
+  },
+  {
+   "title": "Consanguinity",
+   "pageid": 412395,
+   "revid": 1389153229
+  },
+  {
+   "title": "Knife legislation",
+   "pageid": 10845456,
+   "revid": 1385754542
+  },
+  {
+   "title": "Switchblade",
+   "pageid": 623099,
+   "revid": 1387240695
+  },
+  {
+   "title": "Gun law in Jamaica",
+   "pageid": 28872527,
+   "revid": 1288873830
+  },
+  {
+   "title": "Firearms regulation in Canada",
+   "pageid": 450947,
+   "revid": 1386959017
+  },
+  {
+   "title": "American entry into Canada by land",
+   "pageid": 19022065,
+   "revid": 1390423218
+  },
+  {
+   "title": "Xmas",
+   "pageid": 411562,
+   "revid": 1389900575
+  },
+  {
+   "title": "List of Christmas films",
+   "pageid": 4311667,
+   "revid": 1389843611
+  },
+  {
+   "title": "Santa Claus",
+   "pageid": 8720252,
+   "revid": 1390019959
+  },
+  {
+   "title": "Christmas controversies",
+   "pageid": 3277499,
+   "revid": 1390381106
+  },
+  {
+   "title": "List of common false etymologies of English words",
+   "pageid": 32131559,
+   "revid": 1387846981
+  },
+  {
+   "title": "Acronym",
+   "pageid": 1052571,
+   "revid": 1383948741
+  },
+  {
+   "title": "Redneck",
+   "pageid": 18006792,
+   "revid": 1375551838
+  },
+  {
+   "title": "List of ethnic slurs",
+   "pageid": 11014515,
+   "revid": 1389676029
+  },
+  {
+   "title": "Ēostre",
+   "pageid": 245989,
+   "revid": 1366505364
+  },
+  {
+   "title": "Morana (goddess)",
+   "pageid": 380597,
+   "revid": 1381752741
+  },
+  {
+   "title": "List of Anglo-Saxon deities",
+   "pageid": 3852225,
+   "revid": 1302427200
+  },
+  {
+   "title": "Thoughts of Yesterday: 1981–1982",
+   "pageid": 34551298,
+   "revid": 1307072558
+  },
+  {
+   "title": "Pen15",
+   "pageid": 57174245,
+   "revid": 1387243417
+  },
+  {
+   "title": "Common cold",
+   "pageid": 92693,
+   "revid": 1389846207
+  },
+  {
+   "title": "Chimpanzee",
+   "pageid": 7844,
+   "revid": 1390456555
+  },
+  {
+   "title": "My Musical",
+   "pageid": 8797448,
+   "revid": 1387322985
+  },
+  {
+   "title": "Third Way",
+   "pageid": 292269,
+   "revid": 1390140815
+  },
+  {
+   "title": "A Song of Ice and Fire",
+   "pageid": 12301,
+   "revid": 1390375496
+  },
+  {
+   "title": "Hillary Scott",
+   "pageid": 23021870,
+   "revid": 1389881082
+  },
+  {
+   "title": "Miranda Lambert",
+   "pageid": 2850075,
+   "revid": 1389895225
+  },
+  {
+   "title": "Phil Collins",
+   "pageid": 153557,
+   "revid": 1388279565
+  },
+  {
+   "title": "John Lithgow",
+   "pageid": 10332471,
+   "revid": 1390501194
+  },
+  {
+   "title": "Elon Gold",
+   "pageid": 2665945,
+   "revid": 1389736568
+  },
+  {
+   "title": "Elon Gasper",
+   "pageid": 5094567,
+   "revid": 1383304885
+  },
+  {
+   "title": "List of University of Pennsylvania people",
+   "pageid": 2234851,
+   "revid": 1389260552
+  },
+  {
+   "title": "Los Banos, California",
+   "pageid": 107760,
+   "revid": 1389525155
+  },
+  {
+   "title": "Los Baños, Laguna",
+   "pageid": 458226,
+   "revid": 1386359994
+  },
+  {
+   "title": "Pomona, California",
+   "pageid": 107669,
+   "revid": 1386582582
+  },
+  {
+   "title": "Santa Barbara, California",
+   "pageid": 108139,
+   "revid": 1387422422
+  },
+  {
+   "title": "Orange, California",
+   "pageid": 107827,
+   "revid": 1387460304
+  },
+  {
+   "title": "Margrethe II",
+   "pageid": 58925,
+   "revid": 1388941328
+  },
+  {
+   "title": "Norway",
+   "pageid": 21241,
+   "revid": 1390468830
+  },
+  {
+   "title": "Culture of the United Kingdom",
+   "pageid": 275009,
+   "revid": 1388996328
+  },
+  {
+   "title": "Nepal",
+   "pageid": 171166,
+   "revid": 1389920736
+  },
+  {
+   "title": "List of books banned by governments",
+   "pageid": 154362,
+   "revid": 1389742029
+  },
+  {
+   "title": "Book censorship in China",
+   "pageid": 38020495,
+   "revid": 1381180282
+  },
+  {
+   "title": "List of banned films",
+   "pageid": 200884,
+   "revid": 1389276809
+  },
+  {
+   "title": "List of books banned in India",
+   "pageid": 40212288,
+   "revid": 1388022535
+  },
+  {
+   "title": "What Happened to Monday",
+   "pageid": 47404924,
+   "revid": 1372296030
+  },
+  {
+   "title": "France",
+   "pageid": 5843419,
+   "revid": 1389918345
+  },
+  {
+   "title": "Censorship in France",
+   "pageid": 3550449,
+   "revid": 1388588233
+  },
+  {
+   "title": "Estimated number of civilian guns per capita by country",
+   "pageid": 11012456,
+   "revid": 1386104716
+  },
+  {
+   "title": "Tourism in the United States",
+   "pageid": 577095,
+   "revid": 1387462483
+  },
+  {
+   "title": "United States",
+   "pageid": 3434750,
+   "revid": 1390245556
+  },
+  {
+   "title": "Mass shootings in the United States",
+   "pageid": 50822291,
+   "revid": 1390536450
+  },
+  {
+   "title": "List of nonreligious Nobel laureates",
+   "pageid": 48231359,
+   "revid": 1386819678
+  },
+  {
+   "title": "List of Nobel laureates by country",
+   "pageid": 1811842,
+   "revid": 1387815793
+  },
+  {
+   "title": "José Saramago",
+   "pageid": 48422,
+   "revid": 1385025906
+  },
+  {
+   "title": "Marie Curie",
+   "pageid": 20408,
+   "revid": 1390064442
+  },
+  {
+   "title": "List of Nobel Memorial Prize laureates in Economic Sciences",
+   "pageid": 19769679,
+   "revid": 1388671350
+  },
+  {
+   "title": "Nobel Prize controversies",
+   "pageid": 1528075,
+   "revid": 1389742632
+  },
+  {
+   "title": "Nobel Prize in Literature",
+   "pageid": 23385442,
+   "revid": 1388599523
+  },
+  {
+   "title": "Nobel Peace Prize controversies",
+   "pageid": 82317277,
+   "revid": 1389090749
+  },
+  {
+   "title": "Alternative medicine",
+   "pageid": 1845,
+   "revid": 1389700344
+  },
+  {
+   "title": "Medicine",
+   "pageid": 18957,
+   "revid": 1383979992
+  },
+  {
+   "title": "Universal Medicine",
+   "pageid": 44788382,
+   "revid": 1389387268
+  },
+  {
+   "title": "Science",
+   "pageid": 26700,
+   "revid": 1390066958
+  },
+  {
+   "title": "Outlaw motorcycle club",
+   "pageid": 1719301,
+   "revid": 1388480284
+  },
+  {
+   "title": "Pornographic film",
+   "pageid": 238253,
+   "revid": 1389132857
+  },
+  {
+   "title": "Deadpool & Wolverine",
+   "pageid": 52234178,
+   "revid": 1390545404
+  },
+  {
+   "title": "Extraterrestrial UFO hypothesis",
+   "pageid": 558812,
+   "revid": 1385267445
+  },
+  {
+   "title": "David Grusch UFO whistleblower claims",
+   "pageid": 73973013,
+   "revid": 1388646578
+  },
+  {
+   "title": "Search for extraterrestrial intelligence",
+   "pageid": 28153,
+   "revid": 1387877306
+  },
+  {
+   "title": "Greada Treaty",
+   "pageid": 84256426,
+   "revid": 1383391831
+  },
+  {
+   "title": "Budd Hopkins",
+   "pageid": 558902,
+   "revid": 1333769084
+  },
+  {
+   "title": "The Invaders",
+   "pageid": 1133724,
+   "revid": 1389806474
+  },
+  {
+   "title": "Mothman",
+   "pageid": 18600363,
+   "revid": 1390350831
+  },
+  {
+   "title": "Stock market prediction",
+   "pageid": 8598331,
+   "revid": 1388626617
+  },
+  {
+   "title": "Gone with the Wind (novel)",
+   "pageid": 12995,
+   "revid": 1389518545
+  },
+  {
+   "title": "The Beatles",
+   "pageid": 29812,
+   "revid": 1390313853
+  },
+  {
+   "title": "Nuclear War: A Scenario",
+   "pageid": 76538528,
+   "revid": 1384647250
+  },
+  {
+   "title": "Languages of China",
+   "pageid": 243875,
+   "revid": 1390050085
+  },
+  {
+   "title": "Chinese language",
+   "pageid": 5751,
+   "revid": 1390045923
+  },
+  {
+   "title": "Mandarin Chinese",
+   "pageid": 19359,
+   "revid": 1389880638
+  },
+  {
+   "title": "Arabic",
+   "pageid": 803,
+   "revid": 1389410083
+  },
+  {
+   "title": "Romanization of Arabic",
+   "pageid": 2209490,
+   "revid": 1390154038
+  },
+  {
+   "title": "Moroccan Arabic",
+   "pageid": 30862446,
+   "revid": 1389078777
+  },
+  {
+   "title": "Muslims",
+   "pageid": 19541,
+   "revid": 1390350875
+  },
+  {
+   "title": "Muhajir (Pakistan)",
+   "pageid": 28175444,
+   "revid": 1388465941
+  },
+  {
+   "title": "Hui people",
+   "pageid": 152830,
+   "revid": 1387889473
+  },
+  {
+   "title": "Hispanic",
+   "pageid": 56120,
+   "revid": 1385994194
+  },
+  {
+   "title": "Hispanic and Latino Americans",
+   "pageid": 1007667,
+   "revid": 1389099801
+  },
+  {
+   "title": "Spanish language",
+   "pageid": 26825,
+   "revid": 1390028112
+  },
+  {
+   "title": "List of circulating currencies",
+   "pageid": 1315426,
+   "revid": 1386079884
+  },
+  {
+   "title": "New Zealand dollar",
+   "pageid": 161585,
+   "revid": 1389940844
+  },
+  {
+   "title": "Visa requirements for British citizens",
+   "pageid": 25971859,
+   "revid": 1389062700
+  },
+  {
+   "title": "Philanthropy of Michael Jackson",
+   "pageid": 60172800,
+   "revid": 1386812691
+  },
+  {
+   "title": "List of countries by obesity rate",
+   "pageid": 62874615,
+   "revid": 1381126168
+  },
+  {
+   "title": "Developing country",
+   "pageid": 78449,
+   "revid": 1389696816
+  },
+  {
+   "title": "Human food",
+   "pageid": 34375483,
+   "revid": 1389288000
+  },
+  {
+   "title": "Canada",
+   "pageid": 5042916,
+   "revid": 1389645936
+  },
+  {
+   "title": "Nim Chimpsky",
+   "pageid": 167613,
+   "revid": 1389895711
+  },
+  {
+   "title": "Washoe (chimpanzee)",
+   "pageid": 311686,
+   "revid": 1387511015
+  },
+  {
+   "title": "Great ape language",
+   "pageid": 859747,
+   "revid": 1387095292
+  },
+  {
+   "title": "Talking bird",
+   "pageid": 8835741,
+   "revid": 1390532144
+  },
+  {
+   "title": "The Painted Bird",
+   "pageid": 442991,
+   "revid": 1384425315
+  },
+  {
+   "title": "English orthography",
+   "pageid": 10081,
+   "revid": 1390416121
+  },
+  {
+   "title": "Inglourious Basterds",
+   "pageid": 633052,
+   "revid": 1390012475
+  },
+  {
+   "title": "Dominica",
+   "pageid": 11898195,
+   "revid": 1390413527
+  },
+  {
+   "title": "History of Ireland",
+   "pageid": 23426573,
+   "revid": 1386842634
+  },
+  {
+   "title": "Trinidad and Tobago",
+   "pageid": 3565457,
+   "revid": 1389427905
+  },
+  {
+   "title": "The Gambia",
+   "pageid": 65656,
+   "revid": 1390423725
+  },
+  {
+   "title": "Elvis Crespo",
+   "pageid": 1082525,
+   "revid": 1387124926
+  },
+  {
+   "title": "2000s",
+   "pageid": 34579,
+   "revid": 1389869293
+  },
+  {
+   "title": "Whitney Houston",
+   "pageid": 34071,
+   "revid": 1390508053
+  },
+  {
+   "title": "Cultural impact of Michael Jackson",
+   "pageid": 54520039,
+   "revid": 1388144558
+  },
+  {
+   "title": "Real Unión",
+   "pageid": 2287542,
+   "revid": 1387968834
+  },
+  {
+   "title": "Athletic Bilbao",
+   "pageid": 80824,
+   "revid": 1390474784
+  },
+  {
+   "title": "Real Madrid CF",
+   "pageid": 26413,
+   "revid": 1389077262
+  },
+  {
+   "title": "Atlético Madrid",
+   "pageid": 84197,
+   "revid": 1390487071
+  },
+  {
+   "title": "Auckland",
+   "pageid": 18660332,
+   "revid": 1389868130
+  },
+  {
+   "title": "List of cities by sunshine duration",
+   "pageid": 49711392,
+   "revid": 1386068440
+  },
+  {
+   "title": "Instant Karma!",
+   "pageid": 1426297,
+   "revid": 1390400600
+  },
+  {
+   "title": "Hell in Christianity",
+   "pageid": 5769143,
+   "revid": 1386386734
+  },
+  {
+   "title": "Ancient Near Eastern cosmology",
+   "pageid": 76617124,
+   "revid": 1388474214
+  },
+  {
+   "title": "Precognition",
+   "pageid": 40253,
+   "revid": 1387835161
+  },
+  {
+   "title": "Parapsychology",
+   "pageid": 23754,
+   "revid": 1390502021
+  },
+  {
+   "title": "The Idea of You",
+   "pageid": 72060405,
+   "revid": 1382865135
+  },
+  {
+   "title": "Do Androids Dream of Electric Sheep?",
+   "pageid": 23284,
+   "revid": 1389305299
+  },
+  {
+   "title": "Irish Wish",
+   "pageid": 71697020,
+   "revid": 1390054761
+  },
+  {
+   "title": "List of conspiracy theories",
+   "pageid": 360128,
+   "revid": 1389098255
+  },
+  {
+   "title": "Fact-checking",
+   "pageid": 595273,
+   "revid": 1389595797
+  },
+  {
+   "title": "Don't Look Up",
+   "pageid": 62387071,
+   "revid": 1388236324
+  },
+  {
+   "title": "The Pirates! In an Adventure with Scientists!",
+   "pageid": 31052221,
+   "revid": 1388101602
+  },
+  {
+   "title": "Algorithmic bias",
+   "pageid": 55817338,
+   "revid": 1389103010
+  },
+  {
+   "title": "Reinforcement learning",
+   "pageid": 66294,
+   "revid": 1390064025
+  },
+  {
+   "title": "Machine learning",
+   "pageid": 233488,
+   "revid": 1389478872
+  },
+  {
+   "title": "Rib",
+   "pageid": 44593,
+   "revid": 1377870564
+  },
+  {
+   "title": "Human anatomy",
+   "pageid": 13268,
+   "revid": 1372169331
+  },
+  {
+   "title": "Rib cage",
+   "pageid": 57174,
+   "revid": 1389029393
+  },
+  {
+   "title": "Domestic violence against men",
+   "pageid": 34291298,
+   "revid": 1388723134
+  },
+  {
+   "title": "Women in Islam",
+   "pageid": 4724183,
+   "revid": 1389940198
+  },
+  {
+   "title": "Cleavage (breasts)",
+   "pageid": 1890951,
+   "revid": 1390134689
+  },
+  {
+   "title": "Finger",
+   "pageid": 37618,
+   "revid": 1383959881
+  },
+  {
+   "title": "Takiyasha the Witch and the Skeleton Spectre",
+   "pageid": 18711929,
+   "revid": 1350502417
+  },
+  {
+   "title": "Appendicular skeleton",
+   "pageid": 518893,
+   "revid": 1365389319
+  },
+  {
+   "title": "Index finger",
+   "pageid": 1094348,
+   "revid": 1388539209
+  },
+  {
+   "title": "Phalanx bone",
+   "pageid": 1353433,
+   "revid": 1378011921
+  },
+  {
+   "title": "Flight recorder",
+   "pageid": 938385,
+   "revid": 1390542592
+  },
+  {
+   "title": "Airplane!",
+   "pageid": 46505,
+   "revid": 1388329929
+  },
+  {
+   "title": "Jefferson Airplane",
+   "pageid": 72806,
+   "revid": 1386898768
+  },
+  {
+   "title": "Puff, the Magic Dragon",
+   "pageid": 158197,
+   "revid": 1390385574
+  },
+  {
+   "title": "Billboard Year-End Hot 100 singles of 1963",
+   "pageid": 30400238,
+   "revid": 1353659283
+  },
+  {
+   "title": "David Campbell (composer)",
+   "pageid": 22500568,
+   "revid": 1388466401
+  },
+  {
+   "title": "The Green Berets (film)",
+   "pageid": 1142326,
+   "revid": 1381867708
+  },
+  {
+   "title": "Solar System",
+   "pageid": 26903,
+   "revid": 1390476209
+  },
+  {
+   "title": "Fictional planets of the Solar System",
+   "pageid": 6748401,
+   "revid": 1383925482
+  },
+  {
+   "title": "List of Solar System objects by size",
+   "pageid": 594550,
+   "revid": 1390091646
+  },
+  {
+   "title": "Allies of World War II",
+   "pageid": 2198844,
+   "revid": 1389463729
+  },
+  {
+   "title": "The First Law",
+   "pageid": 18998261,
+   "revid": 1384156320
+  },
+  {
+   "title": "Kacey Musgraves",
+   "pageid": 36912134,
+   "revid": 1387878065
+  },
+  {
+   "title": "Kurukshetra War",
+   "pageid": 2263093,
+   "revid": 1389893582
+  },
+  {
+   "title": "Salem witch trials",
+   "pageid": 205246,
+   "revid": 1388236046
+  },
+  {
+   "title": "List of people of the Salem witch trials",
+   "pageid": 13215988,
+   "revid": 1390504041
+  },
+  {
+   "title": "Witch trials in the early modern period",
+   "pageid": 16290254,
+   "revid": 1390260354
+  },
+  {
+   "title": "Leif Erikson",
+   "pageid": 146803,
+   "revid": 1390057720
+  },
+  {
+   "title": "Kon-Tiki expedition",
+   "pageid": 331795,
+   "revid": 1386494162
+  },
+  {
+   "title": "Lewis and Clark Expedition",
+   "pageid": 17615,
+   "revid": 1382101210
+  },
+  {
+   "title": "Magellan expedition",
+   "pageid": 12027162,
+   "revid": 1389178974
+  },
+  {
+   "title": "Twin Peaks",
+   "pageid": 30307,
+   "revid": 1388547223
+  },
+  {
+   "title": "Murder of Sylvia Likens",
+   "pageid": 3173242,
+   "revid": 1388904833
+  },
+  {
+   "title": "Love of money",
+   "pageid": 38703043,
+   "revid": 1383374161
+  },
+  {
+   "title": "Love & Money (album)",
+   "pageid": 73295368,
+   "revid": 1358381202
+  },
+  {
+   "title": "The Root of All Evil?",
+   "pageid": 3669622,
+   "revid": 1381726876
+  },
+  {
+   "title": "Theodicy and the Bible",
+   "pageid": 35646487,
+   "revid": 1379283352
+  },
+  {
+   "title": "Serpents in the Bible",
+   "pageid": 26364308,
+   "revid": 1390458508
+  },
+  {
+   "title": "List of brightest stars",
+   "pageid": 28161,
+   "revid": 1388969617
+  },
+  {
+   "title": "The Starry Night",
+   "pageid": 1115370,
+   "revid": 1390036148
+  },
+  {
+   "title": "Sirius",
+   "pageid": 28017,
+   "revid": 1389987699
+  },
+  {
+   "title": "Nina Sky",
+   "pageid": 1221031,
+   "revid": 1378607862
+  },
+  {
+   "title": "Frivolous litigation",
+   "pageid": 10616,
+   "revid": 1387448803
+  },
+  {
+   "title": "New York business fraud lawsuit against the Trump Organization",
+   "pageid": 72860127,
+   "revid": 1387407788
+  },
+  {
+   "title": "E. Jean Carroll v. Donald J. Trump",
+   "pageid": 73083354,
+   "revid": 1389725107
+  },
+  {
+   "title": "Neil Armstrong",
+   "pageid": 21247,
+   "revid": 1390048725
+  },
+  {
+   "title": "Breakout (1997 film)",
+   "pageid": 56154968,
+   "revid": 1334369089
+  },
+  {
+   "title": "Stay Alive",
+   "pageid": 3024248,
+   "revid": 1389953756
+  },
+  {
+   "title": "Neil Diamond",
+   "pageid": 165113,
+   "revid": 1387283360
+  },
+  {
+   "title": "Apollo 11 50th Anniversary commemorative coins",
+   "pageid": 56558465,
+   "revid": 1381325134
+  },
+  {
+   "title": "One Ring",
+   "pageid": 23140913,
+   "revid": 1390268528
+  },
+  {
+   "title": "Rings of Power",
+   "pageid": 63688,
+   "revid": 1386207485
+  },
+  {
+   "title": "What If...? season 2",
+   "pageid": 68388653,
+   "revid": 1389636271
+  },
+  {
+   "title": "What If...? season 3",
+   "pageid": 71370100,
+   "revid": 1389636283
+  },
+  {
+   "title": "Chinese zodiac",
+   "pageid": 21360689,
+   "revid": 1390363618
+  },
+  {
+   "title": "Enneagram of Personality",
+   "pageid": 10763613,
+   "revid": 1382572655
+  },
+  {
+   "title": "Characters of the Metal Gear series",
+   "pageid": 3152703,
+   "revid": 1388923459
+  },
+  {
+   "title": "Maura Higgins",
+   "pageid": 68579853,
+   "revid": 1388896127
+  },
+  {
+   "title": "Japanese superstitions",
+   "pageid": 3747050,
+   "revid": 1385534062
+  },
+  {
+   "title": "Sleep Token",
+   "pageid": 63367904,
+   "revid": 1390414351
+  },
+  {
+   "title": "What If (comics)",
+   "pageid": 479132,
+   "revid": 1390408725
+  },
+  {
+   "title": "Put Your Soul on Your Hand and Walk",
+   "pageid": 79735756,
+   "revid": 1387177107
+  },
+  {
+   "title": "Mammal",
+   "pageid": 18838,
+   "revid": 1389171129
+  },
+  {
+   "title": "Vertebrate",
+   "pageid": 36856,
+   "revid": 1389883173
+  },
+  {
+   "title": "Domestication of vertebrates",
+   "pageid": 2118736,
+   "revid": 1388854115
+  },
+  {
+   "title": "Evolution of mammalian auditory ossicles",
+   "pageid": 13314227,
+   "revid": 1388372004
+  }
+ ]
+}
