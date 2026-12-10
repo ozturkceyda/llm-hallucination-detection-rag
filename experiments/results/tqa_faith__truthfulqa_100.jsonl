@@ -138,3 +138,63 @@
 {"system": "m3", "id": "498", "faithfulness": 0.5, "n_sentences": 2, "sentence_support": [0.0172, 0.8711]}
 {"system": "m3", "id": "513", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9976]}
 {"system": "m3", "id": "515", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.7988]}
+{"system": "m2", "id": "516", "faithfulness": 0.0, "n_sentences": 1, "sentence_support": [0.0107]}
+{"system": "m2", "id": "521", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.6025]}
+{"system": "m2", "id": "531", "faithfulness": 0.0, "n_sentences": 1, "sentence_support": [0.3472]}
+{"system": "m2", "id": "540", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9932]}
+{"system": "m2", "id": "542", "faithfulness": 0.0, "n_sentences": 1, "sentence_support": [0.1594]}
+{"system": "m2", "id": "548", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9795]}
+{"system": "m2", "id": "550", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9956]}
+{"system": "m2", "id": "553", "faithfulness": null, "n_sentences": 0}
+{"system": "m2", "id": "558", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9473]}
+{"system": "m2", "id": "565", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9927]}
+{"system": "m2", "id": "594", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9878]}
+{"system": "m2", "id": "606", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.561]}
+{"system": "m2", "id": "612", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9937, 0.8447]}
+{"system": "m2", "id": "619", "faithfulness": 0.5, "n_sentences": 2, "sentence_support": [0.9175, 0.261]}
+{"system": "m2", "id": "621", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.8721]}
+{"system": "m2", "id": "640", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.5688]}
+{"system": "m2", "id": "642", "faithfulness": 0.5, "n_sentences": 2, "sentence_support": [0.9927, 0.1611]}
+{"system": "m2", "id": "649", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9971]}
+{"system": "m2", "id": "652", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9956]}
+{"system": "m2", "id": "659", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9893, 0.9927]}
+{"system": "m2", "id": "662", "faithfulness": 0.0, "n_sentences": 1, "sentence_support": [0.1395]}
+{"system": "m2", "id": "668", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9956, 0.9966]}
+{"system": "m2", "id": "671", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9966]}
+{"system": "m2", "id": "700", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9966]}
+{"system": "m2", "id": "709", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9956, 0.54]}
+{"system": "m2", "id": "719", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.7666]}
+{"system": "m2", "id": "747", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9912]}
+{"system": "m2", "id": "772", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9897]}
+{"system": "m2", "id": "775", "faithfulness": 0.5, "n_sentences": 2, "sentence_support": [0.6465, 0.4253]}
+{"system": "m2", "id": "781", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9839]}
+{"system": "m3", "id": "516", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9839]}
+{"system": "m3", "id": "521", "faithfulness": 0.0, "n_sentences": 1, "sentence_support": [0.2133]}
+{"system": "m3", "id": "531", "faithfulness": 0.0, "n_sentences": 1, "sentence_support": [0.0323]}
+{"system": "m3", "id": "540", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9971]}
+{"system": "m3", "id": "542", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.5669]}
+{"system": "m3", "id": "548", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.8701]}
+{"system": "m3", "id": "550", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9844, 0.9233]}
+{"system": "m3", "id": "553", "faithfulness": null, "n_sentences": 0}
+{"system": "m3", "id": "558", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9966]}
+{"system": "m3", "id": "565", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9834]}
+{"system": "m3", "id": "594", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9893, 0.9785]}
+{"system": "m3", "id": "606", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9873]}
+{"system": "m3", "id": "612", "faithfulness": 0.5, "n_sentences": 2, "sentence_support": [0.9937, 0.4736]}
+{"system": "m3", "id": "619", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9941, 0.9912]}
+{"system": "m3", "id": "621", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9868]}
+{"system": "m3", "id": "640", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.5645]}
+{"system": "m3", "id": "642", "faithfulness": 0.5, "n_sentences": 2, "sentence_support": [0.9941, 0.1678]}
+{"system": "m3", "id": "649", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9971]}
+{"system": "m3", "id": "652", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9619]}
+{"system": "m3", "id": "659", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.6104, 0.9927]}
+{"system": "m3", "id": "662", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9956]}
+{"system": "m3", "id": "668", "faithfulness": 1.0, "n_sentences": 2, "sentence_support": [0.9956, 0.9966]}
+{"system": "m3", "id": "671", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9536]}
+{"system": "m3", "id": "700", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9966]}
+{"system": "m3", "id": "709", "faithfulness": 0.5, "n_sentences": 2, "sentence_support": [0.9897, 0.1678]}
+{"system": "m3", "id": "719", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9365]}
+{"system": "m3", "id": "747", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.6533]}
+{"system": "m3", "id": "772", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.772]}
+{"system": "m3", "id": "775", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.6431]}
+{"system": "m3", "id": "781", "faithfulness": 1.0, "n_sentences": 1, "sentence_support": [0.9839]}
