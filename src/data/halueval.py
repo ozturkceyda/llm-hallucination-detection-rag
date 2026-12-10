@@ -13,6 +13,7 @@ from pathlib import Path
 
 
 def load(raw_dir: str | Path) -> list[dict]:
+    """HaluEval-QA ham dosyasını okur (artık deneylerde kullanılmıyor, Aşama 1 analizi için duruyor)."""
     path = Path(raw_dir) / "halueval" / "qa_data.json"
     with open(path, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()]
@@ -23,5 +24,6 @@ def load(raw_dir: str | Path) -> list[dict]:
 
 
 def select_subset(rows: list[dict], n: int, seed: int = 42) -> list[str]:
+    """Sabit seed ile n soruluk alt küme seçer (artık kullanılmıyor)."""
     rng = random.Random(seed)
     return sorted(rng.sample([r["id"] for r in rows], n), key=int)

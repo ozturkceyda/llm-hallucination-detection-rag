@@ -32,6 +32,7 @@ SKIP_SECTIONS = {"See also", "References", "External links", "Further reading", 
 
 @dataclass
 class Passage:
+    """Bir bilgi parçası (~100 sözcük): hangi sayfanın hangi bölümünden geldiği ve metni."""
     pid: int
     title: str
     section: str
@@ -39,6 +40,7 @@ class Passage:
     url: str
 
     def render(self) -> str:
+        """Parçayı başlığıyla birlikte tek satır metne çevirir: "Başlık > Bölüm: metin"."""
         head = self.title + (f" > {self.section}" if self.section else "")
         return f"{head}: {self.text}"
 
@@ -59,6 +61,7 @@ def _sections(text: str):
 
 
 def chunk_page(page: dict, max_words: int = 100, start_pid: int = 0) -> list[Passage]:
+    """Bir Wikipedia sayfasını ~max_words sözcüklük parçalara böler (1 cümle örtüşmeli)."""
     out: list[Passage] = []
     for section, body in _sections(page["text"]):
         if section in SKIP_SECTIONS:
@@ -80,6 +83,7 @@ def chunk_page(page: dict, max_words: int = 100, start_pid: int = 0) -> list[Pas
 
 
 def chunk_corpus(pages: list[dict], max_words: int = 100) -> list[Passage]:
+    """Bütün sayfaları parçalara böler; her parçaya benzersiz bir numara (pid) verir."""
     out: list[Passage] = []
     for p in pages:
         out += chunk_page(p, max_words, start_pid=len(out))
@@ -95,6 +99,7 @@ class STEmbedder:
         self.query_prefix = BGE_QUERY_PREFIX if "bge" in model_name.lower() else ""
 
     def encode(self, texts: list[str], is_query: bool = False) -> np.ndarray:
+        """Metinleri normalize edilmiş vektörlere çevirir (sorgulara bge ön eki eklenir)."""
         if is_query:
             texts = [self.query_prefix + t for t in texts]
         v = self.model.encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False,
@@ -103,6 +108,7 @@ class STEmbedder:
 
 
 class DenseIndex:
+    """FAISS ile yoğun geri getirici: parçaları vektörler, soruya en benzer parçaları bulur."""
     def __init__(self, passages: list[Passage], embedder, vectors: np.ndarray | None = None):
         self.passages, self.embedder = passages, embedder
         self.vectors = vectors if vectors is not None else embedder.encode([p.render() for p in passages])
@@ -115,9 +121,11 @@ class DenseIndex:
             self.faiss = None
 
     def search(self, query: str, k: int = 4) -> list[tuple[Passage, float]]:
+        """Tek bir sorgu için en benzer k parçayı (parça, benzerlik skoru) listesi olarak döner."""
         return self.search_many([query], k)[0]
 
     def search_many(self, queries: list[str], k: int = 4) -> list[list[tuple[Passage, float]]]:
+        """Birden çok sorguyu tek seferde arar; her sorgu için en benzer k parça döner."""
         q = self.embedder.encode(queries, is_query=True)
         k = min(k, len(self.passages))
         if self.faiss is not None:

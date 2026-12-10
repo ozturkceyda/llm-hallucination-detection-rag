@@ -31,6 +31,7 @@ def split_sentences(text: str) -> list[tuple[int, int, str]]:
 
 
 def _append(out: list, text: str, s: int, e: int) -> None:
+    """Boş olmayan cümleyi baştaki/sondaki boşlukları atarak (konumları koruyarak) listeye ekler."""
     while s < e and text[s].isspace():
         s += 1
     while e > s and text[e - 1].isspace():

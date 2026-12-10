@@ -26,6 +26,10 @@ from src.data import ragtruth  # noqa: E402
 
 
 def main() -> None:
+    """Komut satırı ayarlarını okur, daha önce yapılmış örnekleri atlar, kalanları _run ile çalıştırır.
+
+    Kota dolarsa o ana kadarki sonuçlar korunur ve çıkış kodu 3 ile durur.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--method", required=True, choices=["b0_lexical", "b1_self_eval", "b2_selfcheck", "m1_nli",
                                                             "m3_verifier"])
@@ -89,6 +93,7 @@ def main() -> None:
 
 
 def _run(a, examples, out, llm, nli) -> None:
+    """Kalan örnekleri tek tek işler ve her sonucu hemen dosyaya ekler (Colab koparsa kayıp olmaz)."""
     with out.open("a", encoding="utf-8") as f:
         for i, e in enumerate(examples, 1):
             if a.method == "b0_lexical":

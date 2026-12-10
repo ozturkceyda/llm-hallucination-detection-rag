@@ -33,6 +33,7 @@ HEADERS = {"User-Agent": os.environ.get("WIKI_USER_AGENT")
 
 
 class WikiClient:
+    """Wikipedia API istemcisi: arama ve sayfa metni indirme; her sayfa diske önbelleğe alınır."""
     def __init__(self, cache_path: str | Path = "experiments/cache/wiki_pages.jsonl", pause: float = 0.5,
                  session: requests.Session | None = None):
         self.cache_path = Path(cache_path)
@@ -50,6 +51,7 @@ class WikiClient:
                     self.searches[r["query"]] = r["titles"]
 
     def _get(self, params: dict) -> dict:
+        """API'ye istek gönderir; 429 (çok fazla istek) gelirse bekleyip yeniden dener."""
         params = {"format": "json", "formatversion": "2", **params}
         delay, last = 2.0, "bağlantı hatası"
         for _ in range(5):
@@ -75,10 +77,12 @@ class WikiClient:
         raise RuntimeError(f"Wikipedia API'ye ulaşılamadı ({last}). İstek: {params}")
 
     def _save(self, rec: dict) -> None:
+        """İndirilen sayfayı önbellek dosyasına ekler."""
         with self.cache_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def search(self, query: str, limit: int = 3) -> list[str]:
+        """Wikipedia araması yapar, ilk `limit` sayfanın başlığını döner."""
         key = f"{limit}|{query}"
         if key not in self.searches:
             data = self._get({"action": "query", "list": "search", "srsearch": query, "srlimit": limit,

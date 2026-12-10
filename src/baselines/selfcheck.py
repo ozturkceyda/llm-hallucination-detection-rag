@@ -21,6 +21,7 @@ from src.verification.nli import NLIScorer
 
 
 def sample_responses(llm: LLMClient, prompt: str, n: int = 5, temperature: float = 1.0) -> list[str]:
+    """Aynı istemle n farklı örnek cevap üretir (sıcaklık > 0)."""
     msgs = [{"role": "user", "content": prompt}]
     if hasattr(llm, "chat_n"):  # yerel model: n örneği tek seferde üretir
         return llm.chat_n(msgs, n, temperature=temperature, max_tokens=300)
@@ -29,6 +30,7 @@ def sample_responses(llm: LLMClient, prompt: str, n: int = 5, temperature: float
 
 
 def selfcheck_nli(nli: NLIScorer, response: str, samples: list[str]) -> dict:
+    """B2: Cevabın her cümlesini örnek cevaplarla NLI ile karşılaştırır; örneklerin desteklemediği cümle şüphelidir."""
     sents = split_sentences(response)
     samples = [s for s in samples if s.strip()]
     if not sents or not samples:

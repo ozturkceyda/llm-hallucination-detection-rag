@@ -10,6 +10,7 @@ from src.text import content_tokens, split_sentences
 
 
 def lexical_unsupported(context: str, response: str) -> dict:
+    """B0: Cevaptaki her cümlenin içerik sözcüklerinden kaçının kaynakta geçmediğine bakar (oran = skor)."""
     vocab = set(content_tokens(context))
     out = []
     for s, e, sent in split_sentences(response):

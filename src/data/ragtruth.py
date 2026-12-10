@@ -15,6 +15,7 @@ TASKS = ("QA", "Summary", "Data2txt")
 
 @dataclass
 class Example:
+    """Bir RAGTruth örneği: görev türü, kaynak metin (context), modelin cevabı ve insan etiketli halüsinasyon aralıkları."""
     id: str
     source_id: str
     task: str
@@ -59,6 +60,7 @@ def build_context(task: str, source_info) -> tuple[str, str | None]:
 
 
 def load(raw_dir: str | Path) -> list[Example]:
+    """RAGTruth'un ham dosyalarını (data/raw/ragtruth) okuyup Example listesi döner."""
     d = Path(raw_dir) / "ragtruth" / "dataset"
     sources = {}
     with open(d / "source_info.jsonl", encoding="utf-8") as f:
@@ -109,6 +111,7 @@ def select_subset(examples: list[Example], split: str, n_per_task: int, seed: in
 
 
 def load_subset(raw_dir: str | Path, subset_file: str | Path) -> list[Example]:
+    """Ham veriyi okur ve yalnızca alt küme dosyasındaki (experiments/subsets/*.json) örnekleri döner."""
     ids = json.loads(Path(subset_file).read_text(encoding="utf-8"))["ids"]
     by_id = {e.id: e for e in load(raw_dir)}
     return [by_id[i] for i in ids]

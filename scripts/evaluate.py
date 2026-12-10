@@ -38,6 +38,7 @@ def read_preds(method: str) -> dict:
 
 
 def main() -> None:
+    """Yöntemlerin tahminlerini okur, eşiği dev kümesinde seçer, test metriklerini tabloya yazar."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--methods", nargs="+", required=True)
     ap.add_argument("--raw", default="data/raw")

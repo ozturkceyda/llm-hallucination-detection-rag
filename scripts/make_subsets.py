@@ -23,11 +23,13 @@ from src.data import halueval, ragtruth, truthfulqa  # noqa: E402
 
 
 def write(path: Path, ids: list[str], meta: dict) -> None:
+    """Alt küme dosyasını (kimlik listesi + açıklama) JSON olarak yazar."""
     path.write_text(json.dumps({**meta, "n": len(ids), "ids": ids}, indent=1) + "\n", encoding="utf-8")
     print(f"{path.relative_to(ROOT)}: {len(ids)} örnek")
 
 
 def main() -> None:
+    """Ham veriden sabit seed'li alt kümeleri seçip experiments/subsets/ altına yazar."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="data/raw")
     ap.add_argument("--seed", type=int, default=42)

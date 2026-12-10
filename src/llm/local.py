@@ -12,6 +12,7 @@ from pathlib import Path
 
 
 class LocalLLMClient:
+    """Hugging Face modelini GPU'da çalıştıran istemci (yalnızca B2 / SelfCheckGPT için)."""
     def __init__(self, model: str = "Qwen/Qwen2.5-3B-Instruct",
                  cache_path: str | Path = "experiments/cache/local_llm_cache.jsonl", max_input_tokens: int = 3072):
         import torch
@@ -30,6 +31,7 @@ class LocalLLMClient:
                 self._cache[r["key"]] = r["texts"]
 
     def chat_n(self, messages: list[dict], n: int, temperature: float = 1.0, max_tokens: int = 300) -> list[str]:
+        """Aynı istem için n farklı örnek cevap üretir (sonuçlar önbelleğe alınır)."""
         key = hashlib.sha256(json.dumps([self.model_name, messages, n, temperature, max_tokens],
                                         ensure_ascii=False).encode()).hexdigest()
         if key in self._cache:
@@ -48,4 +50,5 @@ class LocalLLMClient:
         return texts
 
     def chat(self, messages: list[dict], temperature: float = 0.0, max_tokens: int = 512, sample_index: int = 0) -> str:
+        """Tek bir cevap döner (LLMClient ile aynı arayüz)."""
         return self.chat_n(messages, 1, temperature, max_tokens)[0]

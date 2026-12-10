@@ -53,6 +53,7 @@ def parse_json(text: str) -> dict | None:
 
 
 def _norm_verdict(v) -> str:
+    """Modelin yazdığı etiketi (ör. "Supported", "refuted") üç standart etiketten birine çevirir."""
     v = str(v or "").lower().replace(" ", "_").replace("-", "_")
     if v.startswith("support"):
         return "supported"
@@ -62,6 +63,10 @@ def _norm_verdict(v) -> str:
 
 
 def parse_verification(raw: str) -> dict:
+    """Verification Agent'ın JSON çıktısını okur: iddialar, etiketleri, kanıt numaraları ve olasılık.
+
+    JSON okunamazsa parse_failed=True döner (karar verilmez).
+    """
     obj = parse_json(raw)
     if obj is None:
         return {"claims": [], "probability": None, "missing_info": "", "parse_failed": True}
@@ -99,6 +104,14 @@ def summarize(v: dict) -> dict:
 
 
 def verify(llm, answer: str, sources: str, task: str = "", max_tokens: int = 700) -> dict:
+    """Verification Agent'ın ana fonksiyonu: cevabı kaynaklarla karşılaştırır.
+
+    llm    : LLM istemcisi (src/llm/client.py)
+    answer : kontrol edilecek cevap
+    sources: numaralı kaynak metni ([1] ..., [2] ...)
+    task   : cevabın ne için yazıldığını anlatan kısa cümle
+    Döner: iddialar + etiket sayıları + flagged (halüsinasyon var mı) + score (0-1).
+    """
     prompt = P.VERIFY.format(task=task, sources=sources, answer=answer)
     raw = llm.chat([{"role": "user", "content": prompt}], max_tokens=max_tokens)
     v = parse_verification(raw)
@@ -132,6 +145,7 @@ RAGTRUTH_TASK = {
 
 
 def truncate_words(text: str, max_words: int) -> str:
+    """Metni en fazla max_words sözcükte keser (uzun kaynaklar istem sınırını aşmasın diye)."""
     w = text.split()
     return text if len(w) <= max_words else " ".join(w[:max_words]) + " [...]"
 

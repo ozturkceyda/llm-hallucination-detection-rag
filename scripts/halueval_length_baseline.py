@@ -1,4 +1,4 @@
-# Aşama 1: HaluEval-QA uzunluk yanlılığı testi. Kullanım: python scripts/halueval_length_baseline.py data/raw/halueval/qa_data.json
+"""Aşama 1: HaluEval-QA uzunluk yanlılığı testi. Kullanım: python scripts/halueval_length_baseline.py data/raw/halueval/qa_data.json"""
 import json, sys, random
 qa=[json.loads(l) for l in open(sys.argv[1])]
 # each item -> 2 samples; predict hallucinated if words > threshold

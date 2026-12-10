@@ -42,9 +42,11 @@ class Meter:
         return self
 
     def local_time(self, seconds: float) -> None:
+        """Yerel hesaplama süresini (ör. FAISS araması) ölçülen süreye ekler."""
         self.local += seconds
 
     def result(self) -> dict:
+        """Ölçüm sonucunu döner: süre (latency_s), LLM çağrı sayısı ve belirteç (token) sayıları."""
         d = {k: self.llm.stats[k] - self.s0[k] for k in self.s0}
         return {"latency_s": round(d["api_seconds"] + self.local, 3), "llm_calls": d["calls"],
                 "prompt_tokens": d["prompt_tokens"], "completion_tokens": d["completion_tokens"],
@@ -55,16 +57,22 @@ class Meter:
 
 
 def _ask(llm, prompt: str, max_tokens: int = 200) -> str:
+    """LLM'e tek bir kullanıcı mesajı gönderir ve temizlenmiş cevap metnini döner."""
     return clean(llm.chat([{"role": "user", "content": prompt}], max_tokens=max_tokens))
 
 
 def _passages_json(passages) -> list[dict]:
+    """Passage nesnelerini sonuç dosyasına yazılabilecek sözlüklere çevirir."""
     return [{"pid": p.pid, "title": p.title, "section": p.section, "url": p.url, "text": p.render()}
             for p in passages]
 
 
 # ---------------------------------------------------------------- M1
 def run_m1(llm, question: str) -> dict:
+    """M1 (Standart LLM): soruyu kaynak vermeden doğrudan LLM'e sorar.
+
+    Döner: {"answer": cevap, "latency_s", "llm_calls", ...}
+    """
     with Meter(llm) as m:
         answer = _ask(llm, P.ANSWER_NO_RAG.format(question=question))
     return {"answer": answer, **m.result()}
@@ -72,6 +80,11 @@ def run_m1(llm, question: str) -> dict:
 
 # ---------------------------------------------------------------- M2
 def run_m2(llm, index, question: str, k: int = 4) -> dict:
+    """M2 (LLM + RAG): soruya en benzer k Wikipedia parçasını bulur, cevabı bu kaynaklarla yazdırır.
+
+    index: src/retrieval/index.py içindeki DenseIndex (FAISS geri getirici).
+    Döner: cevap + kullanılan kaynaklar (passages) + benzerlik skorları + süre/maliyet.
+    """
     with Meter(llm) as m:
         t = time.perf_counter()
         hits = index.search(question, k)
@@ -85,6 +98,7 @@ def run_m2(llm, index, question: str, k: int = 4) -> dict:
 
 # ---------------------------------------------------------------- M3 (LangGraph)
 class AgentState(TypedDict, total=False):
+    """M3 grafında ajanlar arasında taşınan ortak durum (her ajan bu sözlüğün bir kısmını günceller)."""
     question: str
     round: int                 # araştırma turu (1, 2)
     queries: list[str]
@@ -102,6 +116,7 @@ def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, 
     from langgraph.graph import END, START, StateGraph
 
     def research_agent(state: AgentState) -> AgentState:
+        """Research Agent: LLM'e arama sorguları yazdırır, FAISS'ten kanıt parçaları getirir."""
         t = time.perf_counter()
         rnd = state.get("round", 0) + 1
         missing = ""
@@ -133,12 +148,18 @@ def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, 
                 "trace": (state.get("trace") or []) + [step]}
 
     def answer_agent(state: AgentState) -> AgentState:
+        """Answer Generation Agent: kaynaklara bakarak taslak cevap yazar (M2 ile aynı istem)."""
         t = time.perf_counter()
         draft = _ask(llm, P.ANSWER_RAG.format(sources=format_passages(state["passages"]), question=state["question"]))
         step = {"agent": "answer", "seconds": round(time.perf_counter() - t, 3)}
         return {"draft": draft, "trace": state["trace"] + [step]}
 
     def verification_agent(state: AgentState) -> AgentState:
+        """Verification Agent: taslağı iddialara böler, kaynakla karşılaştırır ve sonraki adımı seçer.
+
+        route: "ok" (hepsi destekli -> kabul), "retry" (kanıt eksik -> bir tur daha araştır),
+        "correct" (çelişki var ya da tur hakkı bitti -> Correction Agent).
+        """
         t = time.perf_counter()
         v = verify(llm, state["draft"], format_passages(state["passages"]),
                    task=f"The ANSWER was written to answer this question: {state['question']}")
@@ -155,6 +176,7 @@ def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, 
         return {"verification": v, "route": route, "trace": state["trace"] + [step]}
 
     def correction_agent(state: AgentState) -> AgentState:
+        """Correction Agent: doğrulama raporuna göre taslağı düzeltir; kanıt yoksa bunu açıkça söyler."""
         t = time.perf_counter()
         v = state["verification"]
         report = "\n".join(f'- "{c["claim"]}": {c["verdict"]} (sources: {c["evidence"]})' for c in v["claims"])
@@ -164,6 +186,7 @@ def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, 
         return {"final": final or P.INSUFFICIENT, "trace": state["trace"] + [step]}
 
     def accept(state: AgentState) -> AgentState:
+        """Taslak doğrulamadan geçti: son cevap = taslak."""
         return {"final": state["draft"]}
 
     g = StateGraph(AgentState)
@@ -186,6 +209,11 @@ def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, 
 
 
 def run_m3(graph, llm, question: str) -> dict:
+    """M3 (LLM + RAG + Multi-Agent): build_m3 ile kurulan LangGraph akışını bir soru için çalıştırır.
+
+    Döner: son cevap, düzeltme öncesi taslak, düzeltildi mi (corrected), sorgular, kaynaklar,
+    iddia düzeyinde doğrulama sonucu ve her ajan adımının izi (trace).
+    """
     with Meter(llm) as m:
         s = graph.invoke({"question": question, "round": 0, "trace": []})
         m.local_time(sum(step.get("local_s", 0.0) for step in s["trace"]))

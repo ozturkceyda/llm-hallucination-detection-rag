@@ -18,10 +18,12 @@ RES = ROOT / "experiments" / "results"
 
 
 def read(p: Path) -> list[dict]:
+    """JSONL dosyasını okur (yoksa boş liste)."""
     return [json.loads(l) for l in p.open(encoding="utf-8")] if p.exists() else []
 
 
 def check(subset: Path, n: int, tpd: int = 200_000, res: Path = RES, rt_subset: str = "ragtruth_test_small") -> list[str]:
+    """Kısa denemenin çıktılarını kontrol eder; bulunan sorunların listesini döner (boş = sorun yok)."""
     name = Path(subset).stem
     ids = json.loads(Path(subset).read_text(encoding="utf-8"))["ids"][:n]
     problems, notes = [], []
@@ -76,6 +78,7 @@ def check(subset: Path, n: int, tpd: int = 200_000, res: Path = RES, rt_subset: 
 
 
 def main() -> None:
+    """Kontrolü çalıştırır; sorun varsa ekrana yazar ve hata koduyla çıkar."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--subset", default=str(ROOT / "experiments/subsets/truthfulqa_100.json"))
     ap.add_argument("--n", type=int, default=2)

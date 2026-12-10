@@ -71,6 +71,7 @@ def describe_429(headers, body: str) -> tuple[bool, float | None, str]:
 
 
 def _fmt(seconds: float | None) -> str:
+    """Saniyeyi okunur süreye çevirir (ör. "7 dk 12 sn")."""
     if seconds is None:
         return "bilinmiyor"
     seconds = int(seconds)
@@ -79,6 +80,12 @@ def _fmt(seconds: float | None) -> str:
 
 
 class LLMClient:
+    """Groq / Gemini sohbet API'si istemcisi: önbellek, oran sınırı yönetimi ve sayaçlar.
+
+    Kullanım:
+        llm = LLMClient("groq", "qwen/qwen3.8-27b", reasoning_effort="none")
+        cevap = llm.chat([{"role": "user", "content": "Soru..."}])
+    """
     def __init__(self, provider: str, model: str, cache_path: str | Path = "experiments/cache/llm_cache.jsonl",
                  max_retries: int = 6, min_interval: float = 0.0, reasoning_effort: str | None = None,
                  max_wait: float = 90.0):
@@ -108,6 +115,7 @@ class LLMClient:
         self.stats = {"calls": 0, "cache_hits": 0, "api_seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
 
     def _count(self, rec: dict, hit: bool) -> None:
+        """Sayaçları (çağrı, önbellek isabeti, süre, belirteç) günceller."""
         self.stats["calls"] += 1
         self.stats["cache_hits"] += int(hit)
         self.stats["api_seconds"] += float(rec.get("latency") or 0.0)
@@ -135,6 +143,7 @@ class LLMClient:
         return text
 
     def _request(self, messages, temperature, max_tokens) -> tuple[str, float, dict]:
+        """API'ye asıl HTTP isteğini gönderir; 429 ve sunucu hatalarında bekleyip yeniden dener."""
         body = {"model": self.model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
         if self.reasoning_effort:
             body["reasoning_effort"] = self.reasoning_effort

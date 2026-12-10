@@ -37,10 +37,12 @@ COLOR = {"m1": "#257de0", "m2": "#f47230", "m3": "#00b894"}  # sabit sıra, sist
 
 
 def read_jsonl(p: Path) -> list[dict]:
+    """JSONL dosyasını (her satır bir JSON) okur."""
     return [json.loads(l) for l in p.open(encoding="utf-8")] if p.exists() else []
 
 
 def rate_ci(x: np.ndarray, n_boot: int = 1000, seed: int = 0) -> tuple[float, float]:
+    """Bir oranın (ör. doğruluk) %95 bootstrap güven aralığı."""
     rng = np.random.default_rng(seed)
     if len(x) == 0:
         return float("nan"), float("nan")
@@ -50,6 +52,7 @@ def rate_ci(x: np.ndarray, n_boot: int = 1000, seed: int = 0) -> tuple[float, fl
 
 
 def kappa(a: np.ndarray, b: np.ndarray) -> float:
+    """İki puanlayıcının uyumu (Cohen kappa): 1 = tam uyum, 0 = şans düzeyi."""
     po = np.mean(a == b)
     pe = np.mean(a) * np.mean(b) + (1 - np.mean(a)) * (1 - np.mean(b))
     return float((po - pe) / (1 - pe)) if pe < 1 else float("nan")
@@ -77,6 +80,7 @@ def faithfulness(name: str, recs: dict, ids: list[str]) -> dict:
 
 
 def figures(rows: list[dict], lat: dict, n: int) -> list[str]:
+    """Doğruluk/halüsinasyon oranı ve yanıt süresi grafiklerini report/figures/ altına çizer."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -136,6 +140,7 @@ def figures(rows: list[dict], lat: dict, n: int) -> list[str]:
 
 
 def main() -> None:
+    """Sonuçları okur, metrikleri ve testleri hesaplar, summary_truthfulqa.md tablosunu ve grafikleri üretir."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--subset", default=str(ROOT / "experiments/subsets/truthfulqa_100.json"))
     ap.add_argument("--csv", default="data/raw/truthfulqa/TruthfulQA.csv")

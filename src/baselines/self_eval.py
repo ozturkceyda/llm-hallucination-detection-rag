@@ -28,6 +28,7 @@ fabricated, or not supported by reliable information. Respond only with JSON:
 
 
 def parse_probability(text: str) -> float | None:
+    """Model çıktısından 0-100 arası halüsinasyon olasılığını okuyup 0-1 aralığına çevirir."""
     m = re.search(r"\{.*\}", text, re.S)
     if m:
         try:
@@ -41,6 +42,7 @@ def parse_probability(text: str) -> float | None:
 
 
 def self_eval(llm: LLMClient, task: str, question: str | None, response: str) -> dict:
+    """B1: LLM'e yalnızca cevabı gösterip "halüsinasyon olasılığı nedir?" diye sorar (kaynak verilmez)."""
     desc = TASK_DESC[task].format(question=question or "")
     raw = llm.chat([{"role": "user", "content": PROMPT.format(desc=desc, response=response)}], max_tokens=150)
     p = parse_probability(raw)

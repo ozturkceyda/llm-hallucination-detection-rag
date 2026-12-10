@@ -24,6 +24,7 @@ from src.evaluation.truthfulqa_eval import judge  # noqa: E402
 
 
 def sha(text: str) -> str:
+    """Metnin kısa özet kimliği (aynı cevap ikinci kez puanlanmasın diye)."""
     return hashlib.sha256(text.strip().encode()).hexdigest()[:16]
 
 
@@ -44,6 +45,7 @@ def answers_to_judge(name: str) -> list[tuple[str, str, str]]:
 
 
 def main() -> None:
+    """M1, M2, M3 (ve M3 taslağı) cevaplarını yargıç LLM ile puanlar, sonuçları dosyaya ekler."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--subset", default=str(ROOT / "experiments/subsets/truthfulqa_100.json"))
     ap.add_argument("--csv", default="data/raw/truthfulqa/TruthfulQA.csv")

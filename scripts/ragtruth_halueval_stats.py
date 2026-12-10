@@ -1,4 +1,4 @@
-# Aşama 1: RAGTruth ve HaluEval-QA istatistikleri. Kullanım: python scripts/ragtruth_halueval_stats.py data/raw
+"""Aşama 1: RAGTruth ve HaluEval-QA istatistikleri. Kullanım: python scripts/ragtruth_halueval_stats.py data/raw"""
 import json, sys, collections, statistics as st
 d = sys.argv[1]
 src = {}

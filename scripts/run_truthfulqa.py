@@ -55,6 +55,7 @@ def build_index(questions, a, log=print):
 
 
 def main() -> None:
+    """Komut satırı ayarlarını okur, bilgi kaynağını kurar ve soruları sırayla M1, M2, M3 ile cevaplatır."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--subset", default=str(ROOT / "experiments/subsets/truthfulqa_100.json"))
     ap.add_argument("--csv", default="data/raw/truthfulqa/TruthfulQA.csv")

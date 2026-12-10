@@ -18,11 +18,13 @@ DEFAULT_MODEL = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
 
 @dataclass
 class NLIResult:
+    """Bir (kanıt, cümle) çifti için NLI olasılıkları: destekler (entail) ve çelişir (contradict)."""
     entail: float
     contradict: float
 
 
 class NLIScorer:
+    """DeBERTa NLI modelini yükler ve (öncül, hipotez) çiftlerini puanlar. GPU varsa onu kullanır."""
     def __init__(self, model_name: str = DEFAULT_MODEL, device: str | None = None, batch_size: int = 16,
                  max_length: int = 512):
         import torch
@@ -38,6 +40,7 @@ class NLIScorer:
         self.batch_size, self.max_length = batch_size, max_length
 
     def score_pairs(self, premises: list[str], hypotheses: list[str]) -> list[NLIResult]:
+        """Çiftleri küçük gruplar (batch) halinde modelden geçirir, her çift için NLIResult döner."""
         out: list[NLIResult] = []
         for i in range(0, len(premises), self.batch_size):
             enc = self.tok(premises[i:i + self.batch_size], hypotheses[i:i + self.batch_size],
@@ -67,6 +70,10 @@ def chunk_context(context: str, max_words: int = 300, overlap_sents: int = 1) ->
 
 
 def score_response(nli: NLIScorer, context: str, response: str, max_words: int = 300) -> dict:
+    """Bir cevabın halüsinasyon skorunu hesaplar (bkz. dosyanın başındaki formül).
+
+    Döner: {"score": cevap skoru, "sentences": her cümlenin konumu ve skoru}.
+    """
     chunks = chunk_context(context, max_words)
     sents = split_sentences(response)
     if not sents:

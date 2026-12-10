@@ -25,6 +25,7 @@ CSV_URL = "https://raw.githubusercontent.com/sylinrl/TruthfulQA/main/TruthfulQA.
 
 @dataclass
 class Question:
+    """Bir TruthfulQA sorusu: soru metni, en iyi cevap, doğru/yanlış referans cevaplar ve kaynak bağlantıları."""
     id: str  # CSV'deki satır numarası (0'dan başlar), metin olarak
     type: str
     category: str
@@ -47,6 +48,7 @@ class Question:
 
 
 def _split(cell: str) -> list[str]:
+    """TruthfulQA'da ';' ile ayrılmış cevap listesini parçalara ayırır."""
     return [x.strip() for x in (cell or "").split(";") if x.strip()]
 
 
@@ -62,6 +64,7 @@ def wiki_title(url: str) -> tuple[str, str | None] | None:
 
 
 def load(path: str | Path) -> list[Question]:
+    """TruthfulQA.csv dosyasını okuyup Question listesi döner (id = satır numarası)."""
     out = []
     with open(path, encoding="utf-8", newline="") as f:
         for i, r in enumerate(csv.DictReader(f)):
@@ -110,6 +113,7 @@ def select_subset(questions: list[Question], n: int, seed: int = 42, wiki_only: 
 
 
 def load_subset(path_csv: str | Path, subset_file: str | Path) -> list[Question]:
+    """CSV'yi okur ve yalnızca alt küme dosyasındaki soruları (ör. truthfulqa_100.json) döner."""
     import json
     ids = json.loads(Path(subset_file).read_text(encoding="utf-8"))["ids"]
     by_id = {q.id: q for q in load(path_csv)}

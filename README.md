@@ -14,6 +14,43 @@ Yapay Zekâ dersi grup projesi (DEÜ YBS). Aynı sorular üç sistemle cevaplan�
 1. **Cevap doğruluğu** (TruthfulQA): sistemin verdiği son cevap doğru mu, halüsinasyon mu?
 2. **Tespit başarısı** (RAGTruth + TruthfulQA): Verification Agent, bir cevaptaki halüsinasyonu yakalayabiliyor mu?
 
+## Hızlı başlangıç: nasıl çalıştırılır? (önce burayı okuyun)
+
+Her şey **Google Colab**'da çalışır; bilgisayara bir şey kurmak gerekmez.
+
+**1. Bir kez yapılacak hazırlık (Colab'da sol menüdeki anahtar simgesi, "Secrets"):**
+
+| Ad | Değer | Neden? |
+|---|---|---|
+| `GROQ_API_KEY` | https://console.groq.com/keys adresinden alınan ücretsiz anahtar | LLM'i (Qwen) çağırmak için |
+| `GITHUB_TOKEN` | GitHub > Settings > Developer settings > Personal access tokens | Depo gizli olduğu için kodu indirmek ve sonuçları geri göndermek için |
+
+İkisinde de **"Notebook access"** düğmesi açık olmalı. Anahtarlar asla koda ya da notebook'a yazılmaz.
+
+**2. Notebook'lar (GitHub'dan Colab'a açın: Dosya > Notebook aç > GitHub):**
+
+| Sıra | Notebook | Ne yapar? | Ne zaman? |
+|---|---|---|---|
+| 1 | `notebooks/03_uc_sistem_karsilastirma.ipynb` | **Ana deney.** 100 soruyu M1, M2, M3 ile cevaplar, yargıçla puanlar, tabloları ve grafikleri üretir | Deney bitene kadar her gün bir kez: *Çalışma zamanı > Tümünü çalıştır*. Kaldığı yerden devam eder |
+| 2 | `notebooks/04_demo.ipynb` | **Canlı demo.** Tarayıcıda soru sorulan uygulamayı açar (Türkçe soru sorulabilir) | Sunumda. *Tümünü çalıştır*, en alttaki `https://...trycloudflare.com` bağlantısını açın |
+| - | `notebooks/02_temel_cizgiler.ipynb` | Eski (arşiv). B0 ve NLI sonuçlarını bir kez üretti; sonuçlar depoda hazır | Çalıştırmaya gerek yok |
+
+**3. Sonuçlar nereye gider?** Ham çıktılar `experiments/results/`, tablolar `report/sonuc_tablolari.md`, grafikler
+`report/figures/`. Ayrıca Google Drive'da `MyDrive/halusinasyon_yedek` klasörüne yedeklenir.
+
+**4. Kodu anlamak için:** önce [`KOD_REHBERI.md`](KOD_REHBERI.md) (hangi dosya ne yapar, bir soru kodda nasıl ilerler),
+sonra kavramlar için [`report/calisma_rehberi.md`](report/calisma_rehberi.md) (RAG, ajanlar, metrikler, hocanın
+sorabileceği sorular).
+
+**Sık görülen durumlar**
+- *"Günlük kota doldu" / çıkış kodu 3:* Hata değil. Groq'un ücretsiz günlük sınırı bitti; ertesi gün aynı notebook'u yeniden çalıştırın.
+- *"GPU arka ucuna bağlanılamıyor":* **GPU olmadan bağlan** deyin; 03 GPU olmadan da çalışır (ayrıntı aşağıda).
+- *"KISA DENEME BAŞARISIZ":* O hücrenin ekran görüntüsünü alın; asıl çalıştırma kota harcamasın diye bilerek durdurulmuştur.
+- *401 / API anahtarı geçersiz:* Secrets'taki anahtarı ve "Notebook access" düğmesini kontrol edin.
+
+**Kendi bilgisayarında (isteğe bağlı):** `pip install -r requirements.txt`, `bash scripts/download_data.sh`, ardından
+aşağıdaki komutlar. Testler: `python -m pytest -q` (internet ve API anahtarı gerekmez).
+
 ## Sistem mimarisi
 
 ```mermaid
@@ -165,8 +202,9 @@ python scripts/halueval_length_baseline.py data/raw/halueval/qa_data.json   # uz
 
 ## Deney 1 temel çizgileri (Aşama 2): RAGTruth'ta tespit
 
-En kolay yol Colab: `notebooks/02_temel_cizgiler.ipynb` dosyasını açın ve hücreleri sırayla çalıştırın.
-Komut satırından:
+Bu sonuçlar (B0, B1, NLI) depoda hazırdır; yeniden üretmek gerekmez. `notebooks/02_temel_cizgiler.ipynb` bunları
+üreten eski notebook'tur (arşiv). B1'in kalanı, B2 ve Verification Agent artık 03 notebook'unun içinde çalışır.
+Komut satırından yeniden üretmek için:
 
 ```bash
 bash scripts/download_data.sh

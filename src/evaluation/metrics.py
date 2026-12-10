@@ -12,6 +12,7 @@ from sklearn.metrics import average_precision_score, precision_recall_fscore_sup
 
 
 def binary_metrics(y_true: Sequence[int], y_pred: Sequence[int]) -> dict:
+    """Evet/hayır kararları için Precision, Recall, F1 ve Accuracy (halüsinasyon = 1)."""
     p, r, f, _ = precision_recall_fscore_support(y_true, y_pred, average="binary", pos_label=1, zero_division=0)
     acc = float(np.mean(np.asarray(y_true) == np.asarray(y_pred)))
     return {"precision": float(p), "recall": float(r), "f1": float(f), "accuracy": acc}
