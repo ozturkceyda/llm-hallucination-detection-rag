@@ -62,10 +62,11 @@ Taslakların 22/100 tanesi yargıca göre halüsinasyonlu (pozitif sınıf).
 | B0 Sözcük örtüşmesi | 0,420 | 0,875 | 0,568 | [0,465; 0,654] | 0,573 | 0,594 | 0,116 |
 | B2 SelfCheckGPT-NLI | 0,341 | 0,958 | 0,503 | [0,409; 0,585] | 0,393 | 0,574 | 0,090 |
 | NLI doğrulayıcı (DeBERTa) | 0,385 | 0,875 | 0,535 | [0,429; 0,616] | 0,513 | 0,683 | 0,122 |
+| **Verification Agent (M3, kaynaklı)** | 0,614 | 0,896 | 0,729 | [0,627; 0,814] | 0,787 | 0,849 | 0,416 |
 
 *Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
 
-> ⏳ Henüz sonucu olmayan yöntemler: Verification Agent (M3, kaynaklı), B1 LLM öz-değerlendirme (kanıtsız). Colab koşuları bitince tablo kendiliğinden tamamlanır.
+> ⏳ Henüz sonucu olmayan yöntemler: B1 LLM öz-değerlendirme (kanıtsız). Colab koşuları bitince tablo kendiliğinden tamamlanır.
 
 ## Deney 1: RAGTruth tam test (600)
 
