@@ -131,7 +131,7 @@ def make_reference(path: Path) -> None:
         pf = st[name].paragraph_format
         pf.space_before = Pt(before); pf.space_after = Pt(after); pf.keep_with_next = True
         pf.line_spacing = 1.15
-    st["Heading 1"].paragraph_format.page_break_before = True
+    st["Heading 1"].paragraph_format.space_before = Pt(18)
     for name in ("Title", "Subtitle"):
         font(st[name], 16, bold=True)
     if "Source Code" in st:
@@ -357,7 +357,7 @@ def postprocess(path: Path, info, heads, pages) -> None:
             p.paragraph_format.keep_with_next = True
             p.paragraph_format.space_before = Pt(6)
         txt = p.text.strip()
-        if txt.startswith("Şekil:") and all(r.italic for r in p.runs if r.text.strip()):
+        if re.match(r"Şekil( \d+)?:", txt) and all(r.italic for r in p.runs if r.text.strip()):
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             for r in p.runs:
                 r.font.size = Pt(10)
@@ -367,6 +367,18 @@ def postprocess(path: Path, info, heads, pages) -> None:
             for xml in toc_xml(heads, pages):
                 anchor.addprevious(etree.fromstring(xml))
             anchor.getparent().remove(anchor)
+    # Özet ve Kaynakça yeni sayfada; kaynakça maddeleri 10 punto, tek satır aralığı
+    in_refs = False
+    for p in doc.paragraphs:
+        if p.style.name == "Heading 1" and p.text.strip() in ("Özet", "Kaynakça"):
+            p.paragraph_format.page_break_before = True
+            in_refs = p.text.strip() == "Kaynakça"
+            continue
+        if in_refs and p.style.name != "Heading 1":
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_after = Pt(3)
+            for r in p.runs:
+                r.font.size = Pt(10)
     # kod blokları (istemler): gri zemin
     for p in doc.paragraphs:
         if p.style.name == "Source Code":
