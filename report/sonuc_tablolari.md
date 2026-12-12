@@ -72,8 +72,7 @@ Taslakların 22/100 tanesi yargıca göre halüsinasyonlu (pozitif sınıf).
 | Yöntem | Precision | Recall | F1 | F1 %95 GA | Accuracy | AUROC | Span F1 |
 |---|---|---|---|---|---|---|---|
 | B0 Sözcük örtüşmesi | 0,459 | 0,883 | 0,604 | [0,555; 0,652] | 0,605 | 0,675 | 0,162 |
+| B1 LLM öz-değerlendirme (kanıtsız) | 0,394 | 0,932 | 0,554 | [0,510; 0,600] | 0,487 | 0,589 | - |
 | NLI doğrulayıcı (DeBERTa) | 0,461 | 0,844 | 0,597 | [0,549; 0,647] | 0,610 | 0,705 | 0,178 |
 
 *Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
-
-> ⏳ Henüz sonucu olmayan yöntemler: B1 LLM öz-değerlendirme (kanıtsız). Colab koşuları bitince tablo kendiliğinden tamamlanır.
