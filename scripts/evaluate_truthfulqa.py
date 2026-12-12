@@ -133,7 +133,7 @@ def figures(rows: list[dict], lat: dict, n: int) -> list[str]:
     ax.set_title("Yanıt süresi (Response time)", loc="left", fontsize=11)
     fig.tight_layout()
     p = FIG / "tqa_latency.png"
-    fig.savefig(p)
+    fig.savefig(p, bbox_inches="tight")
     plt.close(fig)
     paths.append(f"report/figures/{p.name}")
     return paths
