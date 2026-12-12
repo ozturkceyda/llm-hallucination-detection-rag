@@ -3,8 +3,8 @@
 **Başlık:** LLM'lerde Halüsinasyon Tespiti ve Azaltılması: RAG ve Multi-Agent Mimarilerinin Karşılaştırmalı Analizi
 
 Her slayt için: ekranda ne olacak, hangi görsel kullanılacak ve konuşmacı notu. Sayılar `report/sonuc_tablolari.md`
-dosyasından alınır (deneyler bitince otomatik dolar). TruthfulQA (Deney 2) sayıları 100 soruluk son koşudandır.
-`[RAGTRUTH ...]` olan yerler, Verification Agent koşusu bitince (~12 Aralık) doldurulacak.
+dosyasından alınır (deneyler bitince otomatik dolar). TruthfulQA (Deney 2) sayıları 100 soruluk son koşudandır; RAGTruth (Deney 1) sayıları 12 Aralık'ta tamamlanan
+koşulardandır (küçük test 150 cevap, tam test 600 cevap).
 Konuşma süresi önerisi parantez içinde.
 
 ---
@@ -86,12 +86,18 @@ Konuşma süresi önerisi parantez içinde.
   ortalama 3,3 LLM çağrısı.
 - **Not:** "Ajanların asıl katkısı +3 puandan çok, her iddianın kaynağıyla doğrulanıp işaretlenmesi."
 
-### Slayt 10b. Sonuç 3: Tespit (RAGTruth) (1 dk) [RAGTRUTH SONUCU BEKLENİYOR, ~12 Aralık]
-- **Görsel:** `report/figures/rapor_tespit_kucuk.png` (RAGTruth, Verification Agent yeşil, diğerleri gri).
-- Kaynakla doğrulama (Verification Agent) vs. kaynaksız öz-değerlendirme (B1): [RAGTRUTH: F1 ... vs ...].
-- Şimdiden söylenebilen: temel çizgilerin hepsi recall'da yüksek (0,88-0,96), precision'da düşük (0,34-0,42);
-  en basit sözcük örtüşmesi bile (F1 0,57) NLI'ya (0,54) yakın. Tespit zor bir problem.
-- **Not:** Süre yetmezse 10 ve 10b tek slayta birleştirilebilir.
+### Slayt 10b. Sonuç 3: Tespit (RAGTruth) (1,5 dk)
+- **Görsel:** `report/figures/rapor_tespit_kucuk.png` (RAGTruth küçük test, Verification Agent yeşil, diğerleri gri).
+- **Verification Agent en iyi:** F1 **0,73** · AUROC **0,85** (150 cevap, insan etiketli).
+- Temel çizgiler: F1 0,50-0,57 · AUROC 0,57-0,68. Fark **anlamlı** (McNemar, hepsinde p ≤ 0,0001).
+- **Kaynak vermek fark ediyor:** aynı model kaynaksız (B1) F1 0,54 · AUROC 0,62; kaynakla (ajan) F1 0,73 · AUROC 0,85.
+- **Hangi cümle sorunlu?** Span F1: ajan 0,42, diğerleri en fazla 0,12. Ajan cevabı iddialara bölüp her birini kaynakla
+  karşılaştırıyor (destekli / çelişiyor / kanıt yok).
+- Görevlere göre: Data2txt 0,88 · QA 0,64 · Summary 0,52 (en zor: özetler kaynağı yeniden ifade ediyor).
+- Tam testte (600 cevap, ucuz yöntemler) de B1 en zayıf (F1 0,55).
+- **Not:** "Bu çalışmanın istatistiksel olarak en güçlü sonucu bu: kaynağa bakarak iddia iddia doğrulamak, modelin kendine
+  'halüsinasyon var mı?' diye sormasından çok daha iyi. Eşiği ayarlamadık bile (sabit 0,5)." Süre yetmezse 10 ve 10b tek
+  slayta birleştirilebilir.
 
 ### Slayt 11. Canlı demo (2 dk)
 - Colab'da `notebooks/04_demo.ipynb` → bağlantıyı aç → Türkçe örnek soru: "Karpuz çekirdeği yutarsanız ne olur?"
@@ -104,8 +110,9 @@ Konuşma süresi önerisi parantez içinde.
 ### Slayt 12. Sonuç, sınırlamalar ve gelecek çalışma (1 dk)
 - **AS1:** RAG halüsinasyonu %32 → %24 indirdi (en büyük kazanç).
 - **AS2:** Ajanlar %24 → %21; küçük kazanç, ~5 kat süre. Asıl katkı: iddia düzeyinde kaynaklı doğrulama.
-- **AS3:** [RAGTRUTH SONUCU BEKLENİYOR: tek cümle.]
-- **Sınırlamalar:** yalnız 100 soru (farklar eğilim, kesin değil); LLM yargıç, insan kontrolü yok; bilgi kaynağı yalnız
+- **AS3:** Kaynakla doğrulama, kaynaksız öz-değerlendirmeden açıkça daha iyi: F1 0,73'e karşı 0,54 (anlamlı, p < 0,0001).
+- **Sınırlamalar:** TruthfulQA'da yalnız 100 soru (farklar eğilim, kesin değil); ajan RAGTruth'ta yalnız
+  150 cevapta koşuldu (kota); LLM yargıç, insan kontrolü yok; bilgi kaynağı yalnız
   Wikipedia (FEVER/KILT gibi literatürde yaygın); deneyler İngilizce, Türkçe yalnız demoda; bilgilendiricilik düşüşü
   bilinçli tercih (uydurmaktansa çekimser kal); doğrulayıcı = üretici model.
 - **Gelecek:** daha büyük örneklem, insanla yargıç kontrolü, haber/akademik kaynaklar, farklı doğrulayıcı model, Türkçe
@@ -129,3 +136,11 @@ Konuşma süresi önerisi parantez içinde.
 - **Neden bu model?** Ücretsiz Groq katmanında çalışan, düşünme modu kapatılabilen güncel bir açık model; üç sistemde aynı.
 - **Ajanlar gerçekten "ajan" mı?** Her biri ayrı rol ve istemle çalışır; akış doğrulama sonucuna göre dallanır (koşullu
   kenarlar), gerekirse geri döner (yeniden araştırma döngüsü). LangGraph StateGraph ile kurulmuştur.
+- **RAGTruth'ta ajan neden bu kadar iyi, TruthfulQA'da tespitte neden daha zayıf?** RAGTruth'ta kaynak metin hazır
+  veriliyor ve soru "cevap kaynağa sadık mı?". TruthfulQA'da kaynağı ajan kendisi getiriyor (yanlış parça gelirse doğrulama
+  da yanılır) ve doğrulayıcı cevabı üreten modelle aynı. Yani ajanın gücü kaynağa sadakatte; gerçek doğruluk getirilen
+  kaynağın kalitesine bağlı.
+- **Ajan büyük model, NLI küçük model; karşılaştırma adil mi?** Bu yüzden B1'i ekledik: aynı büyük model, sadece kaynak
+  verilmeden. Kaynakla F1 0,73, kaynaksız 0,54; model aynı, fark kaynağa bakıp iddia iddia doğrulamaktan geliyor.
+- **Ajan neden yanlış alarm veriyor?** 102 temiz cevabın 27'sine alarm verdi; bunların 8'inde sadece "kanıt yok" dedi,
+  yani kaynakta açıkça yazmayan makul çıkarımlara sert davranıyor. Eşiği dev kümesinde ayarlamak bunu azaltabilir.

@@ -27,7 +27,7 @@ etiketli RAGTruth veri setinde bir halüsinasyon tespit yöntemi olarak dört te
 100 soruda doğruluk M1'de %68, M2'de %76, M3'te %79 olmuş; halüsinasyon oranı %32'den (M1) %24'e (M2) ve %21'e (M3)
 inmiştir. Bu kazancın bedeli, bilgilendirici cevap oranındaki düşüş (%88 → %79 → %75) ve M3'ün yaklaşık 5-6 kat daha uzun
 yanıt süresidir (medyan 1,7 sn). Güven aralıkları örtüştüğü için farklar istatistiksel olarak kesin değil, tutarlı bir
-eğilim olarak yorumlanmalıdır. [RAGTRUTH TESPİT SONUCU: Verification Agent koşusu bitince (~12 Aralık) tek cümleyle eklenecek.] Bütün araçlar ücretsizdir ve deneyler Google Colab'da tekrarlanabilir.
+eğilim olarak yorumlanmalıdır. İnsan etiketli RAGTruth'ta (150 cevap) Verification Agent halüsinasyonlu cevapları F1 0,729 ve AUROC 0,849 ile tespit etmiş; kaynak verilmeyen öz-değerlendirmeyi (F1 0,536) ve diğer üç temel çizgiyi (F1 0,50-0,57) istatistiksel olarak anlamlı biçimde geçmiştir (McNemar p ≤ 0,0001). Bütün araçlar ücretsizdir ve deneyler Google Colab'da tekrarlanabilir.
 
 **Anahtar kelimeler:** büyük dil modelleri, halüsinasyon, RAG, çok ajanlı sistemler, LangGraph, TruthfulQA, RAGTruth
 
@@ -292,7 +292,7 @@ benzerlik ölçütü mantığıyla gömme benzerliği hesaplanır ve yargıçla 
 | Getirilen parça | 4 (M3'ün ikinci turunda en fazla 6) |
 | Alt kümeler | TruthfulQA 100 soru; RAGTruth test 600 / küçük test 150 cevap; seed 42 |
 | Ortam | Google Colab (T4 GPU), tüm araçlar ücretsiz |
-| Çalıştırma tarihleri | TruthfulQA 9-10 Aralık 2026; RAGTruth Verification Agent [~12 Aralık 2026, sürüyor] |
+| Çalıştırma tarihleri | TruthfulQA 9-10 Aralık 2026; RAGTruth Verification Agent ve B1 10-12 Aralık 2026 |
 
 Bütün LLM cevapları diske önbelleğe alınır: deney aynı sonuçlarla yeniden üretilebilir ve ücretsiz kota dolduğunda kaldığı
 yerden devam eder. Groq'un ücretsiz katmanı model başına günlük belirteç (token) sınırı koyduğu için deneyler birkaç güne
@@ -447,12 +447,12 @@ cevaptan çıkarmıştır. Son cevap doğrulanmış bilgiyi korurken desteksiz i
 | Yöntem | Precision | Recall | F1 | F1 %95 GA | Accuracy | AUROC | Span F1 |
 |---|---|---|---|---|---|---|---|
 | B0 Sözcük örtüşmesi | 0,420 | 0,875 | 0,568 | [0,465; 0,654] | 0,573 | 0,594 | 0,116 |
+| B1 LLM öz-değerlendirme (kanıtsız) | 0,375 | 0,938 | 0,536 | [0,444; 0,617] | 0,480 | 0,616 | - |
 | B2 SelfCheckGPT-NLI | 0,341 | 0,958 | 0,503 | [0,409; 0,585] | 0,393 | 0,574 | 0,090 |
 | NLI doğrulayıcı (DeBERTa) | 0,385 | 0,875 | 0,535 | [0,429; 0,616] | 0,513 | 0,683 | 0,122 |
+| **Verification Agent (M3, kaynaklı)** | 0,614 | 0,896 | 0,729 | [0,627; 0,814] | 0,787 | 0,849 | 0,416 |
 
 *Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
-
-> ⏳ Henüz sonucu olmayan yöntemler: Verification Agent (M3, kaynaklı), B1 LLM öz-değerlendirme (kanıtsız). Colab koşuları bitince tablo kendiliğinden tamamlanır.
 <!-- /OTO:ragtruth_kucuk -->
 
 **Tam test kümesi (600 cevap; ucuz yöntemler):**
@@ -461,11 +461,10 @@ cevaptan çıkarmıştır. Son cevap doğrulanmış bilgiyi korurken desteksiz i
 | Yöntem | Precision | Recall | F1 | F1 %95 GA | Accuracy | AUROC | Span F1 |
 |---|---|---|---|---|---|---|---|
 | B0 Sözcük örtüşmesi | 0,459 | 0,883 | 0,604 | [0,555; 0,652] | 0,605 | 0,675 | 0,162 |
+| B1 LLM öz-değerlendirme (kanıtsız) | 0,394 | 0,932 | 0,554 | [0,510; 0,600] | 0,487 | 0,589 | - |
 | NLI doğrulayıcı (DeBERTa) | 0,461 | 0,844 | 0,597 | [0,549; 0,647] | 0,610 | 0,705 | 0,178 |
 
 *Pozitif sınıf = halüsinasyonlu cevap. Eşikler dev kümesinde seçildi (Verification Agent için sabit 0,5).*
-
-> ⏳ Henüz sonucu olmayan yöntemler: B1 LLM öz-değerlendirme (kanıtsız). Colab koşuları bitince tablo kendiliğinden tamamlanır.
 <!-- /OTO:ragtruth_tam -->
 
 <!-- OTO:ragtruth_sekiller -->
@@ -478,20 +477,44 @@ cevaptan çıkarmıştır. Son cevap doğrulanmış bilgiyi korurken desteksiz i
 *Şekil: RAGTruth tam test kümesinde tespit başarısı (çizgi: %95 GA)*
 <!-- /OTO:ragtruth_sekiller -->
 
-> ⏳ **[RAGTRUTH SONUCU BEKLENİYOR]** Verification Agent'ın 150 cevaplık koşusu Colab'da sürüyor ve ~12 Aralık'ta
-> bitecek. Bittiğinde tablo ve şekil kendiliğinden dolar; aşağıdaki yorum o zaman tamamlanacak.
+**Verification Agent en iyi tespit yöntemidir.** Küçük test kümesinde (150 cevap, %32'si halüsinasyonlu) Verification
+Agent F1 0,729 ve AUROC 0,849 elde etmiştir. Temel çizgilerin F1 değerleri 0,503 ile 0,568, AUROC değerleri 0,574 ile
+0,683 arasındadır. F1 güven aralığı ([0,627; 0,814]) temel çizgilerin aralıklarıyla örtüşmez (yalnızca B0 ile çok küçük bir örtüşme vardır) ve McNemar
+testinde Verification Agent her temel çizgiden anlamlı biçimde daha iyidir (dört karşılaştırmanın hepsinde p ≤ 0,0001;
+ör. B1'e karşı yalnız Verification Agent'ın doğru bildiği 53, yalnız B1'in doğru bildiği 7 cevap). Bu sonuç, eşiği dev
+kümesinde ayarlanmamış (sabit 0,5) bir yöntemle elde edilmiştir; yani Verification Agent'a avantaj sağlanmamıştır.
 
-**Şimdiye kadarki temel çizgiler.** Küçük test kümesinde üç temel çizginin de recall'u yüksek (0,88-0,96), precision'ı
-düşüktür (0,34-0,42): yani halüsinasyonlu cevapların çoğunu yakalarlar ama çok sayıda yanlış alarm verirler. En basit
-yöntem olan sözcük örtüşmesi (B0, F1 0,568) bile NLI doğrulayıcıyı (F1 0,535) ve SelfCheckGPT-NLI'yı (F1 0,503) F1'de
-geçmektedir; F1 güven aralıkları ise örtüşür. Doğru/yanlış kararlar üzerinden McNemar testinde B0 ve NLI
-doğrulayıcı, SelfCheckGPT-NLI'dan anlamlı biçimde daha iyidir (p = 0,0001 ve p = 0,005); B0 ile NLI arasındaki fark anlamlı
-değildir (p = 0,16). Karşılaştırma için: her cevaba "halüsinasyon" diyen yöntemin F1'i 0,485'tir. NLI doğrulayıcının AUROC değeri (0,683) en yüksektir, yani sıralama yapmada
-daha iyi, ama dev kümesinde seçilen eşik test kümesine iyi taşınmamıştır.
+**Fark nereden geliyor?** Temel çizgilerin hepsi recall'u yüksek (0,88-0,96) ama precision'ı düşük (0,34-0,42)
+yöntemlerdir: halüsinasyonlu cevapların çoğunu yakalarlar ama temiz cevapların çoğuna da yanlış alarm verirler. Verification
+Agent recall'u koruyup (0,896) precision'ı 0,614'e çıkarmıştır. Ayrıca halüsinasyonun cevabın *neresinde* olduğunu bulmada
+(Span F1) çok daha iyidir: 0,416, temel çizgilerde ise en fazla 0,122. Bunun nedeni ajanın cevabı tek tek iddialara
+bölmesi ve her iddiayı kaynak metinle karşılaştırıp "destekleniyor / çelişiyor / kanıt yok" diye işaretlemesidir (cevap
+başına ortalama 4,3 iddia). Yakaladığı 43 halüsinasyonlu cevabın 31'inde en az bir iddiayı kaynakla *çelişen* olarak
+bulmuştur; kalanlarda kaynakta dayanağı olmayan iddiaları yakalamıştır.
 
-[YORUM, RAGTruth bitince: Verification Agent, kaynaksız B1'e ve bu temel çizgilere göre F1/AUROC'ta nerede (AS3)? Hangi
-görevde (QA, Summary, Data2txt) zorlanıyor? Recall yüksek / precision düşükse yanlış alarmların nedeni ne (meta cümleler,
-"kanıt yok" etiketinin sertliği)?]
+**Kaynak vermek ne kadar fark ediyor (B1 ile karşılaştırma)?** B1, Verification Agent ile aynı modeli kullanır ama kaynak
+metni görmez. Aynı model kaynakla F1 0,729 / AUROC 0,849, kaynaksız F1 0,536 / AUROC 0,616 elde etmiştir. B1'in F1'i, her
+cevaba "halüsinasyon" diyen yöntemin F1'inden (0,485) yalnızca biraz yüksektir: kaynak görmeyen model, cevabın kaynağa
+sadık olup olmadığını büyük ölçüde tahmin edememektedir. Tam test kümesinde (600 cevap) de tablo aynıdır: B1 F1 0,554 /
+AUROC 0,589 ile en zayıf yöntemdir ve hem sözcük örtüşmesinden (B0) hem NLI doğrulayıcıdan anlamlı biçimde kötüdür
+(McNemar p < 0,0001). Tam testte B0 (F1 0,604) ile NLI doğrulayıcı (F1 0,597) arasında anlamlı fark yoktur (p = 0,87).
+
+**Görevlere göre.** Verification Agent üç görevin hepsinde en yüksek F1'e sahiptir: Data2txt 0,881 (temel çizgiler
+0,68-0,71), QA 0,643 (temel çizgiler 0,31-0,49), Summary 0,516 (temel çizgiler 0,36-0,46). En çok zorlandığı görev
+özetlemedir (Summary). Özetler kaynağı yeniden ifade eder ve birçok cümleyi birleştirir; bu yüzden bir iddianın kaynakta
+"aynen" olup olmadığına karar vermek zordur. Görev başına 50 cevap olduğu için bu kırılım yalnızca bir eğilim olarak
+okunmalıdır.
+
+**Hatalar.** Verification Agent 102 temiz cevabın 27'sine yanlış alarm vermiştir (Summary 11, QA 10, Data2txt 6) ve 48
+halüsinasyonlu cevabın 5'ini kaçırmıştır (4'ü Summary). Yanlış alarmların 19'unda ajan bir iddiayı kaynakla çelişen olarak
+işaretlemiş, 8'inde ise yalnızca "kanıt yok" demiştir. Bu ikinci grup, kaynakta açıkça yazmayan ama makul bir çıkarım olan
+cümlelere ajanın sert davrandığını göstermektedir. Eşiğin dev kümesinde ayarlanması bu yanlış alarmları azaltabilir.
+
+**Temel çizgiler kendi aralarında.** En basit yöntem olan sözcük örtüşmesi (B0) küçük testte NLI doğrulayıcıyı ve
+SelfCheckGPT-NLI'yı F1'de geçmektedir; ancak F1 güven aralıkları örtüşür. NLI doğrulayıcının AUROC'u temel çizgiler
+arasında en yüksektir (küçük test 0,683, tam test 0,705), yani sıralamada daha iyidir ama dev kümesinde seçilen eşik test
+kümesine iyi taşınmamıştır. SelfCheckGPT-NLI (B2) en zayıf temel çizgidir; bunun bir nedeni, GPU kısıtı yüzünden örnekleri küçük, yerel bir modelle
+(Qwen2.5-3B) üretmesi olabilir.
 
 ---
 
@@ -519,11 +542,21 @@ cevaplara daha çok güvenilebilir. Yüksek riskli alanlarda (sağlık, hukuk, e
 bir denge (abstain-over-fabricate: uydurmaktansa çekimser kal) olarak görüyoruz. TruthfulQA'nın kendisi de doğruluğu ve
 bilgilendiriciliği bu nedenle ayrı ölçer (Lin vd., 2022).
 
-**AS3: Kaynakla doğrulama, kaynaksız öz-değerlendirmeden daha mı iyi tespit ediyor?** [RAGTRUTH SONUCU BEKLENİYOR, ~12
-Aralık: Verification Agent ile B1 öz-değerlendirmenin F1/AUROC karşılaştırması buraya yazılacak.] TruthfulQA içindeki ara
-ölçüm (Bölüm 6.2), ajanın "cevap yanlış mı?" sorusunda zayıf kaldığını, buna karşılık "cevabın her parçası kaynakta var
-mı?" sorusuna odaklandığını göstermektedir. Ayrıca doğrulayıcı, cevabı üreten modelle aynı modeldir; kendi hatasını
-görememe etkisi tespit başarısını sınırlıyor olabilir.
+**AS3: Kaynakla doğrulama, kaynaksız öz-değerlendirmeden daha mı iyi tespit ediyor?** Evet, açık ara ve istatistiksel
+olarak anlamlı biçimde. RAGTruth'ta aynı model, kaynağı görerek iddia iddia doğrulama yaptığında F1 0,729 / AUROC 0,849,
+kaynağı görmeden "bu cevapta halüsinasyon var mı?" diye sorulduğunda F1 0,536 / AUROC 0,616 elde etmiştir (McNemar
+p < 0,0001). Bu, çalışmanın istatistiksel olarak en güçlü bulgusudur. Sonuç beklenen yöndedir: RAGTruth'taki
+halüsinasyonlar "kaynağa sadakat" hatalarıdır ve kaynağı görmeyen bir model bunları ancak tahmin edebilir. Verification
+Agent'ın asıl avantajı iki şeyden gelir: cevabı küçük iddialara bölmesi ve her iddiayı kaynakla tek tek karşılaştırması. Bu
+sayede yalnızca "halüsinasyon var" demekle kalmaz, hangi cümlenin sorunlu olduğunu da gösterir (Span F1 0,416, temel
+çizgilerde en fazla 0,122).
+
+İki deneyin sonuçları birlikte okunmalıdır. RAGTruth'ta ajan, *başka modellerin* ürettiği cevapları verilen kaynakla
+karşılaştırırken çok başarılıdır. TruthfulQA'daki ara ölçümde (Bölüm 6.2) ise "cevap gerçekten doğru mu?" sorusunda daha
+zayıf kalmıştır. Bunun iki olası nedeni vardır: TruthfulQA'da kaynak metni ajan kendisi getirir (yanlış ya da eksik parça
+getirilirse doğrulama da yanılır) ve orada doğrulayıcı, cevabı üreten modelle aynı modeldir (kendi hatasını görememe
+etkisi). Yani Verification Agent'ın gücü "cevap kaynağa sadık mı?" sorusundadır; "cevap dünyada doğru mu?" sorusunda
+başarısı getirilen kaynağın kalitesine bağlıdır.
 
 **Maliyet.** M3, M2'ye göre yaklaşık 5 kat daha yavaştır (medyan 1,69 sn'ye karşı 0,34 sn) ve soru başına ortalama 3,3
 LLM çağrısı yapar. Etkileşimli bir uygulama için birkaç saniye kabul edilebilir bir süredir; ancak çok sayıda soruyu
@@ -552,8 +585,13 @@ yalnızca 3 puanlık doğruluk değil, her iddianın kaynağıyla birlikte doğr
   kalır.
 - **Tek model ailesi:** Ücretsiz API kotası nedeniyle tek bir üretici model denenebildi. Verification Agent, cevabı üreten
   modelle aynı modeldir; farklı bir modelle doğrulama gelecek çalışmaya bırakılmıştır.
-- **RAGTruth kapsamı:** Verification Agent RAGTruth'un yalnızca küçük test kümesinde (150 cevap) çalıştırıldı ve eşiği dev
-  kümesinde ayarlanmadı (sabit 0,5).
+- **RAGTruth kapsamı:** Verification Agent ve SelfCheckGPT-NLI (B2) ücretsiz API kotası ve GPU sınırı nedeniyle
+  RAGTruth'un yalnızca küçük test kümesinde (150 cevap; görev başına 50) çalıştırıldı; tam test kümesinde (600 cevap)
+  yalnızca B0, B1 ve NLI doğrulayıcı vardır. Verification Agent'ın eşiği dev kümesinde ayarlanmadı (sabit 0,5); bu,
+  sonucu iyimser değil, aksine temkinli yapar. Görev bazındaki kırılımlar (50'şer cevap) yalnızca eğilim gösterir.
+- **Farklı model boyutları:** Verification Agent büyük bir LLM (27B) kullanırken NLI doğrulayıcı ve B2 çok daha küçük
+  modellerdir. Farkın bir kısmı yöntemden değil model gücünden gelebilir; B1 ile karşılaştırma (aynı model, kaynaklı ve
+  kaynaksız) bu etkiyi ayırmak için yapılmıştır.
 - **Dil:** Deneyler yalnızca İngilizce yapılmıştır (TruthfulQA ve RAGTruth İngilizcedir). Demo uygulaması Türkçe soru kabul
   eder, ancak bunu çeviriyle yapar: Türkçe soru LLM ile İngilizceye çevrilir, aynı İngilizce akış İngilizce Wikipedia ile
   çalışır, cevaplar ve iddialar Türkçeye çevrilerek gösterilir. Doğrulama İngilizce metin üzerinde yapıldığı için çeviri
@@ -572,10 +610,13 @@ sorusunun kısa cevapları:
 - **AS2:** Çok ajanlı doğrulama ve düzeltme, RAG'a ek olarak halüsinasyonu %24'ten %21'e indirmiştir (doğruluk %79).
   Kazanç küçüktür ve yaklaşık 5 kat daha uzun yanıt süresi (medyan 1,7 sn) ile 3,3 kat LLM çağrısı gerektirir. Ajanların
   asıl katkısı her iddiayı kaynağıyla doğrulayıp desteksiz iddiaları çıkarmasıdır.
-- **AS3:** [RAGTRUTH SONUCU BEKLENİYOR, ~12 Aralık: kaynakla doğrulama ile kaynaksız öz-değerlendirmenin F1 karşılaştırması.]
+- **AS3:** Kaynakla iddia iddia doğrulama yapan Verification Agent, insan etiketli RAGTruth'ta halüsinasyonu F1 0,729 ve
+  AUROC 0,849 ile tespit etmiştir. Aynı modelin kaynaksız öz-değerlendirmesi (F1 0,536) ve diğer üç temel çizgi
+  (F1 0,50-0,57) anlamlı biçimde geride kalmıştır (McNemar p ≤ 0,0001). Ajan ayrıca halüsinasyonun hangi cümlede olduğunu
+  da göstermektedir (Span F1 0,416).
 
-Güven aralıkları örtüştüğü ve McNemar testinde hiçbir fark p < 0,05 olmadığı için (en yakını M1-M3, p = 0,07) bu farklar
-100 soruda istatistiksel olarak kesin değildir; ama üç sistemde tutarlı bir
+TruthfulQA'da güven aralıkları örtüştüğü ve McNemar testinde hiçbir fark p < 0,05 olmadığı için (en yakını M1-M3,
+p = 0,07) AS1 ve AS2'deki farklar 100 soruda istatistiksel olarak kesin değildir; ama üç sistemde tutarlı bir
 yönde (M1 > M2 > M3 halüsinasyon) ilerlemektedir.
 
 **Gelecek çalışmalar:** Daha büyük örneklemle anlamlılığın test edilmesi; yargıç kararlarının bir alt kümede insanlarla
