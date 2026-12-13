@@ -51,7 +51,7 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 >
 > Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
 > verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
-> ve **yanlış**. Bizim sistemimiz ise bu iddiaları kaynakta bulamadı ve cevaptan çıkardı; bunu sonuçlarda göstereceğiz.
+> ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
 >
 > Sağlık, hukuk ya da eğitim gibi alanlarda bu tür emin ama yanlış cevaplar ciddi zarar verebilir. Projemizin çıkış noktası bu.
 

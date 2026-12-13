@@ -1,6 +1,6 @@
 """Sunum konuşma metnini ve çalışma rehberini Word (.docx) ve PDF'e çevirir.
 
-Girdi:  report/konusma_metni.md, report/sunum_calisma_rehberi.md
+Girdi:  report/konusma_metni.md, report/projeyi_anlama_rehberi.md, report/konusma_<isim>.md (split_speakers.py)
 Çıktı:  aynı adla .docx ve .pdf (report/ altında)
 
 Biçim: Calibri 11, okunaklı başlıklar, kenarlıklı ve başlık satırı renkli tablolar, konuşma cümleleri
@@ -26,7 +26,8 @@ from make_docx import fit_columns, set_cell_borders, shade  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "report"
-FILES = ["konusma_metni", "sunum_calisma_rehberi"]
+FILES = ["konusma_metni", "projeyi_anlama_rehberi",
+         "konusma_ceyda", "konusma_kubra", "konusma_neva", "konusma_hilal"]
 FONT = "Calibri"
 BLUE = (0x1F, 0x3A, 0x68)
 
