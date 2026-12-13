@@ -103,16 +103,17 @@ def summarize(v: dict) -> dict:
             "n_not_enough_info": n["not_enough_info"], "score": round(score, 4)}
 
 
-def verify(llm, answer: str, sources: str, task: str = "", max_tokens: int = 700) -> dict:
+def verify(llm, answer: str, sources: str, task: str = "", max_tokens: int = 700, prompt: str | None = None) -> dict:
     """Verification Agent'ın ana fonksiyonu: cevabı kaynaklarla karşılaştırır.
 
     llm    : LLM istemcisi (src/llm/client.py)
     answer : kontrol edilecek cevap
     sources: numaralı kaynak metni ([1] ..., [2] ...)
     task   : cevabın ne için yazıldığını anlatan kısa cümle
+    prompt : istem şablonu; None ise deneydeki P.VERIFY (demo P.VERIFY_STRICT verir)
     Döner: iddialar + etiket sayıları + flagged (halüsinasyon var mı) + score (0-1).
     """
-    prompt = P.VERIFY.format(task=task, sources=sources, answer=answer)
+    prompt = (prompt or P.VERIFY).format(task=task, sources=sources, answer=answer)
     raw = llm.chat([{"role": "user", "content": prompt}], max_tokens=max_tokens)
     v = parse_verification(raw)
     return {**v, **summarize(v), "raw": raw}
