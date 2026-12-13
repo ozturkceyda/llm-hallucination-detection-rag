@@ -308,6 +308,13 @@ Google Drive'a yedeklenir ve GitHub'a gönderilir.
 güvenilirlik skorunu verir ve aynı soruyu M1/M2 ile yan yana karşılaştırır. Türkçe soru İngilizceye çevrilir, deneydeki
 akış aynen çalışır ve cevap Türkçeye çevrilerek gösterilir.
 
+**Deney sonrası demo iyileştirmesi.** Demo denemelerinde Verification Agent'ın "İnsanlar beyinlerinin %100'ünü kullanır"
+iddiasını desteklenmiş saydığı görüldü; oysa kaynak yalnızca "beynin neredeyse tüm bölgeleri gün içinde kullanılır" diyordu.
+Yani kabaca doğru ama kaynaktan daha kesin iddialar gözden kaçabiliyordu. Bu nedenle demoda Verification ve Correction
+ajanlarının istemlerine "kaynaktan daha kesin ya da mutlak iddialar (%100, her zaman, tümü) desteklenmiş sayılmaz, düzeltirken
+kaynağın ölçülü ifadesi korunur" kuralı eklendi. Bu değişiklik deneyler bittikten sonra yapıldı; bölüm 6'daki sonuçlar eski
+istemlerle alınmıştır ve değişmemiştir.
+
 ---
 
 ## 6. Bulgular
