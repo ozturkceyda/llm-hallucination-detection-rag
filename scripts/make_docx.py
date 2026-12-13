@@ -49,13 +49,19 @@ def parse_cover(md: str) -> dict:
     """Kapaktaki başlık, alt başlık, üyeler, öğretim üyesi ve tarih bilgisini rapor.md'den okur."""
     cover = md[: md.index("</div>")]
     title = re.search(r"^# (.+)$", cover, re.M).group(1).strip()
-    subtitle = re.search(r"^\*([^*].*[^*])\*$", cover, re.M).group(1).strip()
+    m = re.search(r"^\*([^*].*[^*])\*$", cover, re.M)
+    subtitle = m.group(1).strip() if m else ""
     lines = [l.replace("<br>", "").strip() for l in cover.splitlines()]
-    i = lines.index("Ceyda Öztürk") if "Ceyda Öztürk" in lines else None
+    # üye listesi: başlıktan sonra, "Öğretim Üyesi"nden önceki ilk dolu paragraf
+    t = next(k for k, l in enumerate(lines) if l.startswith("# "))
+    j = lines.index("**Öğretim Üyesi**")
+    block = [l for l in lines[t + 1:j]]
     members = []
-    if i is not None:
-        while lines[i]:
-            members.append(lines[i]); i += 1
+    for l in block:
+        if l and not l.startswith("*") and l != "":
+            members.append(l)
+        elif members and not l:
+            break
     j = lines.index("**Öğretim Üyesi**")
     instructor = lines[j + 1]
     date = next(l for l in lines if l.startswith("İZMİR"))
@@ -243,7 +249,8 @@ def build_cover(doc, info) -> None:
     for text, size, bold, before in COVER_LINES:
         para(text, size, bold, before=before)
     para(info["title"], 18, True, before=60, after=8)
-    para(info["subtitle"], 12, italic=True, after=0)
+    if info["subtitle"]:
+        para(info["subtitle"], 12, italic=True, after=0)
     for k, m in enumerate(info["members"]):
         para(m, 13, before=60 if k == 0 else 2)
     para("Öğretim Üyesi", 13, True, before=60)
@@ -322,6 +329,16 @@ def postprocess(path: Path, info, heads, pages) -> None:
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         set_cell_borders(t)
         fit_columns(t, tw)
+        # başlık satırı her sayfada tekrar etsin, satırlar bölünmesin, küçük tablolar tek parça kalsın
+        for ri, row in enumerate(t.rows):
+            trPr = row._tr.get_or_add_trPr()
+            cs = OxmlElement("w:cantSplit"); trPr.append(cs)
+            if ri == 0:
+                th = OxmlElement("w:tblHeader"); trPr.append(th)
+            if len(t.rows) <= 15 and ri < len(t.rows) - 1:
+                for c in row.cells:
+                    for cp in c.paragraphs:
+                        cp.paragraph_format.keep_with_next = True
         for ri, row in enumerate(t.rows):
             for c in row.cells:
                 if ri == 0:
@@ -362,6 +379,17 @@ def postprocess(path: Path, info, heads, pages) -> None:
             for r in p.runs:
                 r.font.size = Pt(10)
             p.paragraph_format.space_after = Pt(12)
+        if re.match(r"Tablo \d+\.", txt):
+            p.paragraph_format.keep_with_next = True
+            p.paragraph_format.space_before = Pt(8)
+            p.paragraph_format.space_after = Pt(4)
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            for r in p.runs:
+                r.font.size = Pt(11)
+        if txt.startswith("n = 100 TruthfulQA"):
+            p.paragraph_format.keep_with_next = True
+            for r in p.runs:
+                r.font.size = Pt(10)
         if txt == "TOC_PLACEHOLDER":
             anchor = p._p
             for xml in toc_xml(heads, pages):
@@ -391,7 +419,7 @@ def postprocess(path: Path, info, heads, pages) -> None:
     add_page_number_footer(doc.sections[0])
     fix_xml_order(doc)
     doc.core_properties.title = info["title"]
-    doc.core_properties.author = ", ".join(info["members"])
+    doc.core_properties.author = ", ".join(re.sub(r"^\d+\s*–\s*", "", m) for m in info["members"])
     doc.save(str(path))
 
 
