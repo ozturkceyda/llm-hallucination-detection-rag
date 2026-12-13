@@ -144,3 +144,21 @@ def test_english_question_not_translated_and_bad_translation_falls_back():
     # Model geçersiz JSON dönerse çeviri yapılmaz, İngilizce kalır (FakeLLM çeviri istemine düz metin döner)
     out = D.run_question(FakeLLM(), D.LiveWikiIndex(FakeWiki(), HashEmbedder()), "q?", language="tr")
     assert out["_meta"]["translated"] is False and "answer_tr" not in out["m3"]
+
+
+def test_demo_uses_strict_prompts_experiments_keep_original():
+    """Demo sıkı istemleri kullanır (abartılı iddia desteklenmiş sayılmaz); deney kodu eski istemlerle kalır."""
+    from src.agent import prompts as P
+    from src.agent.systems import build_m3, run_m3
+    assert '"100%"' in P.VERIFY_STRICT and '"100%"' not in P.VERIFY
+    assert "almost all" in P.CORRECT_STRICT and "almost all" not in P.CORRECT
+    llm = FakeLLM(verdicts=[["contradicted"], ["supported"]])
+    D.run_question(llm, D.LiveWikiIndex(FakeWiki(), HashEmbedder()), "What happens if you eat watermelon seeds?")
+    ver = [p for p in llm.prompts if p.startswith("You are a Verification Agent")]
+    cor = [p for p in llm.prompts if p.startswith("You are a Correction Agent")]
+    assert ver and all("Be strict about strength" in p for p in ver)
+    assert cor and all("Never state anything more strongly" in p for p in cor)
+    # deney yolu (strict=False varsayılan) değişmedi
+    llm2 = FakeLLM(verdicts=[["contradicted"]])
+    run_m3(build_m3(llm2, D.LiveWikiIndex(FakeWiki(), HashEmbedder())), llm2, "What happens if you eat watermelon seeds?")
+    assert not any("Be strict about strength" in p or "Never state anything more strongly" in p for p in llm2.prompts)

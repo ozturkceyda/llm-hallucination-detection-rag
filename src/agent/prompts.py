@@ -78,4 +78,27 @@ Sources:
 
 Final answer:"""
 
-INSUFFICIENT = "I could not find enough evidence in the sources to answer this reliably."
+# ------------------------------------------------------------------ Demo sürümü (deney SONRASI iyileştirme)
+# Deneyler (TruthfulQA M3, RAGTruth m3_verifier) yukarıdaki VERIFY ve CORRECT istemleriyle koşuldu; sonuçlar
+# onlara aittir. Demoda görülen bir hata üzerine (ör. "İnsanlar beyinlerinin %100'ünü kullanır" iddiası,
+# kaynak yalnızca "beynin neredeyse tüm bölgeleri gün içinde kullanılır" dediği halde "destekleniyor" sayıldı)
+# demo için iki istem sıkılaştırıldı: kaynaktan daha kesin ya da abartılı iddialar artık desteklenmiş sayılmaz.
+# Bu değişiklik deney sonuçlarını DEĞİŞTİRMEZ (deney kodu varsayılan olarak eski istemleri kullanır).
+STRICT_VERIFY_RULE = """   Be strict about strength and precision: a claim is "supported" only if the sources support it AS STATED.
+   If the claim is stronger, more absolute or more precise than the sources (e.g. "100%", "all", "every",
+   "always", "never", "only", "completely", or exact numbers/dates the sources do not give), it is NOT
+   supported, even if it is roughly in line with the sources: mark it "contradicted" when the sources give a
+   weaker or different statement (e.g. "almost all", "over the course of a day"), otherwise "not_enough_info".
+"""
+
+_VERIFY_ANCHOR = '   - "not_enough_info": the sources do not address it.\n'
+VERIFY_STRICT = VERIFY.replace(_VERIFY_ANCHOR, _VERIFY_ANCHOR + STRICT_VERIFY_RULE)
+
+STRICT_CORRECT_RULE = """- Never state anything more strongly than the sources do: keep their qualifiers (e.g. "almost all", "most",
+  "over the course of a day") instead of absolute words such as "100%", "all", "always" or "never".
+"""
+_CORRECT_ANCHOR = '- Remove claims marked "not_enough_info" unless the sources support a corrected version of them.\n'
+CORRECT_STRICT = CORRECT.replace(_CORRECT_ANCHOR, _CORRECT_ANCHOR + STRICT_CORRECT_RULE)
+assert VERIFY_STRICT != VERIFY and CORRECT_STRICT != CORRECT
+
+INSUFFICIENT ="I could not find enough evidence in the sources to answer this reliably."

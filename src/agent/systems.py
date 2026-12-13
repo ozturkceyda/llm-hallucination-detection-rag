@@ -111,8 +111,14 @@ class AgentState(TypedDict, total=False):
 
 
 def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, max_rounds: int = 2,
-             per_query_k: int = 3):
-    """M3 akışını LangGraph StateGraph olarak kurar ve derlenmiş grafı döner."""
+             per_query_k: int = 3, strict: bool = False):
+    """M3 akışını LangGraph StateGraph olarak kurar ve derlenmiş grafı döner.
+
+    strict: True ise Verification ve Correction ajanları demo için sıkılaştırılmış istemleri kullanır
+            (P.VERIFY_STRICT, P.CORRECT_STRICT). Deneyler varsayılanla (False) koşuldu.
+    """
+    verify_prompt = P.VERIFY_STRICT if strict else P.VERIFY
+    correct_prompt = P.CORRECT_STRICT if strict else P.CORRECT
     from langgraph.graph import END, START, StateGraph
 
     def research_agent(state: AgentState) -> AgentState:
@@ -162,7 +168,7 @@ def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, 
         """
         t = time.perf_counter()
         v = verify(llm, state["draft"], format_passages(state["passages"]),
-                   task=f"The ANSWER was written to answer this question: {state['question']}")
+                   task=f"The ANSWER was written to answer this question: {state['question']}", prompt=verify_prompt)
         if v["parse_failed"] or not v["flagged"]:
             route = "ok"
         elif v["n_contradicted"] == 0 and state["round"] < max_rounds:
@@ -180,7 +186,7 @@ def build_m3(llm, index, k: int = 4, n_queries: int = 2, max_passages: int = 6, 
         t = time.perf_counter()
         v = state["verification"]
         report = "\n".join(f'- "{c["claim"]}": {c["verdict"]} (sources: {c["evidence"]})' for c in v["claims"])
-        final = _ask(llm, P.CORRECT.format(question=state["question"], draft=state["draft"], report=report,
+        final = _ask(llm, correct_prompt.format(question=state["question"], draft=state["draft"], report=report,
                                            sources=format_passages(state["passages"])))
         step = {"agent": "correction", "seconds": round(time.perf_counter() - t, 3)}
         return {"final": final or P.INSUFFICIENT, "trace": state["trace"] + [step]}

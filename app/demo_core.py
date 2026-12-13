@@ -15,6 +15,11 @@ konularını çok daha iyi kapsıyor; (2) böylece demoda gösterilen sistem, de
 (istemler ve doğrulayıcı değişmez); (3) doğrulama İngilizce kaynak metinle İngilizce cevap arasında yapılır,
 çeviri hatası doğrulama kararını etkilemez, yalnızca gösterimi etkiler.
 
+Deney sonrası demo iyileştirmesi: demo, Verification ve Correction ajanlarında sıkılaştırılmış istemleri
+kullanır (P.VERIFY_STRICT, P.CORRECT_STRICT): kaynaktan daha kesin ya da abartılı iddialar ("%100", "her zaman",
+"tümü") artık "destekleniyor" sayılmaz. Deney sonuçları eski istemlerle alınmıştır ve değişmez.
+İstem değişince LLM önbellek anahtarı da değiştiği için eski (gevşek) doğrulama sonuçları önbellekten gelmez.
+
 Güvenilirlik skoru (reliability score): Verification Agent'ın verdiği halüsinasyon skorunun tersi,
 yani 100 x (1 - skor). Skor iddia kararlarından gelir (src/agent/verifier.py: summarize):
 en az bir iddia "çelişiyor" ya da "kanıt yok" ise skor >= 0,5, yani güvenilirlik <= 50 olur.
@@ -160,14 +165,15 @@ def claims_with_sources(v: dict, passages: list[dict]) -> list[dict]:
 def check_answer(llm, question: str, answer: str, passages: list[dict]) -> dict:
     """Bir cevabı verilen kaynaklarla Verification Agent'a kontrol ettirir (1 LLM çağrısı)."""
     sources = "\n\n".join(f"[{i}] {p['text']}" for i, p in enumerate(passages, 1))
-    v = verify(llm, answer, sources, task=f"The ANSWER was written to answer this question: {question}")
+    v = verify(llm, answer, sources, task=f"The ANSWER was written to answer this question: {question}",
+               prompt=P.VERIFY_STRICT)
     v.pop("raw", None)
     return {**v, "claims": claims_with_sources(v, passages), "reliability": reliability(v)}
 
 
 def run_m3_live(llm, index, question: str, on_step=None, k: int = 4) -> dict:
     """M3'ü deneydeki LangGraph grafıyla çalıştırır; her ajan adımı bitince on_step(ad, durum) çağrılır."""
-    graph = build_m3(llm, index, k=k)
+    graph = build_m3(llm, index, k=k, strict=True)   # demo: sıkı doğrulama (bkz. prompts.py)
     state = {"question": question, "round": 0, "trace": []}
     with Meter(llm) as m:
         for update in graph.stream(dict(state), stream_mode="updates"):
