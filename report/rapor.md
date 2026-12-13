@@ -17,7 +17,7 @@
 
 2023469201 – Ceyda Öztürk<br>
 2022469239 – Kübra Nur Sülük<br>
-Neva Şahin<br>
+2023469208 – Neva Şahin<br>
 2023469176 – Hilal Kurt
 
 <br>
