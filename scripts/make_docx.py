@@ -132,19 +132,21 @@ def make_reference(path: Path) -> None:
             pf.space_before = Pt(0)
             if name != "Compact":
                 pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    for name, size, before, after in (("Heading 1", 16, 0, 12), ("Heading 2", 13, 12, 6), ("Heading 3", 12, 10, 4)):
+    for name, size, before, after in (("Heading 1", 14, 0, 12), ("Heading 2", 12, 12, 6), ("Heading 3", 12, 10, 4)):
         font(st[name], size, bold=True)
         pf = st[name].paragraph_format
         pf.space_before = Pt(before); pf.space_after = Pt(after); pf.keep_with_next = True
         pf.line_spacing = 1.15
     st["Heading 1"].paragraph_format.space_before = Pt(18)
+    st["Heading 3"].font.italic = True
     for name in ("Title", "Subtitle"):
         font(st[name], 16, bold=True)
     if "Source Code" in st:
         font(st["Source Code"], 8.5, name="Consolas")
     for name in ("Verbatim Char",):
         if name in st:
-            st[name].font.name = "Consolas"; st[name].font.size = Pt(9)
+            # metin içindeki kod parçaları da Times New Roman (biçim kuralı: tek yazı tipi)
+            font(st[name], 12)
     if "Hyperlink" in st:
         st["Hyperlink"].font.color.rgb = RGBColor(0x1F, 0x4E, 0x99)
     sec = doc.sections[0]
@@ -252,10 +254,10 @@ def build_cover(doc, info) -> None:
     if info["subtitle"]:
         para(info["subtitle"], 12, italic=True, after=0)
     for k, m in enumerate(info["members"]):
-        para(m, 13, before=60 if k == 0 else 2)
-    para("Öğretim Üyesi", 13, True, before=60)
-    para(info["instructor"], 13, before=2)
-    last = para(info["date"], 13, True, before=80)
+        para(m, 12, before=60 if k == 0 else 2)
+    para("Öğretim Üyesi", 12, True, before=60)
+    para(info["instructor"], 12, before=2)
+    last = para(info["date"], 12, True, before=80)
     br = OxmlElement("w:r"); b = OxmlElement("w:br"); b.set(qn("w:type"), "page"); br.append(b)
     last._p.append(br)
     for p in paras:
@@ -268,7 +270,7 @@ TOC_STYLE_INDENT = {1: 0, 2: 0.6}
 def toc_xml(heads, pages) -> str:
     """Önceden hesaplanmış sayfa numaralarıyla bir Word içindekiler alanı üretir."""
     out = ['<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-           '<w:pPr><w:pStyle w:val="Heading1"/><w:pageBreakBefore w:val="0"/></w:pPr><w:r><w:t>İçindekiler</w:t></w:r></w:p>']
+           '<w:pPr><w:pStyle w:val="Heading1"/><w:pageBreakBefore w:val="0"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>İçindekiler</w:t></w:r></w:p>']
     n = len(heads)
     for k, ((lvl, text), page) in enumerate(zip(heads, pages)):
         ind = int(TOC_STYLE_INDENT.get(lvl - 1, 0) * 567)
@@ -280,8 +282,8 @@ def toc_xml(heads, pages) -> str:
             '<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:pPr>'
             f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9060"/></w:tabs><w:spacing w:before="{60 if lvl == 2 else 0}" w:after="20" w:line="276" w:lineRule="auto"/>'
             f'<w:ind w:left="{ind}"/><w:jc w:val="left"/></w:pPr>{fld_begin}'
-            f'<w:r><w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}"/>{bold}<w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
-            f'<w:r><w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}"/>{bold}<w:sz w:val="22"/></w:rPr><w:tab/><w:t>{page}</w:t></w:r>{fld_end}</w:p>')
+            f'<w:r><w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}"/>{bold}<w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
+            f'<w:r><w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}"/>{bold}<w:sz w:val="24"/></w:rPr><w:tab/><w:t>{page}</w:t></w:r>{fld_end}</w:p>')
     return out
 
 
@@ -349,7 +351,7 @@ def postprocess(path: Path, info, heads, pages) -> None:
                     p.paragraph_format.line_spacing = 1.0
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     for r in p.runs:
-                        r.font.size = Pt(9)
+                        r.font.size = Pt(10)
                         if ri == 0:
                             r.bold = True
     # tablodan sonraki paragrafa boşluk
@@ -377,7 +379,7 @@ def postprocess(path: Path, info, heads, pages) -> None:
         if re.match(r"Şekil( \d+)?:", txt) and all(r.italic for r in p.runs if r.text.strip()):
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             for r in p.runs:
-                r.font.size = Pt(10)
+                r.font.size = Pt(11); r.italic = False
             p.paragraph_format.space_after = Pt(12)
         if re.match(r"Tablo \d+\.", txt):
             p.paragraph_format.keep_with_next = True
@@ -386,10 +388,10 @@ def postprocess(path: Path, info, heads, pages) -> None:
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             for r in p.runs:
                 r.font.size = Pt(11)
-        if txt.startswith("n = 100 TruthfulQA"):
-            p.paragraph_format.keep_with_next = True
+        if txt.startswith("n = 100 TruthfulQA") or txt.startswith("Pozitif sınıf"):
+            p.paragraph_format.keep_with_next = txt.startswith("n = 100")
             for r in p.runs:
-                r.font.size = Pt(10)
+                r.font.size = Pt(11)
         if txt == "TOC_PLACEHOLDER":
             anchor = p._p
             for xml in toc_xml(heads, pages):
@@ -404,9 +406,9 @@ def postprocess(path: Path, info, heads, pages) -> None:
             continue
         if in_refs and p.style.name != "Heading 1":
             p.paragraph_format.line_spacing = 1.0
-            p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.space_after = Pt(6)
             for r in p.runs:
-                r.font.size = Pt(10)
+                r.font.size = Pt(12)
     # kod blokları (istemler): gri zemin
     for p in doc.paragraphs:
         if p.style.name == "Source Code":
