@@ -91,6 +91,10 @@ Hoca bu soruları sorarsa sen cevaplıyorsun. Kalın kısım cevabın özü; sad
 
 **Tespit, yanlışı bulmak (duman dedektörü).** Azaltma, yanlışın oluşmasını önlemek ya da düzeltmek. İkisini ayrı deneylerde ölçtük; M3 ikisini birlikte yapıyor.
 
+**M1 cevabı nereden alıyor? Groq nedir?**
+
+**M1 hiçbir kaynağa bakmıyor, modelin kendi hafızasından cevap veriyor.** Model Alibaba'nın eğittiği Qwen; Groq ise bu hazır modeli kendi hızlı sunucularında çalıştıran bir şirket. Kodumuz soruyu API anahtarıyla Groq'a gönderiyor, cevabı geri alıyor. Modelin bilgisi eğitim verisinden geliyor ve belli bir tarihte donmuş; canlı arama yapmıyor.
+
 **Projenizi bir cümleyle anlatır mısınız?**
 
 **Üç sistemi aynı koşullarda karşılaştırdık; halüsinasyon yüzde 32'den yüzde 21'e indi ve doğrulama ajanımız halüsinasyonu en iyi yakalayan yöntem oldu.**
