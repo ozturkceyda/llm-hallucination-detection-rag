@@ -1,7 +1,7 @@
 # Konuşma Metni: Ceyda Öztürk
 
 **Slaytların:** 1, 2, 3, 4\
-**Süre:** Slayt 1 (30 saniye), Slayt 2 (1 dakika), Slayt 3 (40 saniye), Slayt 4 (30 saniye)\
+**Süre:** Slayt 1 (30 saniye), Slayt 2 (1,5 dakika), Slayt 3 (40 saniye), Slayt 4 (30 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -22,7 +22,7 @@
 > Sağdaki kart, sistemimizin yaptığı işi özetliyor: cevabı küçük iddialara bölüyor ve her birini kaynakla kontrol
 > ediyor. Sunum boyunca bu üç renk aynı anlama geliyor: **yeşil doğru, kırmızı yanlış, gri doğrulanamadı**.
 
-## Slayt 2. Problem (Ceyda, ~1 dakika)
+## Slayt 2. Problem (Ceyda, ~1,5 dakika)
 
 **Slaytta:** Halüsinasyonun tanımı, iki türü, sağda Denver Havalimanı örneği.
 
@@ -35,6 +35,11 @@
 > Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
 > verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
 > ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
+>
+> Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
+> Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
+> Groq modeli eğitmiyor, sadece hızlıca çalıştırıyor. Modelin bilgisi eğitimde okuduğu metinlerden geliyor ve belli bir
+> tarihte donmuş durumda; canlı arama yapmıyor. Bilmediği yerde de boşluğu akıcı bir uydurmayla dolduruyor.
 >
 > Sağlık, hukuk ya da eğitim gibi alanlarda bu tür emin ama yanlış cevaplar ciddi zarar verebilir. Projemizin çıkış noktası bu.
 

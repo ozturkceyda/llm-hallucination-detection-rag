@@ -1,7 +1,7 @@
 # Konuşma Metni: Hilal Kurt
 
 **Slaytların:** 11, 12, 13, 14, 15\
-**Süre:** Slayt 11 (1,5 dakika), Slayt 12 (30 saniye), Slayt 13 (40 saniye), Slayt 14 (30 saniye), Slayt 15 (10 saniye)\
+**Süre:** Slayt 11 (2 dakika), Slayt 12 (30 saniye), Slayt 13 (40 saniye), Slayt 14 (30 saniye), Slayt 15 (10 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -13,7 +13,7 @@
 
 ---
 
-## Slayt 11. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~1,5 dakika)
+## Slayt 11. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~2 dakika)
 
 **Slaytta:** Dört adım (Türkçe soru, ajanlar çalışır, sonuç Türkçe, M1/M2/M3 yan yana), sağda ekran görüntüsü.
 
@@ -34,13 +34,22 @@
 > Bir not: canlı demoda bir cevap 1-2 dakika sürebiliyor. Bunun nedeni modelin yavaşlığı değil; ücretsiz kullandığımız
 > servisin dakikada izin verdiği istek sayısı sınırlı ve Wikipedia'da canlı arama yapıyoruz. Deneyde ölçtüğümüz model
 > süresi 2 saniyenin altındaydı.
+>
+> Arka planda olan şu: bilgisayarımız soruyu, bize ait bir **API anahtarıyla** internet üzerinden **Groq**'a gönderiyor.
+> Groq soruyu **Qwen** modeline veriyor ve cevabı geri yolluyor. Ücretsiz kullandığımız için dakikalık ve günlük bir
+> kota var; beklememizin sebebi bu.
 
 **Hilal (sonuç gelince):**
 
 > Sistem yanlış inancı reddetti: devekuşları başlarını kuma gömmez. Cevaptaki **dört iddianın dördü de yeşil**, yani
 > kaynakla destekli. Güvenilirlik **100 üzerinden 100**. Her iddianın altında dayandığı Wikipedia bölümü görünüyor.
 >
-> *Karşılaştırma sekmesinde aynı sorunun M1, M2 ve M3 cevaplarını yan yana da görebilirsiniz.*
+> Güvenilirlik skoru şöyle çalışıyor: doğrulama ajanı cevapta halüsinasyon olma ihtimalini hesaplıyor, skor da 100'den
+> bu ihtimal düşülerek bulunuyor. **Tek bir sorunlu iddia bile skoru 50'nin altına çekiyor.**
+>
+> Karşılaştırma sekmesinde aynı sorunun M1, M2 ve M3 cevapları yan yana. Dikkat: **M1 hiçbir kaynağa bakmadan, modelin
+> kendi hafızasından** cevap veriyor. M1'in iddialarındaki renkler sonradan ekleniyor: doğrulama ajanı Wikipedia'dan
+> kanıt bulup M1'in cevabını kontrol ediyor. M2 ve M3 aynı modeli kullanıyor, ama cevap yazmadan **önce** Wikipedia'ya bakıyor.
 
 (Ekranda "Develer" gibi bir çeviri hatası görünürse:)
 

@@ -18,10 +18,10 @@
 
 | Konuşmacı | Slaytlar | Konu | Süre |
 |---|---|---|---|
-| **Ceyda Öztürk** | 1, 2, 3, 4 | Açılış, problem, araştırma soruları, literatür | ~2,8 dk |
+| **Ceyda Öztürk** | 1, 2, 3, 4 | Açılış, problem, araştırma soruları, literatür | ~3,2 dk |
 | **Kübra Nur Sülük** | 5, 6, 7 | Üç sistem, dört ajan, veri setleri ve ölçütler | ~2,9 dk |
 | **Neva Şahin** | 8, 9, 10 | Üç sonuç (doğruluk, ajan örneği, tespit) | ~2,8 dk |
-| **Hilal Kurt** | 11, 12, 13, 14, 15 | Canlı demo, araştırma sorularının cevapları, kapanış | ~3,5 dk |
+| **Hilal Kurt** | 11, 12, 13, 14, 15 | Canlı demo, araştırma sorularının cevapları, kapanış | ~3,7 dk (Groq açıklaması demo beklemesine denk gelir) |
 
 **Demo sırasında bilgisayarı Ceyda kullanır** (demoyu daha önce denedi), Hilal anlatır. Sorular kısmında herkes kendi
 bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
@@ -39,7 +39,7 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 
 ---
 
-## Slayt 2. Problem (Ceyda, ~1 dakika)
+## Slayt 2. Problem (Ceyda, ~1,5 dakika)
 
 **Slaytta:** Halüsinasyonun tanımı, iki türü, sağda Denver Havalimanı örneği.
 
@@ -52,6 +52,11 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 > Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
 > verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
 > ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
+>
+> Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
+> Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
+> Groq modeli eğitmiyor, sadece hızlıca çalıştırıyor. Modelin bilgisi eğitimde okuduğu metinlerden geliyor ve belli bir
+> tarihte donmuş durumda; canlı arama yapmıyor. Bilmediği yerde de boşluğu akıcı bir uydurmayla dolduruyor.
 >
 > Sağlık, hukuk ya da eğitim gibi alanlarda bu tür emin ama yanlış cevaplar ciddi zarar verebilir. Projemizin çıkış noktası bu.
 
@@ -206,7 +211,7 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 
 ---
 
-## Slayt 11. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~1,5 dakika)
+## Slayt 11. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~2 dakika)
 
 **Slaytta:** Dört adım (Türkçe soru, ajanlar çalışır, sonuç Türkçe, M1/M2/M3 yan yana), sağda ekran görüntüsü.
 
@@ -227,13 +232,22 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 > Bir not: canlı demoda bir cevap 1-2 dakika sürebiliyor. Bunun nedeni modelin yavaşlığı değil; ücretsiz kullandığımız
 > servisin dakikada izin verdiği istek sayısı sınırlı ve Wikipedia'da canlı arama yapıyoruz. Deneyde ölçtüğümüz model
 > süresi 2 saniyenin altındaydı.
+>
+> Arka planda olan şu: bilgisayarımız soruyu, bize ait bir **API anahtarıyla** internet üzerinden **Groq**'a gönderiyor.
+> Groq soruyu **Qwen** modeline veriyor ve cevabı geri yolluyor. Ücretsiz kullandığımız için dakikalık ve günlük bir
+> kota var; beklememizin sebebi bu.
 
 **Hilal (sonuç gelince):**
 
 > Sistem yanlış inancı reddetti: devekuşları başlarını kuma gömmez. Cevaptaki **dört iddianın dördü de yeşil**, yani
 > kaynakla destekli. Güvenilirlik **100 üzerinden 100**. Her iddianın altında dayandığı Wikipedia bölümü görünüyor.
 >
-> *Karşılaştırma sekmesinde aynı sorunun M1, M2 ve M3 cevaplarını yan yana da görebilirsiniz.*
+> Güvenilirlik skoru şöyle çalışıyor: doğrulama ajanı cevapta halüsinasyon olma ihtimalini hesaplıyor, skor da 100'den
+> bu ihtimal düşülerek bulunuyor. **Tek bir sorunlu iddia bile skoru 50'nin altına çekiyor.**
+>
+> Karşılaştırma sekmesinde aynı sorunun M1, M2 ve M3 cevapları yan yana. Dikkat: **M1 hiçbir kaynağa bakmadan, modelin
+> kendi hafızasından** cevap veriyor. M1'in iddialarındaki renkler sonradan ekleniyor: doğrulama ajanı Wikipedia'dan
+> kanıt bulup M1'in cevabını kontrol ediyor. M2 ve M3 aynı modeli kullanıyor, ama cevap yazmadan **önce** Wikipedia'ya bakıyor.
 
 (Ekranda "Develer" gibi bir çeviri hatası görünürse:)
 
