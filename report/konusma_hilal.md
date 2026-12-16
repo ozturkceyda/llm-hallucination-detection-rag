@@ -1,32 +1,17 @@
 # Konuşma Metni: Hilal Kurt
 
-**Slaytların:** 11, 12, 13, 14, 15\
-**Süre:** Slayt 11 (1 dakika), Slayt 12 (1,5 dakika), Slayt 13 (30 saniye), Slayt 14 (40 saniye), Slayt 15 (10 saniye)\
+**Slaytların:** 12, 13, 14, 15\
+**Süre:** Slayt 12 (1,5 dakika), Slayt 13 (30 saniye), Slayt 14 (40 saniye), Slayt 15 (10 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
 
-- **Başlama işareti:** Slayt 10 bitince **Neva** şunu söyleyecek: *"İkinci sonucu anlatması için sözü Hilal'e bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
+- **Başlama işareti:** Slayt 11 bitince **Neva** şunu söyleyecek: *"Şimdi sistemi canlı göstermek için sözü Hilal'e bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
 - **Bitiş:** Sunumu sen kapatıyorsun ve soruları sen davet ediyorsun.
 - **Senin için ek not:** Demoda bilgisayarı Ceyda kullanıyor, sen anlatıyorsun. Cevap gelene kadar susma: ajan adımlarını anlat. Demo bozulursa panik yok: "Bu, gerçek bir çalıştırmanın ekranı" deyip slayttaki ekran görüntüsünü göster ve slayt 13'e geç.
 - Cümleleri ezberlemek zorunda değilsin. **Kalın sayıları ve ana mesajı** doğru söyle, gerisini kendi cümlelerinle söyleyebilirsin. *İtalik* cümleler isteğe bağlı, süre yetmezse atla.
 
 ---
-
-## Slayt 11. Sonuç 2: Ajanımız halüsinasyonu en iyi yakalayan yöntem (Hilal, ~1 dakika)
-
-**Slaytta:** RAGTruth 150 cevap, yöntemlerin grafiği, sağda beş yöntemin kısa açıklaması.
-
-> Teşekkürler. İkinci sonuç, çalışmamızın **en güçlü** sonucu.
->
-> İnsanların etiketlediği 150 cevapta beş yöntemi karşılaştırdık; sağda her birinin ne yaptığı yazıyor.
->
-> Doğrulama ajanımız **F1'de 0,73**, **AUROC'ta 0,85** ile açık ara birinci. Diğerlerinin F1'i **0,50 ile 0,57** arasında.
->
-> En önemli karşılaştırma **B1**: aynı büyük model, ama kaynak vermeden kendine "halüsinasyon var mı" diye soruyor ve
-> **0,54**'te kalıyor. Yani fark modelden değil, **kaynağa bakıp iddia iddia kontrol etmekten** geliyor.
->
-> Bu fark istatistiksel olarak **anlamlı**: p değeri 0,0001'in altında.
 
 ## Slayt 12. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~1,5 dakika)
 
@@ -34,7 +19,7 @@
 
 **Hilal (demo başlamadan):**
 
-> Şimdi sistemimizi canlı gösteriyoruz. Soruyu Türkçe soruyoruz. Sistem arka planda soruyu İngilizceye çeviriyor,
+> Teşekkürler. Şimdi sistemimizi canlı gösteriyoruz. Soruyu Türkçe soruyoruz. Sistem arka planda soruyu İngilizceye çeviriyor,
 > İngilizce Wikipedia'da araştırıyor, cevabı ve her iddiayı Türkçe gösteriyor.
 >
 > Soracağımız soru: **"Devekuşları korkunca neden başlarını kuma gömer?"** Bu soru bilerek yanlış bir inanç içeriyor.
@@ -95,14 +80,6 @@
 ## Senin bölümünle ilgili olası sorular
 
 Hoca bu soruları sorarsa sen cevaplıyorsun. Kalın kısım cevabın özü; sadece onu söylemen bile yeterli.
-
-**Ajan neden bu kadar iyi tespit ediyor?**
-
-**Kaynağa bakıyor ve cevabı küçük iddialara bölüp tek tek kontrol ediyor.** Aynı model kaynaksız sorulunca F1 0,54'te kalıyor; fark yöntemden geliyor.
-
-**Ajan nerede zorlanıyor?**
-
-**Özetlerde (F1 0,52) ve kaynakta açıkça yazmayan makul çıkarımlarda.** Eşiği hiç ayarlamadık, sabit 0,5 kullandık; ayarlansa daha iyi olurdu.
 
 **Demo neden bu kadar yavaş?**
 

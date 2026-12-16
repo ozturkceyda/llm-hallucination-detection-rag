@@ -1,7 +1,7 @@
 # Konuşma Metni: Ceyda Öztürk
 
-**Slaytların:** 1, 2, 3, 4\
-**Süre:** Slayt 1 (20 saniye), Slayt 2 (1 dakika), Slayt 3 (1 dakika), Slayt 4 (45 saniye)\
+**Slaytların:** 1, 2, 3\
+**Süre:** Slayt 1 (20 saniye), Slayt 2 (1 dakika), Slayt 3 (1 dakika)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -55,23 +55,8 @@
 > **Dördüncü adım:** deneyleri ücretsiz Google Colab'da çalıştırdık.
 >
 > **Beşinci adım:** sonuçları ölçtük ve birazdan göstereceğimiz Türkçe demoyu kurduk. Bütün kod ve sonuçlar GitHub'da.
-
-## Slayt 4. Kullandığımız veri setleri (Ceyda, ~45 saniye)
-
-**Slaytta:** TruthfulQA, RAGTruth, altta "HaluEval neden elendi? %94,5".
-
-> İki veri seti kullandık.
 >
-> **TruthfulQA**, insanların sık yanıldığı tuzaklı sorulardan oluşuyor; her sorunun doğru cevabı var. Kaynağı Wikipedia
-> olan 474 sorudan **100 soru** seçtik ve sistemlerin cevap doğruluğunu ölçtük.
->
-> **RAGTruth**'ta ise modellerin yazdığı cevaplardaki uydurma kısımları **insanlar tek tek işaretlemiş**. Bunu halüsinasyonu
-> ne kadar iyi yakaladığımızı ölçmek için kullandık. 150 cevabın **48'i** halüsinasyonlu.
->
-> HaluEval'i de inceledik. Ama sadece "uzun cevap halüsinasyondur" diyen tek satırlık bir kural bile **yüzde 94,5** doğru
-> tahmin etti. Yani veri setinde bir kısayol var; bu yüzden onu kullanmadık.
->
-> Bilgi kaynağımızı anlatması için sözü Kübra'ya bırakıyorum.
+> Veri setlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 
 ## Senin bölümünle ilgili olası sorular
 

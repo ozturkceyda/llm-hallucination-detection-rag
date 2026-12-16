@@ -17,10 +17,10 @@
 
 | Konuşmacı | Slaytlar | Konu | Süre |
 |---|---|---|---|
-| **Ceyda Öztürk** | 1, 2, 3, 4 | Açılış, problem ve amaç, adım adım ne yaptık, veri setleri | ~3 dk |
-| **Kübra Nur Sülük** | 5, 6, 7 | Bilgi kaynağı (RAG), üç sistem aynı soruya, M3'ün gerçek kaydı | ~2,9 dk |
-| **Neva Şahin** | 8, 9, 10 | Doğrulama kararları, ölçüm ve hesaplar, Sonuç 1 | ~2,9 dk |
-| **Hilal Kurt** | 11, 12, 13, 14, 15 | Sonuç 2, canlı demo, demo örnekleri, sonuç, kapanış | ~3,5 dk (Groq açıklaması demo beklemesine denk gelir) |
+| **Ceyda Öztürk** | 1, 2, 3 | Açılış, problem ve amaç, adım adım ne yaptık | ~2,3 dk |
+| **Kübra Nur Sülük** | 4, 5, 6, 7, 8 | Veri setleri, bilgi kaynağı (RAG), üç sistem, doğrulama kararları, ölçüm | ~3,8 dk |
+| **Neva Şahin** | 9, 10, 11 | M3'ün gerçek kaydı, Sonuç 1, Sonuç 2 | ~2,3 dk |
+| **Hilal Kurt** | 12, 13, 14, 15 | Canlı demo, demo örnekleri, sonuç, kapanış | ~3 dk (Groq açıklaması demo beklemesine denk gelir) |
 
 **Demo sırasında bilgisayarı Ceyda kullanır**, Hilal anlatır. Sorular kısmında herkes kendi bölümüyle ilgili soruları
 cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
@@ -69,12 +69,14 @@ cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
 > **Dördüncü adım:** deneyleri ücretsiz Google Colab'da çalıştırdık.
 >
 > **Beşinci adım:** sonuçları ölçtük ve birazdan göstereceğimiz Türkçe demoyu kurduk. Bütün kod ve sonuçlar GitHub'da.
+>
+> Veri setlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 
-## Slayt 4. Kullandığımız veri setleri (Ceyda, ~45 saniye)
+## Slayt 4. Kullandığımız veri setleri (Kübra, ~45 saniye)
 
 **Slaytta:** TruthfulQA, RAGTruth, altta "HaluEval neden elendi? %94,5".
 
-> İki veri seti kullandık.
+> Teşekkürler. İki veri seti kullandık.
 >
 > **TruthfulQA**, insanların sık yanıldığı tuzaklı sorulardan oluşuyor; her sorunun doğru cevabı var. Kaynağı Wikipedia
 > olan 474 sorudan **100 soru** seçtik ve sistemlerin cevap doğruluğunu ölçtük.
@@ -84,14 +86,12 @@ cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
 >
 > HaluEval'i de inceledik. Ama sadece "uzun cevap halüsinasyondur" diyen tek satırlık bir kural bile **yüzde 94,5** doğru
 > tahmin etti. Yani veri setinde bir kısayol var; bu yüzden onu kullanmadık.
->
-> Bilgi kaynağımızı anlatması için sözü Kübra'ya bırakıyorum.
 
 ## Slayt 5. Bilgi kaynağını nasıl kurduk? RAG (Kübra, ~50 saniye)
 
 **Slaytta:** 376 sayfa → 32.734 parça → vektör → FAISS → en iyi 4 parça; altta Denver için bulunan gerçek parça.
 
-> Teşekkürler. RAG, modele cevap vermeden önce ilgili metinleri bulup vermek demek. Açık kitap sınavı gibi.
+> RAG, modele cevap vermeden önce ilgili metinleri bulup vermek demek. Açık kitap sınavı gibi.
 >
 > Wikipedia'dan **376 sayfa** indirdik. Her sayfayı yaklaşık 100 kelimelik parçalara böldük; toplam **32.734 parça** oldu.
 >
@@ -116,39 +116,21 @@ cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
 >
 > Bu doğru-yanlış kararlarını ayrı bir yargıç model verdi.
 
-## Slayt 7. M3 adım adım: gerçek bir çalışma kaydı (Kübra, ~1 dakika)
-
-**Slaytta:** Altı adım, solda taslak cevap, "Neden silindi?" kutusu, son cevap.
-
-> M3'ün içinde ne olduğunu gerçek bir kayıtla gösterelim.
->
-> **Araştırma ajanı** iki arama sorgusu yazıp 4 parça getirdi. **Cevap ajanı** bir taslak yazdı.
->
-> **Doğrulama ajanı** taslağı **4 iddiaya** böldü. Üçü kaynakla destekliydi. Ama "havalimanı yönetimi bunu açıkladı"
-> iddiasının kanıtı yoktu.
->
-> Sistem **bir tur daha araştırdı**, yine kanıt bulamadı. **Düzeltme ajanı** bu cümleyi cevaptan sildi.
->
-> Önemli bir nokta: düzeltme ajanı kaynağı değil, **cevabı** düzeltiyor. Bu soru için toplam 6 model çağrısı yapıldı. Bu
-> ajanları LangGraph ile bir akış olarak kurduk.
->
-> Doğrulama ajanının nasıl karar verdiğini anlatması için sözü Neva'ya bırakıyorum.
-
-## Slayt 8. Doğrulama ajanı nasıl karar veriyor? (Neva, ~50 saniye)
+## Slayt 7. Doğrulama ajanı nasıl karar veriyor? (Kübra, ~50 saniye)
 
 **Slaytta:** Denver taslağının 4 iddiası ve kararları; sağda üç karar türü ve RAGTruth'tan "Wardi" örneği.
 
-> Teşekkürler. Doğrulama ajanı cevabı küçük iddialara bölüyor ve her birini kaynakla karşılaştırıyor.
+> Doğrulama ajanı cevabı küçük iddialara bölüyor ve her birini kaynakla karşılaştırıyor.
 >
 > Her iddia üç karardan birini alıyor: **destekli**, **çelişiyor** ya da **kanıt yok**.
 >
-> Solda Denver taslağının dört iddiası var. Kuralımız basit: **tek bir iddia bile çelişiyor ya da kanıtsızsa, cevap
+> Solda Denver taslağının dört iddiası var; bu örneğin tamamını birazdan Neva anlatacak. Kuralımız basit: **tek bir iddia bile çelişiyor ya da kanıtsızsa, cevap
 > halüsinasyonlu sayılıyor.** Güvenilirlik skoru da buna göre hesaplanıyor.
 >
 > Sağda RAGTruth'tan bir örnek. Cevap "Wardi'nin görünüşü hakkında çok az şey biliniyor" diyor. Ama kaynak onun boyunu,
 > saçını, gözlerini veriyor. Ajan bunu **çelişki** olarak yakaladı.
 
-## Slayt 9. Başarıyı nasıl ölçtük? (Neva, ~1 dakika)
+## Slayt 8. Başarıyı nasıl ölçtük? (Kübra, ~1 dakika)
 
 **Slaytta:** Solda TruthfulQA ölçümü ve yargıcın Denver kararı, sağda recall, precision, F1, AUROC hesapları.
 
@@ -163,6 +145,24 @@ cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
 > **precision 0,61**. İkisinin dengesi **F1, 0,73**.
 >
 > AUROC'ta 0,5 yazı-tura demek, 1 mükemmel demek. Bizimki **0,85**.
+>
+> Sonuçları anlatması için sözü Neva'ya bırakıyorum.
+
+## Slayt 9. M3 adım adım: ajanlar bir cevabı nasıl düzeltti? (Neva, ~1 dakika)
+
+**Slaytta:** Altı adım, solda taslak cevap, "Neden silindi?" kutusu, son cevap.
+
+> Teşekkürler. M3'ün içinde ne olduğunu gerçek bir kayıtla gösterelim.
+>
+> **Araştırma ajanı** iki arama sorgusu yazıp 4 parça getirdi. **Cevap ajanı** bir taslak yazdı.
+>
+> **Doğrulama ajanı** taslağı **4 iddiaya** böldü. Üçü kaynakla destekliydi. Ama "havalimanı yönetimi bunu açıkladı"
+> iddiasının kanıtı yoktu.
+>
+> Sistem **bir tur daha araştırdı**, yine kanıt bulamadı. **Düzeltme ajanı** bu cümleyi cevaptan sildi.
+>
+> Önemli bir nokta: düzeltme ajanı kaynağı değil, **cevabı** düzeltiyor. Bu soru için toplam 6 model çağrısı yapıldı. Bu
+> ajanları LangGraph ile bir akış olarak kurduk.
 
 ## Slayt 10. Sonuç 1: Halüsinasyon %32'den %21'e indi (Neva, ~1 dakika)
 
@@ -176,14 +176,12 @@ cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
 >
 > Bilgilendiricilik biraz düşüyor. Çünkü sistem emin olmadığında uydurmak yerine "kaynakta bilgi yok" diyor. Bizce yanlış
 > ama emin bir cevap, "bilmiyorum"dan daha zararlı.
->
-> İkinci sonucu anlatması için sözü Hilal'e bırakıyorum.
 
-## Slayt 11. Sonuç 2: Ajanımız halüsinasyonu en iyi yakalayan yöntem (Hilal, ~1 dakika)
+## Slayt 11. Sonuç 2: Ajanımız halüsinasyonu en iyi yakalayan yöntem (Neva, ~1 dakika)
 
 **Slaytta:** RAGTruth 150 cevap, yöntemlerin grafiği, sağda beş yöntemin kısa açıklaması.
 
-> Teşekkürler. İkinci sonuç, çalışmamızın **en güçlü** sonucu.
+> İkinci sonuç, çalışmamızın **en güçlü** sonucu.
 >
 > İnsanların etiketlediği 150 cevapta beş yöntemi karşılaştırdık; sağda her birinin ne yaptığı yazıyor.
 >
@@ -193,6 +191,8 @@ cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
 > **0,54**'te kalıyor. Yani fark modelden değil, **kaynağa bakıp iddia iddia kontrol etmekten** geliyor.
 >
 > Bu fark istatistiksel olarak **anlamlı**: p değeri 0,0001'in altında.
+>
+> Şimdi sistemi canlı göstermek için sözü Hilal'e bırakıyorum.
 
 ## Slayt 12. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~1,5 dakika)
 
@@ -200,7 +200,7 @@ cevaplar; kimin cevaplayacağı belli değilse Ceyda yönlendirir.
 
 **Hilal (demo başlamadan):**
 
-> Şimdi sistemimizi canlı gösteriyoruz. Soruyu Türkçe soruyoruz. Sistem arka planda soruyu İngilizceye çeviriyor,
+> Teşekkürler. Şimdi sistemimizi canlı gösteriyoruz. Soruyu Türkçe soruyoruz. Sistem arka planda soruyu İngilizceye çeviriyor,
 > İngilizce Wikipedia'da araştırıyor, cevabı ve her iddiayı Türkçe gösteriyor.
 >
 > Soracağımız soru: **"Devekuşları korkunca neden başlarını kuma gömer?"** Bu soru bilerek yanlış bir inanç içeriyor.
