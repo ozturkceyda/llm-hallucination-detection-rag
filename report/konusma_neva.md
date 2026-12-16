@@ -23,8 +23,8 @@
 >
 > Kazancın çoğu **kaynak vermekten** geliyor: 8 yanlış. Ajanlar **3 yanlışı daha** düzeltti.
 >
-> Bilgilendiricilik biraz düşüyor. Çünkü sistem emin olmadığında uydurmak yerine "kaynakta bilgi yok" diyor. Bizce yanlış
-> ama emin bir cevap, "bilmiyorum"dan daha zararlı.
+> Bilgilendiricilik **yüzde 88'den 75'e** düşüyor. Çünkü M3 kanıt bulamadığında uydurmak yerine "kaynakta bilgi yok"
+> diyor. Bizce yanlış ama emin bir cevap, "bilmiyorum"dan daha zararlı.
 
 ## Slayt 9. Sonuç 2: Ajanlar bir cevabı nasıl düzeltti? (Neva, ~1 dakika)
 

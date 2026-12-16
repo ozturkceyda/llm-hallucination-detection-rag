@@ -78,18 +78,19 @@
 > **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden anlamlı
 > olarak daha iyi.
 >
-> Kısacası: halüsinasyonu en çok **kaynak eklemek** azaltıyor; ajanlar ise her iddiayı kaynağıyla göstererek cevabı
-> **güvenilir ve şeffaf** yapıyor.
+> Kısacası: 100 soruda **kaynak vermek 8 yanlışı**, **ajanlar 3 yanlışı daha** düzeltti. Tespitte de ajanımız **F1 0,73**
+> ile beş yöntemin en iyisi oldu.
 
 ## Slayt 14. Güçlü yönler ve sonraki adımlar (Hilal, ~30 saniye)
 
 **Slaytta:** Solda güçlü yönler, sağda sonraki adımlar.
 
-> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık, insan etiketli veride istatistiksel olarak
-> anlamlı bir üstünlük gösterdik, sistemimiz her iddiayı kaynağıyla gösteriyor ve Türkçe soru alan çalışan bir demomuz var.
+> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık. RAGTruth'ta ajanımız diğer dört yöntemden
+> **anlamlı olarak iyi** çıktı (p 0,0001'in altında). Kullanıcı her iddianın dayandığı **Wikipedia bölümünü** görebiliyor.
+> Ve Türkçe soru alıp Türkçe cevap veren **çalışan bir demomuz** var.
 >
-> Sonraki adımda sistemi daha büyük bir soru kümesiyle, insan puanlayıcılarla, haber ve akademik kaynaklarla ve Türkçe
-> bir veri setiyle genişletmek istiyoruz.
+> Sonraki adımda sistemi **TruthfulQA'nın tamamıyla** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
+> haber ve akademik kaynaklar ve Türkçe bir veri setiyle genişletmek istiyoruz.
 
 ## Slayt 15. Teşekkürler (Hilal, ~10 saniye)
 

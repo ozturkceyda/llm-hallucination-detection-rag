@@ -34,7 +34,9 @@
 >
 > Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
 > verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
-> ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
+> ve **yanlış**. Doğrusu: tüneller **bavul taşımak** için. Bizim sistemimiz kaynağa baktı ve bu doğru cevabı buldu.
+>
+> Bu tek bir örnek değil: kaynaksız model **100 tuzaklı sorudan 32'sine** yanlış cevap verdi.
 >
 > Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
 > Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
@@ -49,12 +51,14 @@
 
 > Üç soruya cevap aradık.
 >
-> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz; birazdan
-> anlatacağız.
+> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz. Bunu
+> **M1 ile M2'yi** aynı **100 TruthfulQA sorusunda** karşılaştırarak ölçtük.
 >
-> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne?
+> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne? Bunu da **M2 ile M3'ü** aynı
+> 100 soruda karşılaştırarak ölçtük.
 >
-> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor?
+> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor? Bunu insanların etiketlediği
+> **150 RAGTruth cevabıyla** ölçtük.
 >
 > İlk iki soru halüsinasyonu **azaltmakla**, üçüncüsü onu **tespit etmekle** ilgili. Bu ikisini ayrı ayrı ölçtük.
 
@@ -73,8 +77,8 @@
 > Üçüncüsü modelin kendi cevabını adım adım **doğruladığı** ajan yöntemleri. **Bizde:** bu, M3; araştır, cevapla, doğrula,
 > düzelt diye çalışan 4 ajan.
 >
-> Çoğu çalışma tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı aynı model, aynı veri ve aynı koşullarda yan
-> yana koymamız.
+> Çoğu çalışma tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı yan yana koymamız: **aynı model**
+> (qwen3.8-27b), **aynı 100 soru** ve **aynı Wikipedia kaynağı**.
 >
 > Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 

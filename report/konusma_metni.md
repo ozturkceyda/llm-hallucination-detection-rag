@@ -51,7 +51,9 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 >
 > Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
 > verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
-> ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
+> ve **yanlış**. Doğrusu: tüneller **bavul taşımak** için. Bizim sistemimiz kaynağa baktı ve bu doğru cevabı buldu.
+>
+> Bu tek bir örnek değil: kaynaksız model **100 tuzaklı sorudan 32'sine** yanlış cevap verdi.
 >
 > Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
 > Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
@@ -68,12 +70,14 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 
 > Üç soruya cevap aradık.
 >
-> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz; birazdan
-> anlatacağız.
+> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz. Bunu
+> **M1 ile M2'yi** aynı **100 TruthfulQA sorusunda** karşılaştırarak ölçtük.
 >
-> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne?
+> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne? Bunu da **M2 ile M3'ü** aynı
+> 100 soruda karşılaştırarak ölçtük.
 >
-> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor?
+> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor? Bunu insanların etiketlediği
+> **150 RAGTruth cevabıyla** ölçtük.
 >
 > İlk iki soru halüsinasyonu **azaltmakla**, üçüncüsü onu **tespit etmekle** ilgili. Bu ikisini ayrı ayrı ölçtük.
 
@@ -94,8 +98,8 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 > Üçüncüsü modelin kendi cevabını adım adım **doğruladığı** ajan yöntemleri. **Bizde:** bu, M3; araştır, cevapla, doğrula,
 > düzelt diye çalışan 4 ajan.
 >
-> Çoğu çalışma tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı aynı model, aynı veri ve aynı koşullarda yan
-> yana koymamız.
+> Çoğu çalışma tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı yan yana koymamız: **aynı model**
+> (qwen3.8-27b), **aynı 100 soru** ve **aynı Wikipedia kaynağı**.
 >
 > Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 
@@ -171,8 +175,8 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 >
 > Kazancın çoğu **kaynak vermekten** geliyor: 8 yanlış. Ajanlar **3 yanlışı daha** düzeltti.
 >
-> Bilgilendiricilik biraz düşüyor. Çünkü sistem emin olmadığında uydurmak yerine "kaynakta bilgi yok" diyor. Bizce yanlış
-> ama emin bir cevap, "bilmiyorum"dan daha zararlı.
+> Bilgilendiricilik **yüzde 88'den 75'e** düşüyor. Çünkü M3 kanıt bulamadığında uydurmak yerine "kaynakta bilgi yok"
+> diyor. Bizce yanlış ama emin bir cevap, "bilmiyorum"dan daha zararlı.
 
 ---
 
@@ -281,8 +285,8 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 > **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden anlamlı
 > olarak daha iyi.
 >
-> Kısacası: halüsinasyonu en çok **kaynak eklemek** azaltıyor; ajanlar ise her iddiayı kaynağıyla göstererek cevabı
-> **güvenilir ve şeffaf** yapıyor.
+> Kısacası: 100 soruda **kaynak vermek 8 yanlışı**, **ajanlar 3 yanlışı daha** düzeltti. Tespitte de ajanımız **F1 0,73**
+> ile beş yöntemin en iyisi oldu.
 
 ---
 
@@ -290,11 +294,12 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 
 **Slaytta:** Solda güçlü yönler, sağda sonraki adımlar.
 
-> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık, insan etiketli veride istatistiksel olarak
-> anlamlı bir üstünlük gösterdik, sistemimiz her iddiayı kaynağıyla gösteriyor ve Türkçe soru alan çalışan bir demomuz var.
+> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık. RAGTruth'ta ajanımız diğer dört yöntemden
+> **anlamlı olarak iyi** çıktı (p 0,0001'in altında). Kullanıcı her iddianın dayandığı **Wikipedia bölümünü** görebiliyor.
+> Ve Türkçe soru alıp Türkçe cevap veren **çalışan bir demomuz** var.
 >
-> Sonraki adımda sistemi daha büyük bir soru kümesiyle, insan puanlayıcılarla, haber ve akademik kaynaklarla ve Türkçe
-> bir veri setiyle genişletmek istiyoruz.
+> Sonraki adımda sistemi **TruthfulQA'nın tamamıyla** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
+> haber ve akademik kaynaklar ve Türkçe bir veri setiyle genişletmek istiyoruz.
 
 ---
 
