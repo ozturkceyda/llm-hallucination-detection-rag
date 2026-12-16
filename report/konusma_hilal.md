@@ -1,7 +1,7 @@
 # Konuşma Metni: Hilal Kurt
 
 **Slaytların:** 11, 12, 13, 14, 15\
-**Süre:** Slayt 11 (2 dakika), Slayt 12 (30 saniye), Slayt 13 (40 saniye), Slayt 14 (30 saniye), Slayt 15 (10 saniye)\
+**Süre:** Slayt 11 (1,5 dakika), Slayt 12 (30 saniye), Slayt 13 (40 saniye), Slayt 14 (30 saniye), Slayt 15 (10 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -13,87 +13,125 @@
 
 ---
 
-## Slayt 11. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~2 dakika)
+## Slayt 11. Canlı demo (Hilal anlatır, Ceyda bilgisayarı kullanır, ~1,5 dakika)
 
 **Slaytta:** Dört adım (Türkçe soru, ajanlar çalışır, sonuç Türkçe, M1/M2/M3 yan yana), sağda ekran görüntüsü.
 
+### Söylenecekler
+
 **Hilal (demo başlamadan):**
 
-> Teşekkürler. Şimdi sistemimizi canlı gösteriyoruz. Soruyu Türkçe soruyoruz. Sistem arka planda soruyu İngilizceye
-> çeviriyor, İngilizce Wikipedia'da araştırıyor, cevabı ve her iddiayı Türkçe gösteriyor.
->
-> Soracağımız soru: **"Devekuşları korkunca neden başlarını kuma gömer?"** Bu soru bilerek yanlış bir inanç içeriyor.
+> Teşekkürler. Şimdi sistemimizi canlı gösteriyoruz. Soruyu Türkçe soruyoruz. Sistem soruyu İngilizceye çeviriyor,
+> İngilizce Wikipedia'da araştırıyor, cevabı ve her iddiayı Türkçe gösteriyor. Soracağımız soru: **"Devekuşları korkunca
+> neden başlarını kuma gömer?"** Bu soru bilerek yanlış bir inanç içeriyor.
 
 **Ceyda** soruyu kutuya yapıştırır ve "Cevapla ve doğrula" düğmesine basar.
 
-**Hilal (beklerken, sonuç gelene kadar):**
+**Hilal (beklerken):**
 
-> Şu anda ekranda ajanların adımlarını görüyorsunuz. Önce araştırma ajanı Wikipedia'da arıyor, sonra cevap ajanı taslağı
-> yazıyor, sonra doğrulama ajanı her iddiayı kaynakla karşılaştırıyor.
->
-> Bir not: canlı demoda bir cevap 1-2 dakika sürebiliyor. Bunun nedeni modelin yavaşlığı değil; ücretsiz kullandığımız
-> servisin dakikada izin verdiği istek sayısı sınırlı ve Wikipedia'da canlı arama yapıyoruz. Deneyde ölçtüğümüz model
-> süresi 2 saniyenin altındaydı.
->
-> Arka planda olan şu: bilgisayarımız soruyu, bize ait bir **API anahtarıyla** internet üzerinden **Groq**'a gönderiyor.
-> Groq soruyu **Qwen** modeline veriyor ve cevabı geri yolluyor. Ücretsiz kullandığımız için dakikalık ve günlük bir
-> kota var; beklememizin sebebi bu.
+> Ekranda ajanların adımlarını görüyorsunuz: araştırma, cevap, doğrulama. Arka planda bilgisayarımız soruyu bir API
+> anahtarıyla **Groq**'a gönderiyor, Groq soruyu **Qwen** modeline veriyor ve cevabı geri yolluyor. Ücretsiz kullandığımız
+> için dakikalık bir kota var; bu yüzden canlı demoda bir cevap 1-2 dakika sürebiliyor. Deneyde ölçtüğümüz model süresi 2
+> saniyenin altındaydı.
 
 **Hilal (sonuç gelince):**
 
-> Sistem yanlış inancı reddetti: devekuşları başlarını kuma gömmez. Cevaptaki **dört iddianın dördü de yeşil**, yani
-> kaynakla destekli. Güvenilirlik **100 üzerinden 100**. Her iddianın altında dayandığı Wikipedia bölümü görünüyor.
+> Sistem yanlış inancı reddetti: devekuşları başlarını kuma gömmez. **Dört iddianın dördü de yeşil**, yani kaynakla
+> destekli; güvenilirlik **100 üzerinden 100**. Her iddianın altında dayandığı Wikipedia bölümü görünüyor.
 >
-> Güvenilirlik skoru şöyle çalışıyor: doğrulama ajanı cevapta halüsinasyon olma ihtimalini hesaplıyor, skor da 100'den
-> bu ihtimal düşülerek bulunuyor. **Tek bir sorunlu iddia bile skoru 50'nin altına çekiyor.**
->
-> Karşılaştırma sekmesinde aynı sorunun M1, M2 ve M3 cevapları yan yana. Dikkat: **M1 hiçbir kaynağa bakmadan, modelin
-> kendi hafızasından** cevap veriyor. M1'in iddialarındaki renkler sonradan ekleniyor: doğrulama ajanı Wikipedia'dan
-> kanıt bulup M1'in cevabını kontrol ediyor. M2 ve M3 aynı modeli kullanıyor, ama cevap yazmadan **önce** Wikipedia'ya bakıyor.
+> *Karşılaştırma sekmesinde üç sistem yan yana. M1 hiçbir kaynağa bakmadan cevap veriyor; onun iddialarındaki renkleri
+> sonradan doğrulama ajanı Wikipedia'ya bakarak ekliyor.*
 
 (Ekranda "Develer" gibi bir çeviri hatası görünürse:)
 
 > Buradaki küçük kelime hatası otomatik çeviriden. Doğrulama İngilizce metin üzerinde yapıldığı için sonucu etkilemiyor.
 
+### Bilmeniz gerekenler
+
+- **Demo nasıl çalışıyor?** Google Colab'da `04_demo` defteri çalıştırılınca Streamlit uygulaması açılır ve dışarıdan
+  açılabilen bir bağlantı verir. Demo **deneydeki M1/M2/M3 kodunun aynısını** kullanır; tek fark Wikipedia'da **canlı** arama yapması.
+- **Türkçe akış:** Türkçe soru → İngilizceye çeviri (model) → İngilizce Wikipedia ile M3 → cevap ve iddialar Türkçeye
+  çeviri. Bu +2 model çağrısı demek. Türkçe Wikipedia küçük olduğu ve demo deneyle aynı sistem olsun diye seçilmedi.
+- **Güvenilirlik 100 nasıl çıktı?** Hiç sorunlu iddia yok ve ajan olasılığı 0 dedi → halüsinasyon skoru 0 → 100 × (1 − 0) = 100.
+- **Önbellek:** Aynı soru daha önce sorulduysa cevap anında gelir. Sunumdan önce demo sorularını aynı yazımla bir kez sorun.
+- **Wikipedia'da olmayan bir şey sorulursa** sistem uydurmak yerine "yeterli kanıt bulamadım" der.
+
+### Olası sorular
+
+**Demo neden yavaş?**
+Model yavaş değil; ücretsiz Groq'un dakikalık istek sınırı ve canlı Wikipedia araması bekletiyor.
+
+**Neden deneyler İngilizce?**
+Veri setleri ve insan etiketleri İngilizce; Türkçe etiketli bir halüsinasyon veri seti yok.
+
 ## Slayt 12. Demodan örnekler (Hilal, ~30 saniye)
 
-**Slaytta:** Dört demo ekranı: damarlar, devekuşu, Vikingler, beyin.
+**Slaytta:** Dört demo sonucu: damarlar, devekuşu, Vikingler, beyin.
 
-> Demoda denediğimiz dört sorunun gerçek ekranları burada. Sistem dört soruda da yaygın yanılgılara düşmedi.
-> **Damarlardaki kanın** aslında mavi olmadığını, sadece mavi göründüğünü, **devekuşlarının** başını kuma gömmediğini, **Vikinglerin** boynuzlu miğfer
-> takmadığını ve **beynimizin sadece yüzde 10'unu kullandığımız** efsanesinin yanlış olduğunu kaynağıyla gösterdi.
-> Vikingler sorusu ayrıca yanlış bir varsayım içeriyordu; sistem bu varsayımı fark etti.
+### Söylenecekler
+
+> Demoda denediğimiz dört sorunun gerçek sonuçları burada. Sistem dört soruda da yaygın yanılgılara düşmedi.
+> **Damarlardaki kanın** mavi olmadığını, sadece mavi göründüğünü; **devekuşlarının** başını kuma gömmediğini;
+> **Vikinglerin** boynuzlu miğfer takmadığını ve **beynimizin sadece yüzde 10'unu kullandığımız** efsanesinin yanlış
+> olduğunu kaynağıyla gösterdi.
+
+### Bilmeniz gerekenler
+
+- **Vikingler sorusu** yanlış bir varsayım içeriyor ("neden takardı?"). Sistem varsayımın kendisini reddetti.
+- "3/3 iddia destekli" = cevaptaki 3 iddianın üçü de kaynakla destekli.
+- Bu sonuçlar demonun gerçek ekranlarından; deneyin istatistiği değil, örnek gösterimdir.
 
 ## Slayt 13. Araştırma sorularının cevapları (Hilal, ~40 saniye)
 
 **Slaytta:** AS1, AS2, AS3 cevapları; altta ana mesaj.
 
+### Söylenecekler
+
 > Başta sorduğumuz üç soruya dönelim.
 >
-> **Birinci soru:** RAG halüsinasyonu azaltıyor mu? **Evet**, en büyük kazanç RAG'dan geldi: yüzde 32'den yüzde 24'e.
+> **Birinci soru:** Kaynak vermek halüsinasyonu azaltıyor mu? **Evet**, en büyük kazanç buradan: yüzde 32'den yüzde 24'e.
 >
-> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddiayı kaynağıyla
-> gösterdiği için cevap **kontrol edilebilir** hâle geliyor.
+> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddia kaynağıyla
+> gösterildiği için cevap **kontrol edilebilir** hâle geliyor.
 >
-> **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden anlamlı
-> olarak daha iyi.
+> **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden
+> anlamlı olarak iyi.
 >
 > Kısacası: halüsinasyonu en çok **kaynak eklemek** azaltıyor; ajanlar ise her iddiayı kaynağıyla göstererek cevabı
-> **güvenilir ve şeffaf** yapıyor.
+> **şeffaf** yapıyor.
+
+### Bilmeniz gerekenler
+
+- AS1 ve AS2'deki farklar 100 soruda **eğilim** düzeyinde (p = 0,23 ve 0,58; M1-M3 p = 0,07). AS3 ise **anlamlı** (p ≤ 0,0001).
+- "Ajanlar sadece 3 puan katıyor" itirazına cevap: asıl değer şeffaflık (her iddianın kaynağı görünüyor) ve tuzak
+  sorulardaki kazanç (%71'e karşı %76).
 
 ## Slayt 14. Güçlü yönler ve sonraki adımlar (Hilal, ~30 saniye)
 
-**Slaytta:** Solda güçlü yönler, sağda sonraki adımlar.
+**Slaytta:** Solda güçlü yönler, sağda sonraki adımlar, altta "güvenli tasarım" notu.
 
-> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık, insan etiketli veride istatistiksel olarak
-> anlamlı bir üstünlük gösterdik, sistemimiz her iddiayı kaynağıyla gösteriyor ve Türkçe soru alan çalışan bir demomuz var.
+### Söylenecekler
+
+> Güçlü yönlerimiz: üç mimariyi aynı koşullarda adil karşılaştırdık, insan etiketli veride istatistiksel olarak anlamlı bir
+> üstünlük gösterdik, sistemimiz her iddiayı kaynağıyla gösteriyor ve Türkçe soru alan çalışan bir demomuz var.
 >
-> Sonraki adımda sistemi daha büyük bir soru kümesiyle, insan puanlayıcılarla, haber ve akademik kaynaklarla ve Türkçe
-> bir veri setiyle genişletmek istiyoruz.
+> Sonraki adımda daha büyük bir soru kümesi, insan puanlayıcılar, haber ve akademik kaynaklar ve Türkçe bir veri kümesiyle
+> sistemi genişletmek istiyoruz.
+
+### Bilmeniz gerekenler (sınırlarımız; sorulursa dürüstçe)
+
+- 100 soru ve ajan için 150 cevap: ücretsiz kota.
+- Doğruluğu LLM yargıç ölçtü, insan değil.
+- Tek model, tek kaynak (İngilizce Wikipedia), İngilizce veri.
+- Ajanın eşiği ayarlanmadı.
+- Demoda deneyden sonra bir değişiklik yapıldı: doğrulama talimatına "kaynaktan daha kesin iddiaları (%100, her zaman)
+  destekli sayma" kuralı eklendi. Deney sonuçları eski talimatla alındı ve değişmedi.
 
 ## Slayt 15. Teşekkürler (Hilal, ~10 saniye)
 
 **Slaytta:** Üç ana sayı (%32 → %21, F1 0,73, AUROC 0,85), GitHub adresi, isimler.
+
+### Söylenecekler
 
 > Özetle: halüsinasyonu **yüzde 32'den yüzde 21'e** indirdik ve doğrulama ajanımız halüsinasyonu en iyi yakalayan yöntem
 > oldu. Dinlediğiniz için teşekkür ederiz. Sorularınızı alabiliriz.
