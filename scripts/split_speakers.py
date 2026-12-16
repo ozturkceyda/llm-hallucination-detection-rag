@@ -26,7 +26,7 @@ EXTRA = {
     "Neva": "Sayıları yavaş ve net söyle. Sınıf en çok senin bölümündeki sayıları hatırlayacak.",
     "Hilal": "Demoda bilgisayarı Ceyda kullanıyor, sen anlatıyorsun. Cevap gelene kadar susma: ajan adımlarını anlat. "
              "Demo bozulursa panik yok: \"Bu, gerçek bir çalıştırmanın ekranı\" deyip slayttaki ekran görüntüsünü göster "
-             "ve slayt 12'ye geç.",
+             "ve slayt 13'e geç.",
 }
 
 QUESTIONS = {
@@ -75,20 +75,20 @@ QUESTIONS = {
         ("M3 \"bilmiyorum\" diyerek mi doğruluk kazanıyor?",
          "Kısmen, saklamıyoruz: bilgilendiricilik yüzde 88'den 75'e düşüyor. Ama hem doğru hem bilgilendirici cevap sayısı "
          "aynı kalıyor (67, 65, 66). Yani azalan şey uydurmalar."),
-        ("Ajan neden bu kadar iyi tespit ediyor?",
-         "Kaynağa bakıyor ve cevabı küçük iddialara bölüp tek tek kontrol ediyor. Aynı model kaynaksız sorulunca F1 "
-         "0,54'te kalıyor; fark yöntemden geliyor."),
         ("AUROC 0,85 ne demek?",
          "Halüsinasyonlu ve temiz cevabı ayırt etme gücü. 0,5 yazı tura, 1 mükemmel. Bir halüsinasyonlu, bir temiz cevapta "
          "ajanın halüsinasyonlu olandan daha çok şüphelenme ihtimali yaklaşık yüzde 85."),
         ("Düzeltme ajanı hiç zarar verdi mi?",
          "12 düzeltmenin 1'inde doğru cevabı yanlışa çevirdi, 2'sinde yanlışı doğruya çevirdi, 9'unda cevap sadeleşip "
          "doğru kaldı. Net etki olumlu ama küçük."),
+    ],
+    "Hilal": [
+        ("Ajan neden bu kadar iyi tespit ediyor?",
+         "Kaynağa bakıyor ve cevabı küçük iddialara bölüp tek tek kontrol ediyor. Aynı model kaynaksız sorulunca F1 "
+         "0,54'te kalıyor; fark yöntemden geliyor."),
         ("Ajan nerede zorlanıyor?",
          "Özetlerde (F1 0,52) ve kaynakta açıkça yazmayan makul çıkarımlarda. Eşiği hiç ayarlamadık, sabit 0,5 kullandık; "
          "ayarlansa daha iyi olurdu."),
-    ],
-    "Hilal": [
         ("Demo neden bu kadar yavaş?",
          "Model yavaş değil. Ücretsiz servisin dakikalık istek sınırı ve canlı Wikipedia araması bekletiyor. Deneyde "
          "ölçülen model süresi 2 saniyenin altında."),

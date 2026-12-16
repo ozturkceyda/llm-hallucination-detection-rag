@@ -1,7 +1,7 @@
 # Konuşma Metni: Ceyda Öztürk
 
 **Slaytların:** 1, 2, 3, 4\
-**Süre:** Slayt 1 (30 saniye), Slayt 2 (1,5 dakika), Slayt 3 (40 saniye), Slayt 4 (30 saniye)\
+**Süre:** Slayt 1 (20 saniye), Slayt 2 (1 dakika), Slayt 3 (1 dakika), Slayt 4 (45 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -13,63 +13,65 @@
 
 ---
 
-## Slayt 1. Başlık (Ceyda, ~30 saniye)
+## Slayt 1. Başlık (Ceyda, ~20 saniye)
 
 **Slaytta:** Proje adı, grup üyeleri, sağda "iddia bazında doğrulama" kartı (yeşil, kırmızı, gri).
 
-> Hocam, herkese merhaba. Biz Ceyda, Kübra, Neva ve Hilal. Projemiz büyük dil modellerinin uydurma bilgi üretmesi,
-> yani **halüsinasyon** üzerine. Bu sorunu **tespit eden** ve **azaltan** üç sistemi aynı koşullarda karşılaştırdık.
-> Sağdaki kart, sistemimizin yaptığı işi özetliyor: cevabı küçük iddialara bölüyor ve her birini kaynakla kontrol
-> ediyor. Sunum boyunca bu üç renk aynı anlama geliyor: **yeşil doğru, kırmızı yanlış, gri doğrulanamadı**.
+> Hocam, herkese merhaba. Biz Ceyda, Kübra, Neva ve Hilal. Projemizde büyük dil modellerinin uydurma bilgi üretmesini,
+> yani **halüsinasyonu**, ölçtük ve azaltmaya çalıştık. Bunun için **üç sistem** kurduk ve aynı sorularla karşılaştırdık.
+> Şimdi adım adım ne yaptığımızı anlatacağız.
 
-## Slayt 2. Problem (Ceyda, ~1,5 dakika)
+## Slayt 2. Problem ve amacımız (Ceyda, ~1 dakika)
 
-**Slaytta:** Halüsinasyonun tanımı, iki türü, sağda Denver Havalimanı örneği.
+**Slaytta:** Halüsinasyon tanımı, Denver örneği, sağda üç araştırma sorusu (AS1, AS2, AS3).
 
-> ChatGPT gibi büyük dil modelleri çok akıcı yazıyor. Ama bazen gerçekte olmayan bir bilgiyi de aynı güvenle söylüyorlar.
-> Buna **halüsinasyon** diyoruz.
+> Halüsinasyon, modelin **doğru gibi görünen ama uydurma** bir bilgi vermesi.
 >
-> Halüsinasyonun iki türü var. Birincisi, cevabın **gerçeklerle çelişmesi**. İkincisi, modele bir kaynak verdiğimiz hâlde
-> cevabın **o kaynakla çelişmesi** ya da kaynakta olmayan bir şey söylemesi.
+> Soldaki örnek bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynaksız model, yarım
+> kalmış bir yeraltı otoparkı ve hiç bitirilmemiş bir maglev treni için tüneller olduğunu söyledi. Çok akıcı, çok emin ve
+> **yanlış**. Gerçekte tüneller **bavul taşımak** için kullanılıyor.
 >
-> Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
-> verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
-> ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
+> Model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bilgisi eğitimde okuduğu
+> metinlerden geliyor ve belli bir tarihte donmuş durumda. Bilmediği yerde boşluğu akıcı bir uydurmayla dolduruyor.
 >
-> Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
-> Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
-> Groq modeli eğitmiyor, sadece hızlıca çalıştırıyor. Modelin bilgisi eğitimde okuduğu metinlerden geliyor ve belli bir
-> tarihte donmuş durumda; canlı arama yapmıyor. Bilmediği yerde de boşluğu akıcı bir uydurmayla dolduruyor.
->
-> Sağlık, hukuk ya da eğitim gibi alanlarda bu tür emin ama yanlış cevaplar ciddi zarar verebilir. Projemizin çıkış noktası bu.
+> Bu yüzden üç soru sorduk. **Bir:** modele Wikipedia'dan kaynak vermek halüsinasyonu azaltır mı? **İki:** cevabı kontrol
+> eden ajanlar eklemek ek fayda sağlar mı? **Üç:** doğrulama ajanımız halüsinasyonlu cevabı ne kadar iyi yakalar?
 
-## Slayt 3. Amaç ve araştırma soruları (Ceyda, ~40 saniye)
+## Slayt 3. Projede adım adım ne yaptık? (Ceyda, ~1 dakika)
 
-**Slaytta:** AS1, AS2, AS3 kutuları.
+**Slaytta:** Beş adım ve her adımda kullanılan araçlar.
 
-> Üç soruya cevap aradık.
+> Projeyi beş adımda yaptık.
 >
-> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz; birazdan
-> anlatacağız.
+> **Birinci adım:** veri setlerini inceledik ve seçtik.
 >
-> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne?
+> **İkinci adım:** Wikipedia'dan bir bilgi kaynağı kurduk. **376 sayfayı** yaklaşık 100 kelimelik **32 bin parçaya**
+> böldük ve aranabilir hâle getirdik.
 >
-> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor?
+> **Üçüncü adım:** üç sistemi kodladık. Modelimiz Alibaba'nın eğittiği **Qwen**. Onu **Groq** adlı bir şirketin
+> sunucularında, internet üzerinden çalıştırdık. Groq modeli eğitmiyor, sadece hızlıca çalıştırıyor; biz de soruyu bir API
+> anahtarıyla gönderip cevabı geri alıyoruz.
 >
-> İlk iki soru halüsinasyonu **azaltmakla**, üçüncüsü onu **tespit etmekle** ilgili. Bu ikisini ayrı ayrı ölçtük.
+> **Dördüncü adım:** deneyleri ücretsiz Google Colab'da çalıştırdık.
+>
+> **Beşinci adım:** sonuçları ölçtük ve birazdan göstereceğimiz Türkçe demoyu kurduk. Bütün kod ve sonuçlar GitHub'da.
 
-## Slayt 4. İlgili çalışmalar (Ceyda, ~30 saniye)
+## Slayt 4. Kullandığımız veri setleri (Ceyda, ~45 saniye)
 
-**Slaytta:** Tespit, azaltma, doğrulama ve ajanlar sütunları; altta "bizim farkımız".
+**Slaytta:** TruthfulQA, RAGTruth, altta "HaluEval neden elendi? %94,5".
 
-> Literatürde üç ana yaklaşım var. Birincisi halüsinasyonu **tespit eden** yöntemler, örneğin SelfCheckGPT. İkincisi
-> modele dış kaynak vererek halüsinasyonu **azaltan** RAG yöntemleri. Üçüncüsü de modelin kendi cevabını adım adım
-> **doğruladığı** ajan yöntemleri, örneğin Chain-of-Verification.
+> İki veri seti kullandık.
 >
-> Bu çalışmaların çoğu tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı aynı model, aynı veri ve aynı
-> koşullarda yan yana koyup karşılaştırmamız.
+> **TruthfulQA**, insanların sık yanıldığı tuzaklı sorulardan oluşuyor; her sorunun doğru cevabı var. Kaynağı Wikipedia
+> olan 474 sorudan **100 soru** seçtik ve sistemlerin cevap doğruluğunu ölçtük.
 >
-> Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum.
+> **RAGTruth**'ta ise modellerin yazdığı cevaplardaki uydurma kısımları **insanlar tek tek işaretlemiş**. Bunu halüsinasyonu
+> ne kadar iyi yakaladığımızı ölçmek için kullandık. 150 cevabın **48'i** halüsinasyonlu.
+>
+> HaluEval'i de inceledik. Ama sadece "uzun cevap halüsinasyondur" diyen tek satırlık bir kural bile **yüzde 94,5** doğru
+> tahmin etti. Yani veri setinde bir kısayol var; bu yüzden onu kullanmadık.
+>
+> Bilgi kaynağımızı anlatması için sözü Kübra'ya bırakıyorum.
 
 ## Senin bölümünle ilgili olası sorular
 

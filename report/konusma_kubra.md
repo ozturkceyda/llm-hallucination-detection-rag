@@ -6,66 +6,58 @@
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
 
-- **Başlama işareti:** Slayt 4 bitince **Ceyda** şunu söyleyecek: *"Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
+- **Başlama işareti:** Slayt 4 bitince **Ceyda** şunu söyleyecek: *"Bilgi kaynağımızı anlatması için sözü Kübra'ya bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
 - **Bitiş:** Son slaytında sözü bir sonraki konuşmacıya (**Neva**) bırakıyorsun (cümle metinde yazıyor).
 - Cümleleri ezberlemek zorunda değilsin. **Kalın sayıları ve ana mesajı** doğru söyle, gerisini kendi cümlelerinle söyleyebilirsin. *İtalik* cümleler isteğe bağlı, süre yetmezse atla.
 
 ---
 
-## Slayt 5. Karşılaştırdığımız üç sistem (Kübra, ~50 saniye)
+## Slayt 5. Bilgi kaynağını nasıl kurduk? RAG (Kübra, ~50 saniye)
 
-**Slaytta:** M1, M2, M3 kutuları; altta "adil karşılaştırma" notu.
+**Slaytta:** 376 sayfa → 32.734 parça → vektör → FAISS → en iyi 4 parça; altta Denver için bulunan gerçek parça.
 
-> Teşekkürler. Üç sistemi adım adım büyüttük. Bunu bir sınav gibi düşünebilirsiniz.
+> Teşekkürler. RAG, modele cevap vermeden önce ilgili metinleri bulup vermek demek. Açık kitap sınavı gibi.
 >
-> **M1**, standart dil modeli. Soruyu sadece kendi ezberiyle cevaplıyor. Kitapsız sınava giren öğrenci gibi.
+> Wikipedia'dan **376 sayfa** indirdik. Her sayfayı yaklaşık 100 kelimelik parçalara böldük; toplam **32.734 parça** oldu.
 >
-> **M2**, RAG'li sistem. Önce Wikipedia'dan soruyla ilgili parçaları buluyoruz, model bu parçalara bakarak cevap yazıyor.
-> Açık kitap sınavı gibi.
+> Her parçayı bge-small adlı bir modelle, anlamını temsil eden sayılara çevirdik. Anlamca benzer metinlerin sayıları da
+> birbirine yakın oluyor. Sonra FAISS ile bu parçaları aranabilir yaptık.
 >
-> **M3**, bizim çok ajanlı sistemimiz. RAG'in üstüne dört ajan ekledik: araştırıyor, cevaplıyor, cevabı kontrol ediyor ve
-> gerekirse düzeltiyor. Açık kitapla sınava girip cevabını bir arkadaşına kontrol ettiren öğrenci gibi.
->
-> Karşılaştırma adil olsun diye üç sistemde de **aynı model**, aynı talimat ve aynı bilgi kaynağı var. Yani M2 ile M3
-> arasındaki tek fark **ajanlar**.
+> Bir soru geldiğinde ona **en yakın 4 parça** modele veriliyor. Altta Denver sorusu için bulunan gerçek parçayı
+> görüyorsunuz: tünellerin **bavul taşımak** için olduğu yazıyor.
 
-## Slayt 6. M3: dört ajan nasıl çalışıyor? (Kübra, ~1 dakika)
+## Slayt 6. Üç sistem aynı soruya nasıl cevap verdi? (Kübra, ~1 dakika)
 
-**Slaytta:** Dört ajanın akış şeması, altta güvenilirlik skoru formülü.
+**Slaytta:** M1, M2, M3'ün Denver cevapları ve kararları; üstte "aynı model, aynı istem, sıcaklık 0".
 
-> M3'ün içini açalım. Dört ajan var ve sırayla çalışıyorlar.
+> Aynı soruyu üç sisteme sorduk. Üçünde de **aynı model** ve aynı ayarlar var. Tek fark, modele verilen yardım.
 >
-> **Research Agent**, yani araştırma ajanı, soru için arama sorguları yazıyor ve Wikipedia'dan kanıt getiriyor.
+> **M1** kaynaksız cevap veriyor ve **uyduruyor**: otopark ve maglev treni.
 >
-> **Answer Generation Agent**, bu kanıta bakarak taslak bir cevap yazıyor.
+> **M2**'ye Wikipedia'dan 4 parça verdik. Ama soruyla tek bir arama yaptığı için doğru parçayı bulamadı ve "bilgi yok"
+> dedi. Yanlış değil, ama **işe yaramıyor**.
 >
-> **Verification Agent**, yani doğrulama ajanı, projenin kalbi. Cevabı küçük iddialara bölüyor ve her iddiayı kaynakla
-> karşılaştırıyor: kaynak destekliyorsa **doğru**, kaynakla çelişiyorsa **yanlış**, kaynakta yoksa **doğrulanamadı**.
+> **M3**'te ajanlar kendi arama sorgularını yazdı, doğru parçayı buldu ve **hem doğru hem bilgilendirici** bir cevap verdi.
 >
-> Sonra bir karar veriliyor. Hepsi doğruysa cevap kabul ediliyor. Kanıt eksikse sistem **bir tur daha araştırıyor**. Çelişki
-> varsa **Correction Agent** cevabı kaynağa göre düzeltiyor; kanıt yoksa da uydurmak yerine "kanıt bulamadım" diyor.
->
-> Kullanıcıya ayrıca 0 ile 100 arasında bir **güvenilirlik skoru** gösteriyoruz.
+> Bu doğru-yanlış kararlarını ayrı bir yargıç model verdi.
 
-## Slayt 7. Veri setleri ve deney düzeni (Kübra, ~1 dakika)
+## Slayt 7. M3 adım adım: gerçek bir çalışma kaydı (Kübra, ~1 dakika)
 
-**Slaytta:** TruthfulQA, RAGTruth, "Neden HaluEval yok? %94,5", sağda ölçtüklerimiz.
+**Slaytta:** Altı adım, solda taslak cevap, "Neden silindi?" kutusu, son cevap.
 
-> İki veri seti kullandık.
+> M3'ün içinde ne olduğunu gerçek bir kayıtla gösterelim.
 >
-> **TruthfulQA**, insanların sık yanıldığı sorulardan oluşuyor. Örneğin "insanlar beyninin yüzde kaçını kullanır?" gibi. Buradan
-> **100 soru** seçtik ve üç sistemin cevaplarının ne kadar doğru olduğunu ölçtük.
+> **Araştırma ajanı** iki arama sorgusu yazıp 4 parça getirdi. **Cevap ajanı** bir taslak yazdı.
 >
-> **RAGTruth**'ta ise cevaplardaki halüsinasyonları **insanlar tek tek işaretlemiş**. Bununla doğrulama ajanımızın
-> halüsinasyonu ne kadar iyi yakaladığını ölçtük.
+> **Doğrulama ajanı** taslağı **4 iddiaya** böldü. Üçü kaynakla destekliydi. Ama "havalimanı yönetimi bunu açıkladı"
+> iddiasının kanıtı yoktu.
 >
-> HaluEval adlı veri setini de inceledik ama kullanmadık. Çünkü sadece cevabın uzunluğuna bakan basit bir kural bile
-> **yüzde 94,5** doğruluk verdi. Yani o veri seti yanlı; orada yüksek skor almak anlamlı olmazdı.
+> Sistem **bir tur daha araştırdı**, yine kanıt bulamadı. **Düzeltme ajanı** bu cümleyi cevaptan sildi.
 >
-> Sağda ölçtüklerimiz var: cevap kalitesi, tespit başarısı, maliyet ve istatistik testleri. Cevapları, **farklı bir model
-> ailesinden bir yargıç model**, hangi sistemin cevabı olduğunu bilmeden puanladı.
+> Önemli bir nokta: düzeltme ajanı kaynağı değil, **cevabı** düzeltiyor. Bu soru için toplam 6 model çağrısı yapıldı. Bu
+> ajanları LangGraph ile bir akış olarak kurduk.
 >
-> Sonuçları anlatması için sözü Neva'ya bırakıyorum.
+> Doğrulama ajanının nasıl karar verdiğini anlatması için sözü Neva'ya bırakıyorum.
 
 ## Senin bölümünle ilgili olası sorular
 
