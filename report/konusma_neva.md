@@ -1,7 +1,7 @@
 # Konuşma Metni: Neva Şahin
 
 **Slaytların:** 8, 9, 10\
-**Süre:** Slayt 8 (1 dakika), Slayt 9 (1 dakika), Slayt 10 (1 dakika 10 saniye)\
+**Süre:** Slayt 8 (1 dakika 10 saniye), Slayt 9 (1 dakika), Slayt 10 (1 dakika 15 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -13,62 +13,59 @@
 
 ---
 
-## Slayt 8. Sonuç 1: Halüsinasyon %32'den %21'e indi (Neva, ~1 dakika)
+## Slayt 8. Sonuç 1: Halüsinasyon %32'den %21'e indi (Neva, ~1 dakika 10 saniye)
 
-**Slaytta:** Grafik 32 → 24 → 21, "%34 daha az halüsinasyon" ve hesabı.
+**Slaytta:** Halüsinasyon oranı grafiği %32 → %24 → %21, sağda "%34 daha az".
 
-> Teşekkürler. İlk sonuç. 100 soruda kaynaksız model **32** soruyu yanlış cevapladı. RAG'lı sistem **24**, ajanlı sistem **21**.
+> Teşekkürler. İlk sonucumuz cevap doğruluğu.
 >
-> Yani 32 yanlıştan 11'i ortadan kalktı. 11 bölü 32, yaklaşık **yüzde 34 daha az halüsinasyon**.
+> Kaynaksız modelde, yani M1'de, cevapların **yüzde 32'si** halüsinasyon içeriyordu. Wikipedia eklediğimizde bu **yüzde
+> 24'e** indi. Ajanları eklediğimizde **yüzde 21'e** indi. Başka bir deyişle doğruluk **yüzde 68'den yüzde 79'a** çıktı.
 >
-> Kazancın çoğu **kaynak vermekten** geliyor: 8 yanlış. Ajanlar **3 yanlışı daha** düzeltti.
+> Toplamda M3, kaynaksız modele göre halüsinasyonları **yaklaşık üçte bir**, yani **yüzde 34** azalttı. Kazancın büyük
+> kısmı RAG'dan geliyor, ajanlar üstüne 3 puan daha ekliyor.
 >
-> Bilgilendiricilik **yüzde 88'den 75'e** düşüyor. Çünkü M3 kanıt bulamadığında uydurmak yerine "kaynakta bilgi yok"
-> diyor. Bizce yanlış ama emin bir cevap, "bilmiyorum"dan daha zararlı.
+> Bir de güvenli davranış var: sistem emin olmadığında uydurmak yerine "kaynakta bu bilgi yok" diyor. Bizce yanlış ama
+> emin bir cevap, "bilmiyorum" demekten çok daha zararlı.
 
 ## Slayt 9. Sonuç 2: Ajanlar bir cevabı nasıl düzeltti? (Neva, ~1 dakika)
 
-**Slaytta:** Denver sorusunun 6 adımlık gerçek M3 kaydı, taslak cevap, "Neden silindi?" kutusu, son cevap.
+**Slaytta:** Denver örneği, M1 / M2 / M3 kutuları, altta süreler (0,26 / 0,34 / 1,69 sn).
 
-> Kübra'nın gösterdiği Denver örneğinin tamamını, deney kaydından adım adım gösterelim.
+> Ajanların nasıl çalıştığını aynı Denver örneğiyle gösterelim.
 >
-> **Araştırma ajanı** iki arama sorgusu yazıp 4 parça getirdi. **Cevap ajanı** bir taslak yazdı.
+> **M1** uyduruyor: maglev treni ve yarım kalmış otopark. **M2** "kaynaklarda bilgi yok" diyor; yanlış değil ama işe de
+> yaramıyor.
 >
-> **Doğrulama ajanı** taslağı 4 iddiaya böldü. Üçü destekliydi, ama "yönetim bunu açıkladı" iddiasının kanıtı yoktu.
+> **M3**'te araştırma ajanı daha iyi arama yapıyor ve havalimanının altındaki **bagaj tünellerini** buluyor. Doğrulama
+> ajanı cevaptaki **dört iddiadan üçünü** kaynakla destekli buluyor, birini kanıtsız buluyor. Bir tur daha araştırıyor,
+> yine kanıt çıkmıyor ve düzeltme ajanı o cümleyi siliyor. Sonuç: hem **doğru** hem **işe yarar** bir cevap.
 >
-> Sistem **bir tur daha araştırdı**, iki yeni parça getirdi, yine kanıt bulamadı. **Düzeltme ajanı** bu cümleyi cevaptan sildi.
->
-> Önemli: düzeltme ajanı kaynağı değil, **cevabı** düzeltiyor. Bu soru için 2 araştırma turu ve 6 model çağrısı yapıldı;
-> son cevap hem doğru hem bilgilendirici. Bu ajanları LangGraph ile bir akış olarak kurduk.
+> Maliyete gelince: deneyde soru başına ölçülen medyan model süresi M3'te **1,7 saniye**. Dört ajan eklesek de model
+> tarafı hızlı kalıyor.
 
-## Slayt 10. Sonuç 3: Ajanımız halüsinasyonu en iyi yakalayan yöntem (Neva, ~1 dakika 10 saniye)
+## Slayt 10. Sonuç 3: Kaynakla doğrulama açık ara en iyi tespit (Neva, ~1 dakika 15 saniye)
 
-**Slaytta:** RAGTruth 150 cevap, yöntemlerin grafiği, sağda beş yöntemin kısa açıklaması.
+**Slaytta:** RAGTruth 150 cevap, F1 0,73, p ≤ 0,0001, yöntemler grafiği.
 
-> Üçüncü sonuç, çalışmamızın **en güçlü** sonucu.
+> Üçüncü sonuç, çalışmamızın istatistiksel olarak **en güçlü** sonucu.
 >
-> İnsanların etiketlediği 150 cevapta beş yöntemi karşılaştırdık; sağda her birinin ne yaptığı yazıyor.
+> İnsanların etiketlediği 150 cevapta, doğrulama ajanımızın halüsinasyonu yakalama başarısı, yani **F1 skoru,
+> 0,73**. Diğer yöntemler **0,50 ile 0,57** arasında kaldı. Ayırt etme gücü dediğimiz **AUROC'ta da 0,85** aldı.
 >
-> Doğrulama ajanımız **F1'de 0,73**, **AUROC'ta 0,85** ile açık ara birinci. Diğerlerinin F1'i **0,50 ile 0,57** arasında.
+> Bu fark tesadüf değil: istatistik testinde **p değeri 0,0001'in altında**, yani fark **anlamlı**.
 >
-> En önemli karşılaştırma **B1**: aynı büyük model, ama kaynak vermeden kendine "halüsinasyon var mı" diye soruyor ve
-> **0,54**'te kalıyor. Yani fark modelden değil, **kaynağa bakıp iddia iddia kontrol etmekten** geliyor.
+> En önemli karşılaştırma B1 ile. B1'de **aynı büyük modeli** kullandık, ama kaynak vermeden "bu cevapta halüsinasyon var mı"
+> diye sorduk. F1'i **0,54**'te kaldı. Yani başarı modelin büyüklüğünden değil, **kaynağa bakıp iddia iddia kontrol
+> etmekten** geliyor.
 >
-> Bu fark istatistiksel olarak **anlamlı**: p değeri 0,0001'in altında.
+> Ajan, cevabın **hangi kısmının** sorunlu olduğunu bulmada da önde: bu ölçütte 0,42 aldı, diğerleri en fazla 0,12.
 >
 > Şimdi sistemi canlı göstermek için sözü Hilal'e bırakıyorum.
 
 ## Senin bölümünle ilgili olası sorular
 
 Hoca bu soruları sorarsa sen cevaplıyorsun. Kalın kısım cevabın özü; sadece onu söylemen bile yeterli.
-
-**Ajan neden bu kadar iyi tespit ediyor?**
-
-**Kaynağa bakıyor ve cevabı küçük iddialara bölüp tek tek kontrol ediyor.** Aynı model kaynaksız sorulunca F1 0,54'te kalıyor; fark yöntemden geliyor.
-
-**Ajan nerede zorlanıyor?**
-
-**Özetlerde (F1 0,52) ve kaynakta açıkça yazmayan makul çıkarımlarda.** Eşiği hiç ayarlamadık, sabit 0,5 kullandık; ayarlansa daha iyi olurdu.
 
 **Fark istatistiksel olarak anlamlı mı?**
 
@@ -78,8 +75,20 @@ Hoca bu soruları sorarsa sen cevaplıyorsun. Kalın kısım cevabın özü; sad
 
 **Kısmen, saklamıyoruz: bilgilendiricilik yüzde 88'den 75'e düşüyor.** Ama hem doğru hem bilgilendirici cevap sayısı aynı kalıyor (67, 65, 66). Yani azalan şey uydurmalar.
 
+**Ajan neden bu kadar iyi tespit ediyor?**
+
+**Kaynağa bakıyor ve cevabı küçük iddialara bölüp tek tek kontrol ediyor.** Aynı model kaynaksız sorulunca F1 0,54'te kalıyor; fark yöntemden geliyor.
+
+**AUROC 0,85 ne demek?**
+
+**Halüsinasyonlu ve temiz cevabı ayırt etme gücü.** 0,5 yazı tura, 1 mükemmel. Bir halüsinasyonlu, bir temiz cevapta ajanın halüsinasyonlu olandan daha çok şüphelenme ihtimali yaklaşık yüzde 85.
+
 **Düzeltme ajanı hiç zarar verdi mi?**
 
 **12 düzeltmenin 1'inde doğru cevabı yanlışa çevirdi, 2'sinde yanlışı doğruya çevirdi, 9'unda cevap sadeleşip doğru kaldı.** Net etki olumlu ama küçük.
+
+**Ajan nerede zorlanıyor?**
+
+**Özetlerde (F1 0,52) ve kaynakta açıkça yazmayan makul çıkarımlarda.** Eşiği hiç ayarlamadık, sabit 0,5 kullandık; ayarlansa daha iyi olurdu.
 
 **Bilmediğin bir soru gelirse:** "Bunu ölçmedik, ama iyi bir sonraki adım olur" de ya da soruyu konuyu bilen arkadaşına yönlendir. Uydurma; projemizin konusu bu!

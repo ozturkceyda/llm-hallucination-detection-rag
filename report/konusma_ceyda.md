@@ -1,7 +1,7 @@
 # Konuşma Metni: Ceyda Öztürk
 
 **Slaytların:** 1, 2, 3, 4\
-**Süre:** Slayt 1 (30 saniye), Slayt 2 (1,5 dakika), Slayt 3 (40 saniye), Slayt 4 (40 saniye)\
+**Süre:** Slayt 1 (30 saniye), Slayt 2 (1,5 dakika), Slayt 3 (40 saniye), Slayt 4 (30 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -34,9 +34,7 @@
 >
 > Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
 > verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
-> ve **yanlış**. Doğrusu: tüneller **bavul taşımak** için. Bizim sistemimiz kaynağa baktı ve bu doğru cevabı buldu.
->
-> Bu tek bir örnek değil: kaynaksız model **100 tuzaklı sorudan 32'sine** yanlış cevap verdi.
+> ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
 >
 > Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
 > Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
@@ -51,34 +49,25 @@
 
 > Üç soruya cevap aradık.
 >
-> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz. Bunu
-> **M1 ile M2'yi** aynı **100 TruthfulQA sorusunda** karşılaştırarak ölçtük.
+> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz; birazdan
+> anlatacağız.
 >
-> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne? Bunu da **M2 ile M3'ü** aynı
-> 100 soruda karşılaştırarak ölçtük.
+> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne?
 >
-> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor? Bunu insanların etiketlediği
-> **150 RAGTruth cevabıyla** ölçtük.
+> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor?
 >
 > İlk iki soru halüsinasyonu **azaltmakla**, üçüncüsü onu **tespit etmekle** ilgili. Bu ikisini ayrı ayrı ölçtük.
 
-## Slayt 4. İlgili çalışmalar (Ceyda, ~40 saniye)
+## Slayt 4. İlgili çalışmalar (Ceyda, ~30 saniye)
 
-**Slaytta:** Tespit, azaltma, doğrulama ve ajanlar kartları; her kartın altında "Bizde: ..." satırı.
+**Slaytta:** Tespit, azaltma, doğrulama ve ajanlar sütunları; altta "bizim farkımız".
 
-> Literatürde üç ana yaklaşım var.
+> Literatürde üç ana yaklaşım var. Birincisi halüsinasyonu **tespit eden** yöntemler, örneğin SelfCheckGPT. İkincisi
+> modele dış kaynak vererek halüsinasyonu **azaltan** RAG yöntemleri. Üçüncüsü de modelin kendi cevabını adım adım
+> **doğruladığı** ajan yöntemleri, örneğin Chain-of-Verification.
 >
-> Birincisi halüsinasyonu **tespit eden** yöntemler, örneğin SelfCheckGPT. **Bizde:** bunları karşılaştırma yöntemi olarak
-> çalıştırdık.
->
-> İkincisi modele dış kaynak vererek halüsinasyonu **azaltan** RAG yöntemleri. **Bizde:** bu, M2 sistemimiz; model artı
-> Wikipedia'dan en yakın 4 parça.
->
-> Üçüncüsü modelin kendi cevabını adım adım **doğruladığı** ajan yöntemleri. **Bizde:** bu, M3; araştır, cevapla, doğrula,
-> düzelt diye çalışan 4 ajan.
->
-> Çoğu çalışma tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı yan yana koymamız: **aynı model**
-> (qwen3.8-27b), **aynı 100 soru** ve **aynı Wikipedia kaynağı**.
+> Bu çalışmaların çoğu tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı aynı model, aynı veri ve aynı
+> koşullarda yan yana koyup karşılaştırmamız.
 >
 > Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 

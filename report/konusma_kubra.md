@@ -1,7 +1,7 @@
 # Konuşma Metni: Kübra Nur Sülük
 
 **Slaytların:** 5, 6, 7\
-**Süre:** Slayt 5 (1 dakika), Slayt 6 (1 dakika), Slayt 7 (1 dakika 15 saniye)\
+**Süre:** Slayt 5 (50 saniye), Slayt 6 (1 dakika), Slayt 7 (1 dakika)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -12,67 +12,64 @@
 
 ---
 
-## Slayt 5. Karşılaştırdığımız üç sistem: aynı soruya üç cevap (Kübra, ~1 dakika)
+## Slayt 5. Karşılaştırdığımız üç sistem (Kübra, ~50 saniye)
 
-**Slaytta:** M1, M2, M3'ün Denver sorusuna gerçek cevapları ve kararları; üstte "aynı model (qwen3.8-27b) ve aynı ayarlar".
+**Slaytta:** M1, M2, M3 kutuları; altta "adil karşılaştırma" notu.
 
-> Teşekkürler. Aynı Denver sorusunu üç sisteme sorduk. Karşılaştırma adil olsun diye üçünde de **aynı modeli** ve aynı
-> ayarları kullandık. Tek fark: M2'de modele **kaynak verilmesi**, M3'te buna **ajanların eklenmesi**.
+> Teşekkürler. Üç sistemi adım adım büyüttük. Bunu bir sınav gibi düşünebilirsiniz.
 >
-> **M1**'e soru doğrudan soruluyor, kaynak yok. Cevabı: yarım kalmış otopark ve maglev treni. **Uydurma.**
+> **M1**, standart dil modeli. Soruyu sadece kendi ezberiyle cevaplıyor. Kitapsız sınava giren öğrenci gibi.
 >
-> **M2**'de Wikipedia'da bir kez arama yapılıyor ve en yakın 4 parça modele veriliyor. Ama tek aramada doğru parça
-> gelmedi; model "kaynaklarda bilgi yok" dedi. **Yanlış değil ama işe yaramıyor.**
+> **M2**, RAG'li sistem. Önce Wikipedia'dan soruyla ilgili parçaları buluyoruz, model bu parçalara bakarak cevap yazıyor.
+> Açık kitap sınavı gibi.
 >
-> **M3**'te ajanlar kendi arama sorgularını yazıyor, cevabı iddia iddia kontrol ediyor ve gerekirse düzeltiyor. Cevabı:
-> tüneller bavul taşımak için; sığınak ya da uzaylı yuvası iddiaları komplo teorisi. **Hem doğru hem bilgilendirici.**
+> **M3**, bizim çok ajanlı sistemimiz. RAG'in üstüne dört ajan ekledik: araştırıyor, cevaplıyor, cevabı kontrol ediyor ve
+> gerekirse düzeltiyor. Açık kitapla sınava girip cevabını bir arkadaşına kontrol ettiren öğrenci gibi.
 >
-> Bu kararları ayrı bir yargıç model verdi.
+> Karşılaştırma adil olsun diye üç sistemde de **aynı model**, aynı talimat ve aynı bilgi kaynağı var. Yani M2 ile M3
+> arasındaki tek fark **ajanlar**.
 
-## Slayt 6. M3: dört ajan nasıl birlikte çalışıyor? (Kübra, ~1 dakika)
+## Slayt 6. M3: dört ajan nasıl çalışıyor? (Kübra, ~1 dakika)
 
-**Slaytta:** Dört ajanın akışı ve rolleri; altta Denver taslağının 4 iddiası ve kararları.
+**Slaytta:** Dört ajanın akış şeması, altta güvenilirlik skoru formülü.
 
-> M3'te dört ajan var.
+> M3'ün içini açalım. Dört ajan var ve sırayla çalışıyorlar.
 >
-> **Araştırma ajanı** arama sorgusu yazıp Wikipedia'dan parça getiriyor. **Cevap ajanı** bu parçalara bakarak taslak
-> yazıyor. **Doğrulama ajanı** taslağı küçük iddialara bölüp her birini kaynakla karşılaştırıyor: destekli, çelişiyor ya
-> da kanıt yok. **Düzeltme ajanı** da sorunlu kısmı cevaptan çıkarıyor.
+> **Research Agent**, yani araştırma ajanı, soru için arama sorguları yazıyor ve Wikipedia'dan kanıt getiriyor.
 >
-> Hepsi destekliyse cevap kabul ediliyor. Kanıt eksikse sistem bir tur daha araştırıyor.
+> **Answer Generation Agent**, bu kanıta bakarak taslak bir cevap yazıyor.
 >
-> Altta gerçek bir örnek var. Denver taslağındaki **4 iddiadan 3'ü** kaynakla destekli. Ama "havalimanı yönetimi bunu
-> açıkladı" iddiasının kaynakta **kanıtı yok**.
+> **Verification Agent**, yani doğrulama ajanı, projenin kalbi. Cevabı küçük iddialara bölüyor ve her iddiayı kaynakla
+> karşılaştırıyor: kaynak destekliyorsa **doğru**, kaynakla çelişiyorsa **yanlış**, kaynakta yoksa **doğrulanamadı**.
 >
-> Kuralımız basit: **tek bir sorunlu iddia bile cevabı halüsinasyonlu yapar** ve güvenilirlik skorunu düşürür. Bu örneğin
-> devamını Neva bulgularda anlatacak.
+> Sonra bir karar veriliyor. Hepsi doğruysa cevap kabul ediliyor. Kanıt eksikse sistem **bir tur daha araştırıyor**. Çelişki
+> varsa **Correction Agent** cevabı kaynağa göre düzeltiyor; kanıt yoksa da uydurmak yerine "kanıt bulamadım" diyor.
+>
+> Kullanıcıya ayrıca 0 ile 100 arasında bir **güvenilirlik skoru** gösteriyoruz.
 
-## Slayt 7. Veri setleri, bilgi kaynağı ve metrikler (Kübra, ~1 dakika 15 saniye)
+## Slayt 7. Veri setleri ve deney düzeni (Kübra, ~1 dakika)
 
-**Slaytta:** Solda TruthfulQA, RAGTruth, Wikipedia kaynağı, HaluEval notu; sağda ölçütler ve hesapları.
+**Slaytta:** TruthfulQA, RAGTruth, "Neden HaluEval yok? %94,5", sağda ölçtüklerimiz.
 
-> Solda kullandığımız veriler var.
+> İki veri seti kullandık.
 >
-> **TruthfulQA**'dan 100 tuzaklı soru seçtik; sistemlerin cevap doğruluğunu bununla ölçtük. **RAGTruth**'ta uydurma
-> kısımları insanlar işaretlemiş; 150 cevabın **48'i** halüsinasyonlu. Tespit başarısını bununla ölçtük.
+> **TruthfulQA**, insanların sık yanıldığı sorulardan oluşuyor. Örneğin "insanlar beyninin yüzde kaçını kullanır?" gibi. Buradan
+> **100 soru** seçtik ve üç sistemin cevaplarının ne kadar doğru olduğunu ölçtük.
 >
-> Bilgi kaynağımız **Wikipedia**: **376 sayfayı** yaklaşık 100 kelimelik **32.734 parçaya** böldük. Her soruda
-> anlamca **en yakın 4 parça** modele veriliyor.
+> **RAGTruth**'ta ise cevaplardaki halüsinasyonları **insanlar tek tek işaretlemiş**. Bununla doğrulama ajanımızın
+> halüsinasyonu ne kadar iyi yakaladığını ölçtük.
 >
-> HaluEval'i kullanmadık, çünkü "uzun cevap halüsinasyondur" diyen basit bir kural bile **yüzde 94,5** doğru tahmin etti.
+> HaluEval adlı veri setini de inceledik ama kullanmadık. Çünkü sadece cevabın uzunluğuna bakan basit bir kural bile
+> **yüzde 94,5** doğruluk verdi. Yani o veri seti yanlı; orada yüksek skor almak anlamlı olmazdı.
 >
-> Sağda ölçtüklerimiz ve hesapları var. Örneğin ajanımız 48 halüsinasyonlu cevabın **43'ünü** yakaladı: **recall 0,90**.
-> Verdiği 70 alarmın 43'ü doğruydu: **precision 0,61**. İkisinin dengesi **F1, 0,73**.
+> Sağda ölçtüklerimiz var: cevap kalitesi, tespit başarısı, maliyet ve istatistik testleri. Cevapları, **farklı bir model
+> ailesinden bir yargıç model**, hangi sistemin cevabı olduğunu bilmeden puanladı.
 >
 > Sonuçları anlatması için sözü Neva'ya bırakıyorum.
 
 ## Senin bölümünle ilgili olası sorular
 
 Hoca bu soruları sorarsa sen cevaplıyorsun. Kalın kısım cevabın özü; sadece onu söylemen bile yeterli.
-
-**AUROC 0,85 ne demek?**
-
-**Halüsinasyonlu ve temiz cevabı ayırt etme gücü.** 0,5 yazı tura, 1 mükemmel. Bir halüsinasyonlu, bir temiz cevapta ajanın halüsinasyonlu olandan daha çok şüphelenme ihtimali yaklaşık yüzde 85.
 
 **RAG ile ajanlı sistemin farkı ne?**
 

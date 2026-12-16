@@ -8,7 +8,7 @@
 
 - **Başlama işareti:** Slayt 10 bitince **Neva** şunu söyleyecek: *"Şimdi sistemi canlı göstermek için sözü Hilal'e bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
 - **Bitiş:** Sunumu sen kapatıyorsun ve soruları sen davet ediyorsun.
-- **Senin için ek not:** Demoda bilgisayarı Ceyda kullanıyor, sen anlatıyorsun. Cevap gelene kadar susma: ajan adımlarını anlat. Demo bozulursa panik yok: "Bu, gerçek bir çalıştırmanın ekranı" deyip slayttaki ekran görüntüsünü göster ve slayt 13'e geç.
+- **Senin için ek not:** Demoda bilgisayarı Ceyda kullanıyor, sen anlatıyorsun. Cevap gelene kadar susma: ajan adımlarını anlat. Demo bozulursa panik yok: "Bu, gerçek bir çalıştırmanın ekranı" deyip slayttaki ekran görüntüsünü göster ve slayt 12'ye geç.
 - Cümleleri ezberlemek zorunda değilsin. **Kalın sayıları ve ana mesajı** doğru söyle, gerisini kendi cümlelerinle söyleyebilirsin. *İtalik* cümleler isteğe bağlı, süre yetmezse atla.
 
 ---
@@ -72,25 +72,24 @@
 >
 > **Birinci soru:** RAG halüsinasyonu azaltıyor mu? **Evet**, en büyük kazanç RAG'dan geldi: yüzde 32'den yüzde 24'e.
 >
-> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddianın dayandığı
-> **Wikipedia parçası** da gösteriliyor.
+> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddiayı kaynağıyla
+> gösterdiği için cevap **kontrol edilebilir** hâle geliyor.
 >
 > **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden anlamlı
 > olarak daha iyi.
 >
-> Kısacası: 100 soruda **kaynak vermek 8 yanlışı**, **ajanlar 3 yanlışı daha** düzeltti. Tespitte de ajanımız **F1 0,73**
-> ile beş yöntemin en iyisi oldu.
+> Kısacası: halüsinasyonu en çok **kaynak eklemek** azaltıyor; ajanlar ise her iddiayı kaynağıyla göstererek cevabı
+> **güvenilir ve şeffaf** yapıyor.
 
 ## Slayt 14. Güçlü yönler ve sonraki adımlar (Hilal, ~30 saniye)
 
 **Slaytta:** Solda güçlü yönler, sağda sonraki adımlar.
 
-> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık. RAGTruth'ta ajanımız diğer dört yöntemden
-> **anlamlı olarak iyi** çıktı (p 0,0001'in altında). Kullanıcı her iddianın dayandığı **Wikipedia bölümünü** görebiliyor.
-> Ve Türkçe soru alıp Türkçe cevap veren **çalışan bir demomuz** var.
+> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık, insan etiketli veride istatistiksel olarak
+> anlamlı bir üstünlük gösterdik, sistemimiz her iddiayı kaynağıyla gösteriyor ve Türkçe soru alan çalışan bir demomuz var.
 >
-> Sonraki adımda sistemi **TruthfulQA'nın tamamıyla (790 soru)** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
-> haber ve akademik kaynaklarla genişletmek ve **Türkçe bir veri kümesinde, farklı bir doğrulayıcı modelle** denemek istiyoruz.
+> Sonraki adımda sistemi daha büyük bir soru kümesiyle, insan puanlayıcılarla, haber ve akademik kaynaklarla ve Türkçe
+> bir veri setiyle genişletmek istiyoruz.
 
 ## Slayt 15. Teşekkürler (Hilal, ~10 saniye)
 

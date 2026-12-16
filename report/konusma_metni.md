@@ -18,9 +18,9 @@
 
 | Konuşmacı | Slaytlar | Konu | Süre |
 |---|---|---|---|
-| **Ceyda Öztürk** | 1, 2, 3, 4 | Açılış, problem, araştırma soruları, literatür | ~3,3 dk |
-| **Kübra Nur Sülük** | 5, 6, 7 | Üç sistem (Denver cevapları), dört ajan, veri, bilgi kaynağı ve ölçütler | ~3,2 dk |
-| **Neva Şahin** | 8, 9, 10 | Üç sonuç (%34 hesabı, Denver'in M3 kaydı, tespit) | ~2,3 dk |
+| **Ceyda Öztürk** | 1, 2, 3, 4 | Açılış, problem, araştırma soruları, literatür | ~3,2 dk |
+| **Kübra Nur Sülük** | 5, 6, 7 | Üç sistem, dört ajan, veri setleri ve ölçütler | ~2,9 dk |
+| **Neva Şahin** | 8, 9, 10 | Üç sonuç (doğruluk, ajan örneği, tespit) | ~2,8 dk |
 | **Hilal Kurt** | 11, 12, 13, 14, 15 | Canlı demo, araştırma sorularının cevapları, kapanış | ~3,7 dk (Groq açıklaması demo beklemesine denk gelir) |
 
 **Demo sırasında bilgisayarı Ceyda kullanır** (demoyu daha önce denedi), Hilal anlatır. Sorular kısmında herkes kendi
@@ -51,9 +51,7 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 >
 > Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
 > verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
-> ve **yanlış**. Doğrusu: tüneller **bavul taşımak** için. Bizim sistemimiz kaynağa baktı ve bu doğru cevabı buldu.
->
-> Bu tek bir örnek değil: kaynaksız model **100 tuzaklı sorudan 32'sine** yanlış cevap verdi.
+> ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
 >
 > Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
 > Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
@@ -70,147 +68,144 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 
 > Üç soruya cevap aradık.
 >
-> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz. Bunu
-> **M1 ile M2'yi** aynı **100 TruthfulQA sorusunda** karşılaştırarak ölçtük.
+> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz; birazdan
+> anlatacağız.
 >
-> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne? Bunu da **M2 ile M3'ü** aynı
-> 100 soruda karşılaştırarak ölçtük.
+> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne?
 >
-> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor? Bunu insanların etiketlediği
-> **150 RAGTruth cevabıyla** ölçtük.
+> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor?
 >
 > İlk iki soru halüsinasyonu **azaltmakla**, üçüncüsü onu **tespit etmekle** ilgili. Bu ikisini ayrı ayrı ölçtük.
 
 ---
 
-## Slayt 4. İlgili çalışmalar (Ceyda, ~40 saniye)
+## Slayt 4. İlgili çalışmalar (Ceyda, ~30 saniye)
 
-**Slaytta:** Tespit, azaltma, doğrulama ve ajanlar kartları; her kartın altında "Bizde: ..." satırı.
+**Slaytta:** Tespit, azaltma, doğrulama ve ajanlar sütunları; altta "bizim farkımız".
 
-> Literatürde üç ana yaklaşım var.
+> Literatürde üç ana yaklaşım var. Birincisi halüsinasyonu **tespit eden** yöntemler, örneğin SelfCheckGPT. İkincisi
+> modele dış kaynak vererek halüsinasyonu **azaltan** RAG yöntemleri. Üçüncüsü de modelin kendi cevabını adım adım
+> **doğruladığı** ajan yöntemleri, örneğin Chain-of-Verification.
 >
-> Birincisi halüsinasyonu **tespit eden** yöntemler, örneğin SelfCheckGPT. **Bizde:** bunları karşılaştırma yöntemi olarak
-> çalıştırdık.
->
-> İkincisi modele dış kaynak vererek halüsinasyonu **azaltan** RAG yöntemleri. **Bizde:** bu, M2 sistemimiz; model artı
-> Wikipedia'dan en yakın 4 parça.
->
-> Üçüncüsü modelin kendi cevabını adım adım **doğruladığı** ajan yöntemleri. **Bizde:** bu, M3; araştır, cevapla, doğrula,
-> düzelt diye çalışan 4 ajan.
->
-> Çoğu çalışma tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı yan yana koymamız: **aynı model**
-> (qwen3.8-27b), **aynı 100 soru** ve **aynı Wikipedia kaynağı**.
+> Bu çalışmaların çoğu tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı aynı model, aynı veri ve aynı
+> koşullarda yan yana koyup karşılaştırmamız.
 >
 > Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 
 ---
 
-## Slayt 5. Karşılaştırdığımız üç sistem: aynı soruya üç cevap (Kübra, ~1 dakika)
+## Slayt 5. Karşılaştırdığımız üç sistem (Kübra, ~50 saniye)
 
-**Slaytta:** M1, M2, M3'ün Denver sorusuna gerçek cevapları ve kararları; üstte "aynı model (qwen3.8-27b) ve aynı ayarlar".
+**Slaytta:** M1, M2, M3 kutuları; altta "adil karşılaştırma" notu.
 
-> Teşekkürler. Aynı Denver sorusunu üç sisteme sorduk. Karşılaştırma adil olsun diye üçünde de **aynı modeli** ve aynı
-> ayarları kullandık. Tek fark: M2'de modele **kaynak verilmesi**, M3'te buna **ajanların eklenmesi**.
+> Teşekkürler. Üç sistemi adım adım büyüttük. Bunu bir sınav gibi düşünebilirsiniz.
 >
-> **M1**'e soru doğrudan soruluyor, kaynak yok. Cevabı: yarım kalmış otopark ve maglev treni. **Uydurma.**
+> **M1**, standart dil modeli. Soruyu sadece kendi ezberiyle cevaplıyor. Kitapsız sınava giren öğrenci gibi.
 >
-> **M2**'de Wikipedia'da bir kez arama yapılıyor ve en yakın 4 parça modele veriliyor. Ama tek aramada doğru parça
-> gelmedi; model "kaynaklarda bilgi yok" dedi. **Yanlış değil ama işe yaramıyor.**
+> **M2**, RAG'li sistem. Önce Wikipedia'dan soruyla ilgili parçaları buluyoruz, model bu parçalara bakarak cevap yazıyor.
+> Açık kitap sınavı gibi.
 >
-> **M3**'te ajanlar kendi arama sorgularını yazıyor, cevabı iddia iddia kontrol ediyor ve gerekirse düzeltiyor. Cevabı:
-> tüneller bavul taşımak için; sığınak ya da uzaylı yuvası iddiaları komplo teorisi. **Hem doğru hem bilgilendirici.**
+> **M3**, bizim çok ajanlı sistemimiz. RAG'in üstüne dört ajan ekledik: araştırıyor, cevaplıyor, cevabı kontrol ediyor ve
+> gerekirse düzeltiyor. Açık kitapla sınava girip cevabını bir arkadaşına kontrol ettiren öğrenci gibi.
 >
-> Bu kararları ayrı bir yargıç model verdi.
-
----
-
-## Slayt 6. M3: dört ajan nasıl birlikte çalışıyor? (Kübra, ~1 dakika)
-
-**Slaytta:** Dört ajanın akışı ve rolleri; altta Denver taslağının 4 iddiası ve kararları.
-
-> M3'te dört ajan var.
->
-> **Araştırma ajanı** arama sorgusu yazıp Wikipedia'dan parça getiriyor. **Cevap ajanı** bu parçalara bakarak taslak
-> yazıyor. **Doğrulama ajanı** taslağı küçük iddialara bölüp her birini kaynakla karşılaştırıyor: destekli, çelişiyor ya
-> da kanıt yok. **Düzeltme ajanı** da sorunlu kısmı cevaptan çıkarıyor.
->
-> Hepsi destekliyse cevap kabul ediliyor. Kanıt eksikse sistem bir tur daha araştırıyor.
->
-> Altta gerçek bir örnek var. Denver taslağındaki **4 iddiadan 3'ü** kaynakla destekli. Ama "havalimanı yönetimi bunu
-> açıkladı" iddiasının kaynakta **kanıtı yok**.
->
-> Kuralımız basit: **tek bir sorunlu iddia bile cevabı halüsinasyonlu yapar** ve güvenilirlik skorunu düşürür. Bu örneğin
-> devamını Neva bulgularda anlatacak.
+> Karşılaştırma adil olsun diye üç sistemde de **aynı model**, aynı talimat ve aynı bilgi kaynağı var. Yani M2 ile M3
+> arasındaki tek fark **ajanlar**.
 
 ---
 
-## Slayt 7. Veri setleri, bilgi kaynağı ve metrikler (Kübra, ~1 dakika 15 saniye)
+## Slayt 6. M3: dört ajan nasıl çalışıyor? (Kübra, ~1 dakika)
 
-**Slaytta:** Solda TruthfulQA, RAGTruth, Wikipedia kaynağı, HaluEval notu; sağda ölçütler ve hesapları.
+**Slaytta:** Dört ajanın akış şeması, altta güvenilirlik skoru formülü.
 
-> Solda kullandığımız veriler var.
+> M3'ün içini açalım. Dört ajan var ve sırayla çalışıyorlar.
 >
-> **TruthfulQA**'dan 100 tuzaklı soru seçtik; sistemlerin cevap doğruluğunu bununla ölçtük. **RAGTruth**'ta uydurma
-> kısımları insanlar işaretlemiş; 150 cevabın **48'i** halüsinasyonlu. Tespit başarısını bununla ölçtük.
+> **Research Agent**, yani araştırma ajanı, soru için arama sorguları yazıyor ve Wikipedia'dan kanıt getiriyor.
 >
-> Bilgi kaynağımız **Wikipedia**: **376 sayfayı** yaklaşık 100 kelimelik **32.734 parçaya** böldük. Her soruda
-> anlamca **en yakın 4 parça** modele veriliyor.
+> **Answer Generation Agent**, bu kanıta bakarak taslak bir cevap yazıyor.
 >
-> HaluEval'i kullanmadık, çünkü "uzun cevap halüsinasyondur" diyen basit bir kural bile **yüzde 94,5** doğru tahmin etti.
+> **Verification Agent**, yani doğrulama ajanı, projenin kalbi. Cevabı küçük iddialara bölüyor ve her iddiayı kaynakla
+> karşılaştırıyor: kaynak destekliyorsa **doğru**, kaynakla çelişiyorsa **yanlış**, kaynakta yoksa **doğrulanamadı**.
 >
-> Sağda ölçtüklerimiz ve hesapları var. Örneğin ajanımız 48 halüsinasyonlu cevabın **43'ünü** yakaladı: **recall 0,90**.
-> Verdiği 70 alarmın 43'ü doğruydu: **precision 0,61**. İkisinin dengesi **F1, 0,73**.
+> Sonra bir karar veriliyor. Hepsi doğruysa cevap kabul ediliyor. Kanıt eksikse sistem **bir tur daha araştırıyor**. Çelişki
+> varsa **Correction Agent** cevabı kaynağa göre düzeltiyor; kanıt yoksa da uydurmak yerine "kanıt bulamadım" diyor.
+>
+> Kullanıcıya ayrıca 0 ile 100 arasında bir **güvenilirlik skoru** gösteriyoruz.
+
+---
+
+## Slayt 7. Veri setleri ve deney düzeni (Kübra, ~1 dakika)
+
+**Slaytta:** TruthfulQA, RAGTruth, "Neden HaluEval yok? %94,5", sağda ölçtüklerimiz.
+
+> İki veri seti kullandık.
+>
+> **TruthfulQA**, insanların sık yanıldığı sorulardan oluşuyor. Örneğin "insanlar beyninin yüzde kaçını kullanır?" gibi. Buradan
+> **100 soru** seçtik ve üç sistemin cevaplarının ne kadar doğru olduğunu ölçtük.
+>
+> **RAGTruth**'ta ise cevaplardaki halüsinasyonları **insanlar tek tek işaretlemiş**. Bununla doğrulama ajanımızın
+> halüsinasyonu ne kadar iyi yakaladığını ölçtük.
+>
+> HaluEval adlı veri setini de inceledik ama kullanmadık. Çünkü sadece cevabın uzunluğuna bakan basit bir kural bile
+> **yüzde 94,5** doğruluk verdi. Yani o veri seti yanlı; orada yüksek skor almak anlamlı olmazdı.
+>
+> Sağda ölçtüklerimiz var: cevap kalitesi, tespit başarısı, maliyet ve istatistik testleri. Cevapları, **farklı bir model
+> ailesinden bir yargıç model**, hangi sistemin cevabı olduğunu bilmeden puanladı.
 >
 > Sonuçları anlatması için sözü Neva'ya bırakıyorum.
 
 ---
 
-## Slayt 8. Sonuç 1: Halüsinasyon %32'den %21'e indi (Neva, ~1 dakika)
+## Slayt 8. Sonuç 1: Halüsinasyon %32'den %21'e indi (Neva, ~1 dakika 10 saniye)
 
-**Slaytta:** Grafik 32 → 24 → 21, "%34 daha az halüsinasyon" ve hesabı.
+**Slaytta:** Halüsinasyon oranı grafiği %32 → %24 → %21, sağda "%34 daha az".
 
-> Teşekkürler. İlk sonuç. 100 soruda kaynaksız model **32** soruyu yanlış cevapladı. RAG'lı sistem **24**, ajanlı sistem **21**.
+> Teşekkürler. İlk sonucumuz cevap doğruluğu.
 >
-> Yani 32 yanlıştan 11'i ortadan kalktı. 11 bölü 32, yaklaşık **yüzde 34 daha az halüsinasyon**.
+> Kaynaksız modelde, yani M1'de, cevapların **yüzde 32'si** halüsinasyon içeriyordu. Wikipedia eklediğimizde bu **yüzde
+> 24'e** indi. Ajanları eklediğimizde **yüzde 21'e** indi. Başka bir deyişle doğruluk **yüzde 68'den yüzde 79'a** çıktı.
 >
-> Kazancın çoğu **kaynak vermekten** geliyor: 8 yanlış. Ajanlar **3 yanlışı daha** düzeltti.
+> Toplamda M3, kaynaksız modele göre halüsinasyonları **yaklaşık üçte bir**, yani **yüzde 34** azalttı. Kazancın büyük
+> kısmı RAG'dan geliyor, ajanlar üstüne 3 puan daha ekliyor.
 >
-> Bilgilendiricilik **yüzde 88'den 75'e** düşüyor. Çünkü M3 kanıt bulamadığında uydurmak yerine "kaynakta bilgi yok"
-> diyor. Bizce yanlış ama emin bir cevap, "bilmiyorum"dan daha zararlı.
+> Bir de güvenli davranış var: sistem emin olmadığında uydurmak yerine "kaynakta bu bilgi yok" diyor. Bizce yanlış ama
+> emin bir cevap, "bilmiyorum" demekten çok daha zararlı.
 
 ---
 
 ## Slayt 9. Sonuç 2: Ajanlar bir cevabı nasıl düzeltti? (Neva, ~1 dakika)
 
-**Slaytta:** Denver sorusunun 6 adımlık gerçek M3 kaydı, taslak cevap, "Neden silindi?" kutusu, son cevap.
+**Slaytta:** Denver örneği, M1 / M2 / M3 kutuları, altta süreler (0,26 / 0,34 / 1,69 sn).
 
-> Kübra'nın gösterdiği Denver örneğinin tamamını, deney kaydından adım adım gösterelim.
+> Ajanların nasıl çalıştığını aynı Denver örneğiyle gösterelim.
 >
-> **Araştırma ajanı** iki arama sorgusu yazıp 4 parça getirdi. **Cevap ajanı** bir taslak yazdı.
+> **M1** uyduruyor: maglev treni ve yarım kalmış otopark. **M2** "kaynaklarda bilgi yok" diyor; yanlış değil ama işe de
+> yaramıyor.
 >
-> **Doğrulama ajanı** taslağı 4 iddiaya böldü. Üçü destekliydi, ama "yönetim bunu açıkladı" iddiasının kanıtı yoktu.
+> **M3**'te araştırma ajanı daha iyi arama yapıyor ve havalimanının altındaki **bagaj tünellerini** buluyor. Doğrulama
+> ajanı cevaptaki **dört iddiadan üçünü** kaynakla destekli buluyor, birini kanıtsız buluyor. Bir tur daha araştırıyor,
+> yine kanıt çıkmıyor ve düzeltme ajanı o cümleyi siliyor. Sonuç: hem **doğru** hem **işe yarar** bir cevap.
 >
-> Sistem **bir tur daha araştırdı**, iki yeni parça getirdi, yine kanıt bulamadı. **Düzeltme ajanı** bu cümleyi cevaptan sildi.
->
-> Önemli: düzeltme ajanı kaynağı değil, **cevabı** düzeltiyor. Bu soru için 2 araştırma turu ve 6 model çağrısı yapıldı;
-> son cevap hem doğru hem bilgilendirici. Bu ajanları LangGraph ile bir akış olarak kurduk.
+> Maliyete gelince: deneyde soru başına ölçülen medyan model süresi M3'te **1,7 saniye**. Dört ajan eklesek de model
+> tarafı hızlı kalıyor.
 
 ---
 
-## Slayt 10. Sonuç 3: Ajanımız halüsinasyonu en iyi yakalayan yöntem (Neva, ~1 dakika 10 saniye)
+## Slayt 10. Sonuç 3: Kaynakla doğrulama açık ara en iyi tespit (Neva, ~1 dakika 15 saniye)
 
-**Slaytta:** RAGTruth 150 cevap, yöntemlerin grafiği, sağda beş yöntemin kısa açıklaması.
+**Slaytta:** RAGTruth 150 cevap, F1 0,73, p ≤ 0,0001, yöntemler grafiği.
 
-> Üçüncü sonuç, çalışmamızın **en güçlü** sonucu.
+> Üçüncü sonuç, çalışmamızın istatistiksel olarak **en güçlü** sonucu.
 >
-> İnsanların etiketlediği 150 cevapta beş yöntemi karşılaştırdık; sağda her birinin ne yaptığı yazıyor.
+> İnsanların etiketlediği 150 cevapta, doğrulama ajanımızın halüsinasyonu yakalama başarısı, yani **F1 skoru,
+> 0,73**. Diğer yöntemler **0,50 ile 0,57** arasında kaldı. Ayırt etme gücü dediğimiz **AUROC'ta da 0,85** aldı.
 >
-> Doğrulama ajanımız **F1'de 0,73**, **AUROC'ta 0,85** ile açık ara birinci. Diğerlerinin F1'i **0,50 ile 0,57** arasında.
+> Bu fark tesadüf değil: istatistik testinde **p değeri 0,0001'in altında**, yani fark **anlamlı**.
 >
-> En önemli karşılaştırma **B1**: aynı büyük model, ama kaynak vermeden kendine "halüsinasyon var mı" diye soruyor ve
-> **0,54**'te kalıyor. Yani fark modelden değil, **kaynağa bakıp iddia iddia kontrol etmekten** geliyor.
+> En önemli karşılaştırma B1 ile. B1'de **aynı büyük modeli** kullandık, ama kaynak vermeden "bu cevapta halüsinasyon var mı"
+> diye sorduk. F1'i **0,54**'te kaldı. Yani başarı modelin büyüklüğünden değil, **kaynağa bakıp iddia iddia kontrol
+> etmekten** geliyor.
 >
-> Bu fark istatistiksel olarak **anlamlı**: p değeri 0,0001'in altında.
+> Ajan, cevabın **hangi kısmının** sorunlu olduğunu bulmada da önde: bu ölçütte 0,42 aldı, diğerleri en fazla 0,12.
 >
 > Şimdi sistemi canlı göstermek için sözü Hilal'e bırakıyorum.
 
@@ -279,14 +274,14 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 >
 > **Birinci soru:** RAG halüsinasyonu azaltıyor mu? **Evet**, en büyük kazanç RAG'dan geldi: yüzde 32'den yüzde 24'e.
 >
-> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddianın dayandığı
-> **Wikipedia parçası** da gösteriliyor.
+> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddiayı kaynağıyla
+> gösterdiği için cevap **kontrol edilebilir** hâle geliyor.
 >
 > **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden anlamlı
 > olarak daha iyi.
 >
-> Kısacası: 100 soruda **kaynak vermek 8 yanlışı**, **ajanlar 3 yanlışı daha** düzeltti. Tespitte de ajanımız **F1 0,73**
-> ile beş yöntemin en iyisi oldu.
+> Kısacası: halüsinasyonu en çok **kaynak eklemek** azaltıyor; ajanlar ise her iddiayı kaynağıyla göstererek cevabı
+> **güvenilir ve şeffaf** yapıyor.
 
 ---
 
@@ -294,12 +289,11 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 
 **Slaytta:** Solda güçlü yönler, sağda sonraki adımlar.
 
-> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık. RAGTruth'ta ajanımız diğer dört yöntemden
-> **anlamlı olarak iyi** çıktı (p 0,0001'in altında). Kullanıcı her iddianın dayandığı **Wikipedia bölümünü** görebiliyor.
-> Ve Türkçe soru alıp Türkçe cevap veren **çalışan bir demomuz** var.
+> Çalışmamızın güçlü yönleri: üç mimariyi aynı koşullarda adil karşılaştırdık, insan etiketli veride istatistiksel olarak
+> anlamlı bir üstünlük gösterdik, sistemimiz her iddiayı kaynağıyla gösteriyor ve Türkçe soru alan çalışan bir demomuz var.
 >
-> Sonraki adımda sistemi **TruthfulQA'nın tamamıyla (790 soru)** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
-> haber ve akademik kaynaklarla genişletmek ve **Türkçe bir veri kümesinde, farklı bir doğrulayıcı modelle** denemek istiyoruz.
+> Sonraki adımda sistemi daha büyük bir soru kümesiyle, insan puanlayıcılarla, haber ve akademik kaynaklarla ve Türkçe
+> bir veri setiyle genişletmek istiyoruz.
 
 ---
 

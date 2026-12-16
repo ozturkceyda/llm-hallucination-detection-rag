@@ -161,10 +161,11 @@ Soru  ──>  Model  ──>  Cevap
 M2 önce Wikipedia'da arama yapıyor. Bunu nasıl yaptığını anlamak için önce havuzu anlatalım.
 
 **Adım 1. Havuzu hazırladık (deneyden önce, bir kez).**
-Her soru için ilgili Wikipedia sayfalarını indirdik. Bütün sayfaları **tek bir ortak havuza** koyduk. Toplam **376 sayfa**.
+Her soru için ilgili Wikipedia sayfalarını indirdik. Bütün sayfaları **tek bir ortak havuza** koyduk. Toplam binlerce
+parça.
 
 **Adım 2. Sayfaları küçük parçalara böldük.**
-Her parça yaklaşık **100 kelime**. Toplam **32.734 parça** çıktı. Bir sayfanın tamamı modele sığmaz, ama birkaç paragraf sığar.
+Her parça yaklaşık **100 kelime**. Bir sayfanın tamamı modele sığmaz, ama birkaç paragraf sığar.
 
 **Adım 3. Her parçayı sayılara çevirdik (gömme / embedding).**
 Bu en zor kavram, bir benzetmeyle anlatalım.
