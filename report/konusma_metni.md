@@ -298,7 +298,7 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 > **anlamlı olarak iyi** çıktı (p 0,0001'in altında). Kullanıcı her iddianın dayandığı **Wikipedia bölümünü** görebiliyor.
 > Ve Türkçe soru alıp Türkçe cevap veren **çalışan bir demomuz** var.
 >
-> Sonraki adımda sistemi **TruthfulQA'nın tamamıyla** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
+> Sonraki adımda sistemi **TruthfulQA'nın tamamıyla (790 soru)** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
 > haber ve akademik kaynaklar ve Türkçe bir veri setiyle genişletmek istiyoruz.
 
 ---
