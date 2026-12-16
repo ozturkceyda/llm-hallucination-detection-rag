@@ -72,8 +72,8 @@
 >
 > **Birinci soru:** RAG halüsinasyonu azaltıyor mu? **Evet**, en büyük kazanç RAG'dan geldi: yüzde 32'den yüzde 24'e.
 >
-> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddiayı kaynağıyla
-> gösterdiği için cevap **kontrol edilebilir** hâle geliyor.
+> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddianın dayandığı
+> **Wikipedia parçası** da gösteriliyor.
 >
 > **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden anlamlı
 > olarak daha iyi.
@@ -90,7 +90,7 @@
 > Ve Türkçe soru alıp Türkçe cevap veren **çalışan bir demomuz** var.
 >
 > Sonraki adımda sistemi **TruthfulQA'nın tamamıyla (790 soru)** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
-> haber ve akademik kaynaklar ve Türkçe bir veri setiyle genişletmek istiyoruz.
+> haber ve akademik kaynaklarla genişletmek ve **Türkçe bir veri kümesinde, farklı bir doğrulayıcı modelle** denemek istiyoruz.
 
 ## Slayt 15. Teşekkürler (Hilal, ~10 saniye)
 

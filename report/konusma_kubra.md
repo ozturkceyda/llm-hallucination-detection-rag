@@ -14,10 +14,10 @@
 
 ## Slayt 5. Karşılaştırdığımız üç sistem: aynı soruya üç cevap (Kübra, ~1 dakika)
 
-**Slaytta:** M1, M2, M3'ün Denver sorusuna gerçek cevapları ve kararları; üstte "aynı model qwen3.8-27b, aynı istem, sıcaklık 0".
+**Slaytta:** M1, M2, M3'ün Denver sorusuna gerçek cevapları ve kararları; üstte "aynı model (qwen3.8-27b) ve aynı ayarlar".
 
-> Teşekkürler. Aynı Denver sorusunu üç sisteme sorduk. Üçünde de **aynı model**, Groq üzerinden çalışan qwen3.8-27b, aynı
-> talimat ve aynı ayarlar var. Tek fark, modele verilen yardım.
+> Teşekkürler. Aynı Denver sorusunu üç sisteme sorduk. Karşılaştırma adil olsun diye üçünde de **aynı modeli** ve aynı
+> ayarları kullandık. Tek fark: M2'de modele **kaynak verilmesi**, M3'te buna **ajanların eklenmesi**.
 >
 > **M1**'e soru doğrudan soruluyor, kaynak yok. Cevabı: yarım kalmış otopark ve maglev treni. **Uydurma.**
 >
@@ -56,8 +56,8 @@
 > **TruthfulQA**'dan 100 tuzaklı soru seçtik; sistemlerin cevap doğruluğunu bununla ölçtük. **RAGTruth**'ta uydurma
 > kısımları insanlar işaretlemiş; 150 cevabın **48'i** halüsinasyonlu. Tespit başarısını bununla ölçtük.
 >
-> Bilgi kaynağımız **Wikipedia**: **376 sayfayı** yaklaşık 100 kelimelik **32.734 parçaya** böldük, her parçayı anlamını
-> taşıyan sayılara çevirdik ve her soruya **en yakın 4 parçayı** modele verdik.
+> Bilgi kaynağımız **Wikipedia**: **376 sayfayı** yaklaşık 100 kelimelik **32.734 parçaya** böldük. Her soruda
+> anlamca **en yakın 4 parça** modele veriliyor.
 >
 > HaluEval'i kullanmadık, çünkü "uzun cevap halüsinasyondur" diyen basit bir kural bile **yüzde 94,5** doğru tahmin etti.
 >

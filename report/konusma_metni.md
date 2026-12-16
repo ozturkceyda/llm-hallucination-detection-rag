@@ -107,10 +107,10 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 
 ## Slayt 5. Karşılaştırdığımız üç sistem: aynı soruya üç cevap (Kübra, ~1 dakika)
 
-**Slaytta:** M1, M2, M3'ün Denver sorusuna gerçek cevapları ve kararları; üstte "aynı model qwen3.8-27b, aynı istem, sıcaklık 0".
+**Slaytta:** M1, M2, M3'ün Denver sorusuna gerçek cevapları ve kararları; üstte "aynı model (qwen3.8-27b) ve aynı ayarlar".
 
-> Teşekkürler. Aynı Denver sorusunu üç sisteme sorduk. Üçünde de **aynı model**, Groq üzerinden çalışan qwen3.8-27b, aynı
-> talimat ve aynı ayarlar var. Tek fark, modele verilen yardım.
+> Teşekkürler. Aynı Denver sorusunu üç sisteme sorduk. Karşılaştırma adil olsun diye üçünde de **aynı modeli** ve aynı
+> ayarları kullandık. Tek fark: M2'de modele **kaynak verilmesi**, M3'te buna **ajanların eklenmesi**.
 >
 > **M1**'e soru doğrudan soruluyor, kaynak yok. Cevabı: yarım kalmış otopark ve maglev treni. **Uydurma.**
 >
@@ -153,8 +153,8 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 > **TruthfulQA**'dan 100 tuzaklı soru seçtik; sistemlerin cevap doğruluğunu bununla ölçtük. **RAGTruth**'ta uydurma
 > kısımları insanlar işaretlemiş; 150 cevabın **48'i** halüsinasyonlu. Tespit başarısını bununla ölçtük.
 >
-> Bilgi kaynağımız **Wikipedia**: **376 sayfayı** yaklaşık 100 kelimelik **32.734 parçaya** böldük, her parçayı anlamını
-> taşıyan sayılara çevirdik ve her soruya **en yakın 4 parçayı** modele verdik.
+> Bilgi kaynağımız **Wikipedia**: **376 sayfayı** yaklaşık 100 kelimelik **32.734 parçaya** böldük. Her soruda
+> anlamca **en yakın 4 parça** modele veriliyor.
 >
 > HaluEval'i kullanmadık, çünkü "uzun cevap halüsinasyondur" diyen basit bir kural bile **yüzde 94,5** doğru tahmin etti.
 >
@@ -279,8 +279,8 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 >
 > **Birinci soru:** RAG halüsinasyonu azaltıyor mu? **Evet**, en büyük kazanç RAG'dan geldi: yüzde 32'den yüzde 24'e.
 >
-> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddiayı kaynağıyla
-> gösterdiği için cevap **kontrol edilebilir** hâle geliyor.
+> **İkinci soru:** Ajanlar ek fayda sağlıyor mu? **Evet**: yüzde 24'ten yüzde 21'e. Üstelik her iddianın dayandığı
+> **Wikipedia parçası** da gösteriliyor.
 >
 > **Üçüncü soru:** Doğrulama ajanı ne kadar iyi? **En iyi yöntem**: F1 0,73, AUROC 0,85 ve diğer tüm yöntemlerden anlamlı
 > olarak daha iyi.
@@ -299,7 +299,7 @@ bölümüyle ilgili soruları cevaplar; kimin cevaplayacağı belli değilse Cey
 > Ve Türkçe soru alıp Türkçe cevap veren **çalışan bir demomuz** var.
 >
 > Sonraki adımda sistemi **TruthfulQA'nın tamamıyla (790 soru)** denemek, yargıç modelin kararlarını **insanlarla kontrol etmek**,
-> haber ve akademik kaynaklar ve Türkçe bir veri setiyle genişletmek istiyoruz.
+> haber ve akademik kaynaklarla genişletmek ve **Türkçe bir veri kümesinde, farklı bir doğrulayıcı modelle** denemek istiyoruz.
 
 ---
 
