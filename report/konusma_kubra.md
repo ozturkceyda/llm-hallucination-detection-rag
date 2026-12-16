@@ -1,90 +1,68 @@
 # Konuşma Metni: Kübra Nur Sülük
 
-**Slaytların:** 4, 5, 6, 7, 8\
-**Süre:** Slayt 4 (45 saniye), Slayt 5 (50 saniye), Slayt 6 (1 dakika), Slayt 7 (50 saniye), Slayt 8 (1 dakika)\
+**Slaytların:** 5, 6, 7\
+**Süre:** Slayt 5 (1 dakika), Slayt 6 (1 dakika), Slayt 7 (1 dakika 15 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
 
-- **Başlama işareti:** Slayt 3 bitince **Ceyda** şunu söyleyecek: *"Veri setlerimizi anlatması için sözü Kübra'ya bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
+- **Başlama işareti:** Slayt 4 bitince **Ceyda** şunu söyleyecek: *"Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
 - **Bitiş:** Son slaytında sözü bir sonraki konuşmacıya (**Neva**) bırakıyorsun (cümle metinde yazıyor).
 - Cümleleri ezberlemek zorunda değilsin. **Kalın sayıları ve ana mesajı** doğru söyle, gerisini kendi cümlelerinle söyleyebilirsin. *İtalik* cümleler isteğe bağlı, süre yetmezse atla.
 
 ---
 
-## Slayt 4. Kullandığımız veri setleri (Kübra, ~45 saniye)
+## Slayt 5. Karşılaştırdığımız üç sistem: aynı soruya üç cevap (Kübra, ~1 dakika)
 
-**Slaytta:** TruthfulQA, RAGTruth, altta "HaluEval neden elendi? %94,5".
+**Slaytta:** M1, M2, M3'ün Denver sorusuna gerçek cevapları ve kararları; üstte "aynı model qwen3.8-27b, aynı istem, sıcaklık 0".
 
-> Teşekkürler. İki veri seti kullandık.
+> Teşekkürler. Aynı Denver sorusunu üç sisteme sorduk. Üçünde de **aynı model**, Groq üzerinden çalışan qwen3.8-27b, aynı
+> talimat ve aynı ayarlar var. Tek fark, modele verilen yardım.
 >
-> **TruthfulQA**, insanların sık yanıldığı tuzaklı sorulardan oluşuyor; her sorunun doğru cevabı var. Kaynağı Wikipedia
-> olan 474 sorudan **100 soru** seçtik ve sistemlerin cevap doğruluğunu ölçtük.
+> **M1**'e soru doğrudan soruluyor, kaynak yok. Cevabı: yarım kalmış otopark ve maglev treni. **Uydurma.**
 >
-> **RAGTruth**'ta ise modellerin yazdığı cevaplardaki uydurma kısımları **insanlar tek tek işaretlemiş**. Bunu halüsinasyonu
-> ne kadar iyi yakaladığımızı ölçmek için kullandık. 150 cevabın **48'i** halüsinasyonlu.
+> **M2**'de Wikipedia'da bir kez arama yapılıyor ve en yakın 4 parça modele veriliyor. Ama tek aramada doğru parça
+> gelmedi; model "kaynaklarda bilgi yok" dedi. **Yanlış değil ama işe yaramıyor.**
 >
-> HaluEval'i de inceledik. Ama sadece "uzun cevap halüsinasyondur" diyen tek satırlık bir kural bile **yüzde 94,5** doğru
-> tahmin etti. Yani veri setinde bir kısayol var; bu yüzden onu kullanmadık.
+> **M3**'te ajanlar kendi arama sorgularını yazıyor, cevabı iddia iddia kontrol ediyor ve gerekirse düzeltiyor. Cevabı:
+> tüneller bavul taşımak için; sığınak ya da uzaylı yuvası iddiaları komplo teorisi. **Hem doğru hem bilgilendirici.**
+>
+> Bu kararları ayrı bir yargıç model verdi.
 
-## Slayt 5. Bilgi kaynağını nasıl kurduk? RAG (Kübra, ~50 saniye)
+## Slayt 6. M3: dört ajan nasıl birlikte çalışıyor? (Kübra, ~1 dakika)
 
-**Slaytta:** 376 sayfa → 32.734 parça → vektör → FAISS → en iyi 4 parça; altta Denver için bulunan gerçek parça.
+**Slaytta:** Dört ajanın akışı ve rolleri; altta Denver taslağının 4 iddiası ve kararları.
 
-> RAG, modele cevap vermeden önce ilgili metinleri bulup vermek demek. Açık kitap sınavı gibi.
+> M3'te dört ajan var.
 >
-> Wikipedia'dan **376 sayfa** indirdik. Her sayfayı yaklaşık 100 kelimelik parçalara böldük; toplam **32.734 parça** oldu.
+> **Araştırma ajanı** arama sorgusu yazıp Wikipedia'dan parça getiriyor. **Cevap ajanı** bu parçalara bakarak taslak
+> yazıyor. **Doğrulama ajanı** taslağı küçük iddialara bölüp her birini kaynakla karşılaştırıyor: destekli, çelişiyor ya
+> da kanıt yok. **Düzeltme ajanı** da sorunlu kısmı cevaptan çıkarıyor.
 >
-> Her parçayı bge-small adlı bir modelle, anlamını temsil eden sayılara çevirdik. Anlamca benzer metinlerin sayıları da
-> birbirine yakın oluyor. Sonra FAISS ile bu parçaları aranabilir yaptık.
+> Hepsi destekliyse cevap kabul ediliyor. Kanıt eksikse sistem bir tur daha araştırıyor.
 >
-> Bir soru geldiğinde ona **en yakın 4 parça** modele veriliyor. Altta Denver sorusu için bulunan gerçek parçayı
-> görüyorsunuz: tünellerin **bavul taşımak** için olduğu yazıyor.
+> Altta gerçek bir örnek var. Denver taslağındaki **4 iddiadan 3'ü** kaynakla destekli. Ama "havalimanı yönetimi bunu
+> açıkladı" iddiasının kaynakta **kanıtı yok**.
+>
+> Kuralımız basit: **tek bir sorunlu iddia bile cevabı halüsinasyonlu yapar** ve güvenilirlik skorunu düşürür. Bu örneğin
+> devamını Neva bulgularda anlatacak.
 
-## Slayt 6. Üç sistem aynı soruya nasıl cevap verdi? (Kübra, ~1 dakika)
+## Slayt 7. Veri setleri, bilgi kaynağı ve metrikler (Kübra, ~1 dakika 15 saniye)
 
-**Slaytta:** M1, M2, M3'ün Denver cevapları ve kararları; üstte "aynı model, aynı istem, sıcaklık 0".
+**Slaytta:** Solda TruthfulQA, RAGTruth, Wikipedia kaynağı, HaluEval notu; sağda ölçütler ve hesapları.
 
-> Aynı soruyu üç sisteme sorduk. Üçünde de **aynı model** ve aynı ayarlar var. Tek fark, modele verilen yardım.
+> Solda kullandığımız veriler var.
 >
-> **M1** kaynaksız cevap veriyor ve **uyduruyor**: otopark ve maglev treni.
+> **TruthfulQA**'dan 100 tuzaklı soru seçtik; sistemlerin cevap doğruluğunu bununla ölçtük. **RAGTruth**'ta uydurma
+> kısımları insanlar işaretlemiş; 150 cevabın **48'i** halüsinasyonlu. Tespit başarısını bununla ölçtük.
 >
-> **M2**'ye Wikipedia'dan 4 parça verdik. Ama soruyla tek bir arama yaptığı için doğru parçayı bulamadı ve "bilgi yok"
-> dedi. Yanlış değil, ama **işe yaramıyor**.
+> Bilgi kaynağımız **Wikipedia**: **376 sayfayı** yaklaşık 100 kelimelik **32.734 parçaya** böldük, her parçayı anlamını
+> taşıyan sayılara çevirdik ve her soruya **en yakın 4 parçayı** modele verdik.
 >
-> **M3**'te ajanlar kendi arama sorgularını yazdı, doğru parçayı buldu ve **hem doğru hem bilgilendirici** bir cevap verdi.
+> HaluEval'i kullanmadık, çünkü "uzun cevap halüsinasyondur" diyen basit bir kural bile **yüzde 94,5** doğru tahmin etti.
 >
-> Bu doğru-yanlış kararlarını ayrı bir yargıç model verdi.
-
-## Slayt 7. Doğrulama ajanı nasıl karar veriyor? (Kübra, ~50 saniye)
-
-**Slaytta:** Denver taslağının 4 iddiası ve kararları; sağda üç karar türü ve RAGTruth'tan "Wardi" örneği.
-
-> Doğrulama ajanı cevabı küçük iddialara bölüyor ve her birini kaynakla karşılaştırıyor.
->
-> Her iddia üç karardan birini alıyor: **destekli**, **çelişiyor** ya da **kanıt yok**.
->
-> Solda Denver taslağının dört iddiası var; bu örneğin tamamını birazdan Neva anlatacak. Kuralımız basit: **tek bir iddia bile çelişiyor ya da kanıtsızsa, cevap
-> halüsinasyonlu sayılıyor.** Güvenilirlik skoru da buna göre hesaplanıyor.
->
-> Sağda RAGTruth'tan bir örnek. Cevap "Wardi'nin görünüşü hakkında çok az şey biliniyor" diyor. Ama kaynak onun boyunu,
-> saçını, gözlerini veriyor. Ajan bunu **çelişki** olarak yakaladı.
-
-## Slayt 8. Başarıyı nasıl ölçtük? (Kübra, ~1 dakika)
-
-**Slaytta:** Solda TruthfulQA ölçümü ve yargıcın Denver kararı, sağda recall, precision, F1, AUROC hesapları.
-
-> İki deneyi farklı ölçtük.
->
-> **TruthfulQA**'da 300 cevabı ayrı bir **yargıç model** okudu ve doğru cevapla karşılaştırdı. Hangi sistemin cevabı
-> olduğunu bilmiyordu. Doğruluk, 100 sorudan kaçının doğru cevaplandığı. Halüsinasyon oranı da yanlış olanların oranı.
->
-> **RAGTruth**'ta ise ajanın kararını insan etiketiyle karşılaştırdık.
->
-> Ajanımız 48 halüsinasyonlu cevabın **43'ünü** yakaladı: bu **recall 0,90**. Verdiği 70 alarmın 43'ü doğruydu: bu
-> **precision 0,61**. İkisinin dengesi **F1, 0,73**.
->
-> AUROC'ta 0,5 yazı-tura demek, 1 mükemmel demek. Bizimki **0,85**.
+> Sağda ölçtüklerimiz ve hesapları var. Örneğin ajanımız 48 halüsinasyonlu cevabın **43'ünü** yakaladı: **recall 0,90**.
+> Verdiği 70 alarmın 43'ü doğruydu: **precision 0,61**. İkisinin dengesi **F1, 0,73**.
 >
 > Sonuçları anlatması için sözü Neva'ya bırakıyorum.
 

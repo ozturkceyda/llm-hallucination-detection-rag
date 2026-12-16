@@ -1,39 +1,23 @@
 # Konuşma Metni: Neva Şahin
 
-**Slaytların:** 9, 10, 11\
-**Süre:** Slayt 9 (1 dakika), Slayt 10 (1 dakika), Slayt 11 (1 dakika)\
+**Slaytların:** 8, 9, 10\
+**Süre:** Slayt 8 (1 dakika), Slayt 9 (1 dakika), Slayt 10 (1 dakika 10 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
 
-- **Başlama işareti:** Slayt 8 bitince **Kübra** şunu söyleyecek: *"Sonuçları anlatması için sözü Neva'ya bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
+- **Başlama işareti:** Slayt 7 bitince **Kübra** şunu söyleyecek: *"Sonuçları anlatması için sözü Neva'ya bırakıyorum."* Bu cümleden sonra sen başlıyorsun.
 - **Bitiş:** Son slaytında sözü bir sonraki konuşmacıya (**Hilal**) bırakıyorsun (cümle metinde yazıyor).
 - **Senin için ek not:** Sayıları yavaş ve net söyle. Sınıf en çok senin bölümündeki sayıları hatırlayacak.
 - Cümleleri ezberlemek zorunda değilsin. **Kalın sayıları ve ana mesajı** doğru söyle, gerisini kendi cümlelerinle söyleyebilirsin. *İtalik* cümleler isteğe bağlı, süre yetmezse atla.
 
 ---
 
-## Slayt 9. M3 adım adım: ajanlar bir cevabı nasıl düzeltti? (Neva, ~1 dakika)
-
-**Slaytta:** Altı adım, solda taslak cevap, "Neden silindi?" kutusu, son cevap.
-
-> Teşekkürler. M3'ün içinde ne olduğunu gerçek bir kayıtla gösterelim.
->
-> **Araştırma ajanı** iki arama sorgusu yazıp 4 parça getirdi. **Cevap ajanı** bir taslak yazdı.
->
-> **Doğrulama ajanı** taslağı **4 iddiaya** böldü. Üçü kaynakla destekliydi. Ama "havalimanı yönetimi bunu açıkladı"
-> iddiasının kanıtı yoktu.
->
-> Sistem **bir tur daha araştırdı**, yine kanıt bulamadı. **Düzeltme ajanı** bu cümleyi cevaptan sildi.
->
-> Önemli bir nokta: düzeltme ajanı kaynağı değil, **cevabı** düzeltiyor. Bu soru için toplam 6 model çağrısı yapıldı. Bu
-> ajanları LangGraph ile bir akış olarak kurduk.
-
-## Slayt 10. Sonuç 1: Halüsinasyon %32'den %21'e indi (Neva, ~1 dakika)
+## Slayt 8. Sonuç 1: Halüsinasyon %32'den %21'e indi (Neva, ~1 dakika)
 
 **Slaytta:** Grafik 32 → 24 → 21, "%34 daha az halüsinasyon" ve hesabı.
 
-> İlk sonuç. 100 soruda kaynaksız model **32** soruyu yanlış cevapladı. RAG'lı sistem **24**, ajanlı sistem **21**.
+> Teşekkürler. İlk sonuç. 100 soruda kaynaksız model **32** soruyu yanlış cevapladı. RAG'lı sistem **24**, ajanlı sistem **21**.
 >
 > Yani 32 yanlıştan 11'i ortadan kalktı. 11 bölü 32, yaklaşık **yüzde 34 daha az halüsinasyon**.
 >
@@ -42,11 +26,26 @@
 > Bilgilendiricilik biraz düşüyor. Çünkü sistem emin olmadığında uydurmak yerine "kaynakta bilgi yok" diyor. Bizce yanlış
 > ama emin bir cevap, "bilmiyorum"dan daha zararlı.
 
-## Slayt 11. Sonuç 2: Ajanımız halüsinasyonu en iyi yakalayan yöntem (Neva, ~1 dakika)
+## Slayt 9. Sonuç 2: Ajanlar bir cevabı nasıl düzeltti? (Neva, ~1 dakika)
+
+**Slaytta:** Denver sorusunun 6 adımlık gerçek M3 kaydı, taslak cevap, "Neden silindi?" kutusu, son cevap.
+
+> Kübra'nın gösterdiği Denver örneğinin tamamını, deney kaydından adım adım gösterelim.
+>
+> **Araştırma ajanı** iki arama sorgusu yazıp 4 parça getirdi. **Cevap ajanı** bir taslak yazdı.
+>
+> **Doğrulama ajanı** taslağı 4 iddiaya böldü. Üçü destekliydi, ama "yönetim bunu açıkladı" iddiasının kanıtı yoktu.
+>
+> Sistem **bir tur daha araştırdı**, iki yeni parça getirdi, yine kanıt bulamadı. **Düzeltme ajanı** bu cümleyi cevaptan sildi.
+>
+> Önemli: düzeltme ajanı kaynağı değil, **cevabı** düzeltiyor. Bu soru için 2 araştırma turu ve 6 model çağrısı yapıldı;
+> son cevap hem doğru hem bilgilendirici. Bu ajanları LangGraph ile bir akış olarak kurduk.
+
+## Slayt 10. Sonuç 3: Ajanımız halüsinasyonu en iyi yakalayan yöntem (Neva, ~1 dakika 10 saniye)
 
 **Slaytta:** RAGTruth 150 cevap, yöntemlerin grafiği, sağda beş yöntemin kısa açıklaması.
 
-> İkinci sonuç, çalışmamızın **en güçlü** sonucu.
+> Üçüncü sonuç, çalışmamızın **en güçlü** sonucu.
 >
 > İnsanların etiketlediği 150 cevapta beş yöntemi karşılaştırdık; sağda her birinin ne yaptığı yazıyor.
 >

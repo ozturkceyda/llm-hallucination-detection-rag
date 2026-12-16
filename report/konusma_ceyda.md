@@ -1,7 +1,7 @@
 # Konuşma Metni: Ceyda Öztürk
 
-**Slaytların:** 1, 2, 3\
-**Süre:** Slayt 1 (20 saniye), Slayt 2 (1 dakika), Slayt 3 (1 dakika)\
+**Slaytların:** 1, 2, 3, 4\
+**Süre:** Slayt 1 (30 saniye), Slayt 2 (1,5 dakika), Slayt 3 (40 saniye), Slayt 4 (40 saniye)\
 **Sunum:** 17 Aralık 2026 Perşembe, toplam 12 dakika
 
 ## Ne zaman başlıyorsun, ne zaman bitiriyorsun?
@@ -13,50 +13,70 @@
 
 ---
 
-## Slayt 1. Başlık (Ceyda, ~20 saniye)
+## Slayt 1. Başlık (Ceyda, ~30 saniye)
 
 **Slaytta:** Proje adı, grup üyeleri, sağda "iddia bazında doğrulama" kartı (yeşil, kırmızı, gri).
 
-> Hocam, herkese merhaba. Biz Ceyda, Kübra, Neva ve Hilal. Projemizde büyük dil modellerinin uydurma bilgi üretmesini,
-> yani **halüsinasyonu**, ölçtük ve azaltmaya çalıştık. Bunun için **üç sistem** kurduk ve aynı sorularla karşılaştırdık.
-> Şimdi adım adım ne yaptığımızı anlatacağız.
+> Hocam, herkese merhaba. Biz Ceyda, Kübra, Neva ve Hilal. Projemiz büyük dil modellerinin uydurma bilgi üretmesi,
+> yani **halüsinasyon** üzerine. Bu sorunu **tespit eden** ve **azaltan** üç sistemi aynı koşullarda karşılaştırdık.
+> Sağdaki kart, sistemimizin yaptığı işi özetliyor: cevabı küçük iddialara bölüyor ve her birini kaynakla kontrol
+> ediyor. Sunum boyunca bu üç renk aynı anlama geliyor: **yeşil doğru, kırmızı yanlış, gri doğrulanamadı**.
 
-## Slayt 2. Problem ve amacımız (Ceyda, ~1 dakika)
+## Slayt 2. Problem (Ceyda, ~1,5 dakika)
 
-**Slaytta:** Halüsinasyon tanımı, Denver örneği, sağda üç araştırma sorusu (AS1, AS2, AS3).
+**Slaytta:** Halüsinasyonun tanımı, iki türü, sağda Denver Havalimanı örneği.
 
-> Halüsinasyon, modelin **doğru gibi görünen ama uydurma** bir bilgi vermesi.
+> ChatGPT gibi büyük dil modelleri çok akıcı yazıyor. Ama bazen gerçekte olmayan bir bilgiyi de aynı güvenle söylüyorlar.
+> Buna **halüsinasyon** diyoruz.
 >
-> Soldaki örnek bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynaksız model, yarım
-> kalmış bir yeraltı otoparkı ve hiç bitirilmemiş bir maglev treni için tüneller olduğunu söyledi. Çok akıcı, çok emin ve
-> **yanlış**. Gerçekte tüneller **bavul taşımak** için kullanılıyor.
+> Halüsinasyonun iki türü var. Birincisi, cevabın **gerçeklerle çelişmesi**. İkincisi, modele bir kaynak verdiğimiz hâlde
+> cevabın **o kaynakla çelişmesi** ya da kaynakta olmayan bir şey söylemesi.
 >
-> Model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bilgisi eğitimde okuduğu
-> metinlerden geliyor ve belli bir tarihte donmuş durumda. Bilmediği yerde boşluğu akıcı bir uydurmayla dolduruyor.
+> Sağdaki örnek tamamen bizim deneyimizden. Modele "Denver Havalimanı'nın altında ne var?" diye sorduk. Kaynak
+> verilmeyen model, yarım kalmış dev bir otopark ve maglev treni için tüneller olduğunu söyledi. Cümle çok akıcı, çok emin
+> ve **yanlış**. Bizim sistemimiz ise kaynağa baktı ve doğru cevabı buldu: altta bagaj tünelleri var. Bunu sonuçlarda göstereceğiz.
 >
-> Bu yüzden üç soru sorduk. **Bir:** modele Wikipedia'dan kaynak vermek halüsinasyonu azaltır mı? **İki:** cevabı kontrol
-> eden ajanlar eklemek ek fayda sağlar mı? **Üç:** doğrulama ajanımız halüsinasyonlu cevabı ne kadar iyi yakalar?
+> Peki kaynaksız model bu cevabı nereden buldu? Hiçbir yere bakmadı; **tamamen kendi hafızasından** yazdı. Bu model
+> Alibaba'nın eğittiği **Qwen**. Biz onu **Groq** adlı bir şirketin sunucularında, internet üzerinden çalıştırıyoruz.
+> Groq modeli eğitmiyor, sadece hızlıca çalıştırıyor. Modelin bilgisi eğitimde okuduğu metinlerden geliyor ve belli bir
+> tarihte donmuş durumda; canlı arama yapmıyor. Bilmediği yerde de boşluğu akıcı bir uydurmayla dolduruyor.
+>
+> Sağlık, hukuk ya da eğitim gibi alanlarda bu tür emin ama yanlış cevaplar ciddi zarar verebilir. Projemizin çıkış noktası bu.
 
-## Slayt 3. Projede adım adım ne yaptık? (Ceyda, ~1 dakika)
+## Slayt 3. Amaç ve araştırma soruları (Ceyda, ~40 saniye)
 
-**Slaytta:** Beş adım ve her adımda kullanılan araçlar.
+**Slaytta:** AS1, AS2, AS3 kutuları.
 
-> Projeyi beş adımda yaptık.
+> Üç soruya cevap aradık.
 >
-> **Birinci adım:** veri setlerini inceledik ve seçtik.
+> **Birinci soru:** Modele dış bir kaynak, yani Wikipedia eklemek, halüsinasyonu azaltıyor mu? Buna RAG diyoruz; birazdan
+> anlatacağız.
 >
-> **İkinci adım:** Wikipedia'dan bir bilgi kaynağı kurduk. **376 sayfayı** yaklaşık 100 kelimelik **32 bin parçaya**
-> böldük ve aranabilir hâle getirdik.
+> **İkinci soru:** RAG'in üstüne ajanlar eklemek ek bir fayda sağlıyor mu, bunun bedeli ne?
 >
-> **Üçüncü adım:** üç sistemi kodladık. Modelimiz Alibaba'nın eğittiği **Qwen**. Onu **Groq** adlı bir şirketin
-> sunucularında, internet üzerinden çalıştırdık. Groq modeli eğitmiyor, sadece hızlıca çalıştırıyor; biz de soruyu bir API
-> anahtarıyla gönderip cevabı geri alıyoruz.
+> **Üçüncü soru:** Doğrulama ajanımız halüsinasyonlu cevapları ne kadar iyi yakalıyor?
 >
-> **Dördüncü adım:** deneyleri ücretsiz Google Colab'da çalıştırdık.
+> İlk iki soru halüsinasyonu **azaltmakla**, üçüncüsü onu **tespit etmekle** ilgili. Bu ikisini ayrı ayrı ölçtük.
+
+## Slayt 4. İlgili çalışmalar (Ceyda, ~40 saniye)
+
+**Slaytta:** Tespit, azaltma, doğrulama ve ajanlar kartları; her kartın altında "Bizde: ..." satırı.
+
+> Literatürde üç ana yaklaşım var.
 >
-> **Beşinci adım:** sonuçları ölçtük ve birazdan göstereceğimiz Türkçe demoyu kurduk. Bütün kod ve sonuçlar GitHub'da.
+> Birincisi halüsinasyonu **tespit eden** yöntemler, örneğin SelfCheckGPT. **Bizde:** bunları karşılaştırma yöntemi olarak
+> çalıştırdık.
 >
-> Veri setlerimizi anlatması için sözü Kübra'ya bırakıyorum.
+> İkincisi modele dış kaynak vererek halüsinasyonu **azaltan** RAG yöntemleri. **Bizde:** bu, M2 sistemimiz; model artı
+> Wikipedia'dan en yakın 4 parça.
+>
+> Üçüncüsü modelin kendi cevabını adım adım **doğruladığı** ajan yöntemleri. **Bizde:** bu, M3; araştır, cevapla, doğrula,
+> düzelt diye çalışan 4 ajan.
+>
+> Çoğu çalışma tek bir yöntem öneriyor. **Bizim farkımız**, bu üç yaklaşımı aynı model, aynı veri ve aynı koşullarda yan
+> yana koymamız.
+>
+> Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 
 ## Senin bölümünle ilgili olası sorular
 
