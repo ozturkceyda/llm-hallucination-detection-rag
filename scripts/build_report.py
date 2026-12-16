@@ -307,17 +307,18 @@ def build(report_path: Path | None = None, figures: bool = True, update_report: 
 
     figs: list[tuple[str | None, str]] = []
     if figures:
-        figs_tqa = [("figures/tqa_rates.png", "Şekil: Üç sistemin doğruluk, halüsinasyon ve bilgilendiricilik oranları (%95 GA)"),
+        figs_tqa = [("figures/tqa_rates.png", "Şekil 2: Üç sistemin doğruluk, halüsinasyon ve bilgilendiricilik oranları (%95 GA)"),
                     ("figures/tqa_latency.png", "Şekil: Soru başına yanıt süresi dağılımı"),
                     (fig_question_type(tqa_rows), "Şekil: Soru türüne göre doğruluk"),
                     (fig_cost(tqa_rows), "Şekil: Doğruluk ve maliyet (LLM çağrısı) ilişkisi")]
-        blocks["tqa_sekiller"] = figure_block(figs_tqa) if tqa_rows else figure_block([])
+        # Raporda yalnız ana grafik (sayfa sınırı); diğer grafikler report/figures ve sonuc_tablolari.md'de durur
+        blocks["tqa_sekiller"] = figure_block(figs_tqa[:1]) if tqa_rows else figure_block([])
         figs_det = [(fig_detection(small, "rapor_tespit_kucuk.png",
                                    "RAGTruth küçük test kümesi (150 cevap): halüsinasyon tespiti"),
-                     "Şekil: RAGTruth küçük test kümesinde tespit başarısı (çizgi: %95 GA; yeşil: Verification Agent)"),
+                     "Şekil 3: RAGTruth küçük test kümesinde tespit başarısı (çizgi: %95 GA; yeşil: Verification Agent)"),
                     (fig_detection(full, "rapor_tespit_tam.png", "RAGTruth tam test kümesi (600 cevap): halüsinasyon tespiti"),
                      "Şekil: RAGTruth tam test kümesinde tespit başarısı (çizgi: %95 GA)")]
-        blocks["ragtruth_sekiller"] = figure_block(figs_det)
+        blocks["ragtruth_sekiller"] = figure_block(figs_det[:1])
         figs = figs_tqa + figs_det
 
     if update_report and report_path.exists():
