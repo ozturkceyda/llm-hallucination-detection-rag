@@ -38,7 +38,8 @@ QUESTIONS = {
          "Model bilgiyi bir ansiklopediden okumuyor, en olası kelimeleri tahmin ediyor. Bilmediği konuda boş bırakmak "
          "yerine akıcı bir şey yazıyor; eğitim verisinde yanlış inanç çok geçiyorsa onu tekrarlıyor."),
         ("Literatürdeki çalışmalardan farkınız ne?",
-         "Çoğu çalışma tek bir yöntem öneriyor. Biz üç yaklaşımı aynı model, aynı veri ve aynı koşullarda yan yana koyduk."),
+         "Çoğu çalışma tek bir alana odaklanıyor. Projemizde M3 ajanı üçünü tek akışta birleştiriyor: kaynağı arıyor, "
+         "cevabı iddia iddia kontrol ediyor ve kanıtsız kısmı düzeltiyor. Bunu aynı koşullarda M1 ve M2 ile karşılaştırdık."),
         ("Tespit ile azaltma farkı ne?",
          "Tespit, yanlışı bulmak (duman dedektörü). Azaltma, yanlışın oluşmasını önlemek ya da düzeltmek. İkisini ayrı "
          "deneylerde ölçtük; M3 ikisini birlikte yapıyor."),

@@ -165,25 +165,26 @@ AS1: yanlış 32'den 24'e indi. AS2: 21'e indi, ama süre yaklaşık 5 katı, ç
 
 ## Slayt 4. İlgili çalışmalar (Ceyda, ~35 saniye)
 
-**Slaytta:** Üç sütun (Tespit, Azaltma, Doğrulama ve ajanlar); her çalışma için bir cümle ve her sütunun altında "Bizde:";
-en altta "Bizim farkımız".
+**Slaytta:** Üç sütun (Tespit, Azaltma, Doğrulama ve ajanlar); her çalışma için bir cümle ve her sütunun altında
+"Projedeki karşılığı:"; en altta "Projemizin katkısı: M3 ajanımız bu üç alanı tek akışta birleştiriyor".
 
 ### Söylenecekler
 
 > Literatürde üç kol var.
 >
 > **Tespit** yöntemleri cevapta uydurma var mı, onu buluyor. SelfCheckGPT aynı soruyu birkaç kez sorup cevaplar
-> tutarsızsa uydurma diyor; FActScore cevabı küçük iddialara bölüp her birini kaynakla kontrol ediyor.
+> tutarsızsa uydurma diyor; FActScore cevabı küçük iddialara bölüp her birini kaynakla kontrol ediyor. Projemizde
+> SelfCheckGPT'yi karşılaştırma yöntemi olarak çalıştırdık; iddialara bölme ise M3'ün Verification Agent'ında.
 >
 > **Azaltma** yöntemleri modele kaynak veriyor. RAG soruyla ilgili belgeleri bulup modele birlikte veriyor; Self-RAG ve
-> Corrective RAG bunun geliştirilmiş hâlleri.
+> Corrective RAG bunun geliştirilmiş hâlleri. Projemizde bunun karşılığı M2 ve M3'ün Research Agent'ı.
 >
 > **Doğrulama ve ajan** yöntemlerinde model cevabını kontrol ediyor: Chain-of-Verification'da kendine kontrol soruları
-> soruyor, CRITIC arama gibi araçlarla kontrol ediyor, Multiagent Debate'te birkaç model tartışıyor.
+> soruyor, CRITIC arama gibi araçlarla kontrol ediyor, Multiagent Debate'te birkaç model tartışıyor. Projemizde bunu M3'ün
+> Verification ve Correction ajanları yapıyor.
 >
-> Her sütunun altında bizdeki karşılığı yazıyor: SelfCheckGPT karşılaştırma yöntemimiz, RAG bizim M2'miz, doğrulayıp
-> düzelten ajanlar da M3. Bu çalışmalar genelde tek bir yöntemi deniyor; **biz üçünü aynı model, aynı 100 soru ve aynı
-> Wikipedia kaynağıyla yan yana ölçtük.**
+> Bu çalışmalar genelde **tek bir alana** odaklanıyor. Projemizin katkısı, M3 ajanımızın **üçünü tek akışta birleştirmesi**:
+> kaynağı kendisi arıyor, cevabı iddia iddia kaynakla kontrol ediyor ve kanıtsız kısmı düzeltiyor.
 >
 > Sistemlerimizi anlatması için sözü Kübra'ya bırakıyorum.
 
@@ -206,8 +207,8 @@ en altta "Bizim farkımız".
 ### Olası sorular
 
 **Sizin yönteminiz yeni bir yöntem mi?**
-Tamamen yeni bir algoritma değil. Katkımız, bu yaklaşımları aynı koşullarda adil biçimde karşılaştırmak ve iddia düzeyinde
-doğrulayan, kaynağını gösteren çalışan bir sistem kurmak.
+Tamamen yeni bir algoritma değil. Katkımız, kaynak arama, iddia düzeyinde tespit ve düzeltmeyi tek bir ajan akışında
+birleştirmek ve bunu aynı model, aynı 100 soru ve aynı Wikipedia ile M1 ve M2'ye karşı adil biçimde ölçmek.
 
 **Neden SelfCheckGPT'yi seçtiniz?**
 Kaynak gerektirmeyen en bilinen tespit yöntemi. Ajanımızın kaynağa bakmasının ne kadar fark yarattığını görmek için iyi bir
