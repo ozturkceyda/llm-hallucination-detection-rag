@@ -178,10 +178,10 @@ docs/figures/       English figures used in this README
 
 The course deliverables are in Turkish:
 
-- [Project report](report/rapor.md): introduction, literature review, method, results, discussion and references.
+- Project report ([PDF](report/rapor.pdf), [Markdown](report/rapor.md)): introduction, literature review, method, results, discussion and references.
 - [Code guide](KOD_REHBERI.md): which file does what, and how one question moves through the code.
 - [Study guide](report/calisma_rehberi.md): RAG, agents and metrics explained in plain language.
-- [Presentation outline](report/sunum_taslagi.md) and [result tables](report/sonuc_tablolari.md).
+- Presentation slides ([PDF](report/sunum.pdf)), [presentation outline](report/sunum_taslagi.md) and [result tables](report/sonuc_tablolari.md).
 
 ## Team
 

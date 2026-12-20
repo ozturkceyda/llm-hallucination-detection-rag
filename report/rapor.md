@@ -15,10 +15,10 @@
 
 # LLM'lerde Halüsinasyon Tespiti ve Azaltılması: RAG ve Multi-Agent Mimarilerinin Karşılaştırmalı Analizi
 
-2023469201 – Ceyda Öztürk<br>
-2022469239 – Kübra Nur Sülük<br>
-2023469208 – Neva Şahin<br>
-2023469176 – Hilal Kurt
+Ceyda Öztürk<br>
+Kübra Nur Sülük<br>
+Neva Şahin<br>
+Hilal Kurt
 
 <br>
 
