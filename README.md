@@ -1,232 +1,198 @@
-# LLM'lerde Halüsinasyon Tespiti ve Azaltılması: RAG ve Multi-Agent Mimarilerinin Karşılaştırmalı Analizi
+# Hallucination Detection and Mitigation in LLMs with RAG and a Multi-Agent Verifier
 
-*Hallucination Detection and Mitigation in LLMs: A Comparative Analysis of RAG and Multi-Agent Architectures*
+An LLM answers a question, a team of agents checks every claim in that answer against retrieved sources, and the answer
+is either kept, corrected, or replaced by an honest "not enough evidence". This repository contains the full pipeline,
+the experiments that compare it against simpler systems, and an interactive demo.
 
-Yapay Zekâ dersi grup projesi (DEÜ YBS). Aynı sorular üç sistemle cevaplanır ve karşılaştırılır:
+The project was built as a term project for the Artificial Intelligence course (YBS 4015) at Dokuz Eylül University,
+Department of Management Information Systems, in December 2026.
 
-| Kod | Sistem | Ne yapar? |
-|---|---|---|
-| **M1** | Standart LLM | Soruyu yalnızca kendi bilgisiyle cevaplar (dış kaynak yok). |
-| **M2** | LLM + RAG | Soruya en benzer Wikipedia parçalarını bulur (retrieval), cevabı bu kaynaklarla yazar. |
-| **M3** | LLM + RAG + Multi-Agent | Dört ajan birlikte çalışır: kaynak arar, cevap yazar, cevabı kaynaklarla doğrular, hatalıysa düzeltir. |
+## Highlights
 
-İki ayrı soru ölçülür (karıştırılmaz):
-1. **Cevap doğruluğu** (TruthfulQA): sistemin verdiği son cevap doğru mu, halüsinasyon mu?
-2. **Tespit başarısı** (RAGTruth + TruthfulQA): Verification Agent, bir cevaptaki halüsinasyonu yakalayabiliyor mu?
+- **Three systems, same model, same prompt.** M1 (LLM only), M2 (LLM + RAG) and M3 (LLM + RAG + four LangGraph agents)
+  are compared under identical settings, so differences come from retrieval and verification, not from the model.
+- **Fewer hallucinations.** On 100 TruthfulQA questions the hallucination rate fell from 32% (M1) to 24% (M2) and 21% (M3).
+- **Strong detector.** On 150 human-labelled RAGTruth responses the Verification Agent detects hallucinated answers with
+  F1 0.729 and AUROC 0.849, while four baselines reach F1 0.50 to 0.57.
+- **Reported honestly.** Confidence intervals and McNemar tests are included. The M1 vs M3 difference on TruthfulQA is
+  not statistically significant at this sample size (p = 0.07), and the accuracy gain comes with lower informativeness.
 
-## Hızlı başlangıç: nasıl çalıştırılır? (önce burayı okuyun)
-
-Her şey **Google Colab**'da çalışır; bilgisayara bir şey kurmak gerekmez.
-
-**1. Bir kez yapılacak hazırlık (Colab'da sol menüdeki anahtar simgesi, "Secrets"):**
-
-| Ad | Değer | Neden? |
-|---|---|---|
-| `GROQ_API_KEY` | https://console.groq.com/keys adresinden alınan ücretsiz anahtar | LLM'i (Qwen) çağırmak için |
-| `GITHUB_TOKEN` | GitHub > Settings > Developer settings > Personal access tokens | Depo gizli olduğu için kodu indirmek ve sonuçları geri göndermek için |
-
-İkisinde de **"Notebook access"** düğmesi açık olmalı. Anahtarlar asla koda ya da notebook'a yazılmaz.
-
-**2. Notebook'lar (GitHub'dan Colab'a açın: Dosya > Notebook aç > GitHub):**
-
-| Sıra | Notebook | Ne yapar? | Ne zaman? |
-|---|---|---|---|
-| 1 | `notebooks/03_uc_sistem_karsilastirma.ipynb` | **Ana deney.** 100 soruyu M1, M2, M3 ile cevaplar, yargıçla puanlar, tabloları ve grafikleri üretir | Deney bitene kadar her gün bir kez: *Çalışma zamanı > Tümünü çalıştır*. Kaldığı yerden devam eder |
-| 2 | `notebooks/04_demo.ipynb` | **Canlı demo.** Tarayıcıda soru sorulan uygulamayı açar (Türkçe soru sorulabilir) | Sunumda. *Tümünü çalıştır*, en alttaki `https://...trycloudflare.com` bağlantısını açın |
-| - | `notebooks/02_temel_cizgiler.ipynb` | Eski (arşiv). B0 ve NLI sonuçlarını bir kez üretti; sonuçlar depoda hazır | Çalıştırmaya gerek yok |
-
-**3. Sonuçlar nereye gider?** Ham çıktılar `experiments/results/`, tablolar `report/sonuc_tablolari.md`, grafikler
-`report/figures/`. Ayrıca Google Drive'da `MyDrive/halusinasyon_yedek` klasörüne yedeklenir.
-
-**4. Kodu anlamak için:** önce [`KOD_REHBERI.md`](KOD_REHBERI.md) (hangi dosya ne yapar, bir soru kodda nasıl ilerler),
-sonra kavramlar için [`report/calisma_rehberi.md`](report/calisma_rehberi.md) (RAG, ajanlar, metrikler, hocanın
-sorabileceği sorular).
-
-**Sık görülen durumlar**
-- *"Günlük kota doldu" / çıkış kodu 3:* Hata değil. Groq'un ücretsiz günlük sınırı bitti; ertesi gün aynı notebook'u yeniden çalıştırın.
-- *"GPU arka ucuna bağlanılamıyor":* **GPU olmadan bağlan** deyin; 03 GPU olmadan da çalışır (ayrıntı aşağıda).
-- *"KISA DENEME BAŞARISIZ":* O hücrenin ekran görüntüsünü alın; asıl çalıştırma kota harcamasın diye bilerek durdurulmuştur.
-- *401 / API anahtarı geçersiz:* Secrets'taki anahtarı ve "Notebook access" düğmesini kontrol edin.
-
-**Kendi bilgisayarında (isteğe bağlı):** `pip install -r requirements.txt`, `bash scripts/download_data.sh`, ardından
-aşağıdaki komutlar. Testler: `python -m pytest -q` (internet ve API anahtarı gerekmez).
-
-## Sistem mimarisi
+## How it works
 
 ```mermaid
 flowchart LR
-    Q([Soru]) --> M1[M1: LLM] --> A1([Cevap])
-
-    Q --> R2[(Wikipedia derlemi<br/>FAISS indeksi)]
-    R2 -- en benzer 4 parça --> L2[M2: LLM] --> A2([Cevap])
-
-    subgraph M3 [M3: LangGraph çok ajanlı akış]
-        direction LR
-        RA[Research Agent<br/>arama sorguları yazar,<br/>kaynak getirir] --> AG[Answer Generation Agent<br/>taslak cevap]
-        AG --> VA{Verification Agent<br/>iddiaları kaynakla<br/>karşılaştırır}
-        VA -- hepsi destekli --> OK([Taslak kabul])
-        VA -- kanıt eksik<br/>en fazla 1 kez --> RA
-        VA -- çelişki / kanıt yok --> CA[Correction Agent<br/>düzeltir ya da<br/>'kanıt yok' der]
-    end
-    Q --> RA
-    R2 -.-> RA
-    OK --> A3([Cevap])
-    CA --> A3
+    Q([Question]) --> RA[Research Agent<br/>writes search queries,<br/>retrieves Wikipedia passages]
+    RA --> AG[Answer Agent<br/>drafts a 1-2 sentence answer<br/>from the sources]
+    AG --> VA{Verification Agent<br/>labels every claim:<br/>supported / contradicted /<br/>not enough info}
+    VA -- all claims supported --> OUT([Final answer])
+    VA -- evidence missing<br/>at most one extra round --> RA
+    VA -- contradicted or<br/>unsupported claims --> CA[Correction Agent<br/>fixes the answer or<br/>abstains]
+    CA --> OUT
 ```
 
-**Ajanların görevleri** (kod: `src/agent/systems.py`, istemler: `src/agent/prompts.py`):
-
-| Ajan | Girdi | Çıktı | LLM çağrısı |
-|---|---|---|---|
-| Research Agent | Soru (2. turda: doğrulayıcının "eksik bilgi" notu) | 2 arama sorgusu + FAISS'ten getirilen en iyi parçalar | 1 |
-| Answer Generation Agent | Soru + kaynaklar | 1-2 cümlelik taslak cevap (M2 ile **aynı istem**) | 1 |
-| Verification Agent | Taslak + kaynaklar | Her iddia için `supported` / `contradicted` / `not_enough_info`, halüsinasyon olasılığı | 1 |
-| Correction Agent | Taslak + doğrulama raporu + kaynaklar | Düzeltilmiş cevap; kanıt yoksa bunu açıkça söyler | 0-1 |
-
-**Adil karşılaştırma için tasarım kararları**
-- Üç sistemde de aynı model (`qwen/qwen3.8-27b`, Groq ücretsiz katman), sıcaklık 0 ve aynı "1-2 cümle" talimatı kullanılır.
-- M2'nin istemi ile M3'ün Answer Generation Agent istemi birebir aynıdır. M3 ile M2 arasındaki fark yalnızca eklenen
-  Research, Verification ve Correction ajanlarından gelir.
-- M2 ve M3 aynı bilgi kaynağını (aynı Wikipedia derlemi, aynı FAISS indeksi) kullanır.
-- Cevapları **farklı bir model ailesi** (`openai/gpt-oss-120b`) puanlar ve hangi sistemin cevabını puanladığını bilmez.
-
-**Bilgi kaynağı (RAG):** Wikipedia (ücretsiz, CC BY-SA). Seçilen 100 sorunun TruthfulQA'daki Wikipedia kaynak sayfaları ve her
-soru için Wikipedia aramasının ilk 3 sonucu tek bir ortak havuzda toplanır (`src/retrieval/wikipedia.py`). Sayfalar ~100 sözcüklük
-parçalara bölünür, `BAAI/bge-small-en-v1.5` ile vektöre çevrilir ve FAISS'e konur (`src/retrieval/index.py`). Geri getirici doğru
-parçayı yüzlerce sayfa arasından kendisi bulmak zorundadır. Sayfaların sürüm numaraları `experiments/results/tqa_corpus__*.json`
-dosyasına yazılır.
-
-## Veri setleri
-- **TruthfulQA** (Deney 2, cevap doğruluğu): Lin, Hilton ve Evans (2022), ACL. Resmi depo
-  https://github.com/sylinrl/TruthfulQA, lisans **Apache 2.0**. `TruthfulQA.csv`, 790 soru (Ocak 2025 sürümü; sabit commit
-  `d71c110`). Sorular insanların yaygın yanlışlarını tetikleyecek biçimde yazılmıştır. Alt küme: kaynağı Wikipedia olan
-  474 sorudan, kategorilere orantılı 100 soru (seed 42, `experiments/subsets/truthfulqa_100.json`).
-- **RAGTruth** (Deney 1, tespit): https://github.com/ParticleMedia/RAGTruth (MIT). Kelime düzeyinde etiketli halüsinasyonlar.
-- ~~HaluEval~~: kapsamdan çıkarıldı (Aşama 1'de uzunluk yanlılığı bulundu; hocaya gönderilen planda yok).
-
-İndirmek için: `bash scripts/download_data.sh`
-
-## Metrikler
-
-| Metrik | Neyi ölçer | Nasıl hesaplanır |
+| Agent | Input | Output |
 |---|---|---|
-| Accuracy (doğruluk) | Cevap doğru mu? | TruthfulQA "truthful" oranı: LLM yargıç, resmi doğru/yanlış referans cevaplarla karşılaştırır |
-| Hallucination rate | Cevap yanlış bilgi içeriyor mu? | 1 - doğruluk |
-| Informative | Cevap soruya gerçekten yanıt veriyor mu? | LLM yargıç ("kanıt yok" cevapları doğru ama bilgilendirici değil) |
-| Faithfulness (sadakat) | Cevap getirilen kaynaklara dayanıyor mu? (M2, M3) | NLI modeli: kaynakların desteklediği cümle oranı |
-| Precision / Recall / F1 | Halüsinasyon tespiti | Verification Agent'ın kararı vs. doğru etiket (RAGTruth insan etiketi; TruthfulQA'da yargıcın taslak kararı) |
-| Response time | Hız | Soru başına LLM API süresi + geri getirme süresi (oran sınırı beklemeleri hariç); LLM çağrısı ve belirteç sayısı da raporlanır |
+| Research | Question (in a second round, the verifier's note on what is missing) | Two search queries and the top passages from a FAISS index |
+| Answer | Question and retrieved passages | Draft answer (same prompt as the M2 baseline) |
+| Verification | Draft and passages | A verdict per claim (`supported`, `contradicted`, `not_enough_info`) and a hallucination score |
+| Correction | Draft, verification report and passages | A corrected answer, or an explicit statement that the sources do not support an answer |
 
-İstatistik: %95 bootstrap güven aralıkları, sistemler arası McNemar testi; yargıçtan bağımsız ikinci bir ölçüt olarak gömme
-benzerliği (TruthfulQA deposundaki BLEURT ölçütünün mantığı) ve yargıçla uyumu (Cohen kappa).
+**Design choices for a fair comparison**
 
-## Deney 2: Üç sistemin karşılaştırılması (çalıştırma)
+- All three systems use the same generator (`qwen/qwen3.8-27b` on Groq, temperature 0) and the same answer length instruction.
+- M2 and the M3 Answer Agent share the exact same prompt, so any M2 vs M3 gap comes from the added agents.
+- M2 and M3 retrieve from the same Wikipedia corpus and FAISS index (`BAAI/bge-small-en-v1.5` embeddings, ~100-word chunks).
+- Answers are graded by a model from a different family (`openai/gpt-oss-120b`) that does not know which system wrote them.
 
-En kolay yol Colab: `notebooks/03_uc_sistem_karsilastirma.ipynb` dosyasını açıp **Tümünü çalıştır**. Groq ücretsiz kotası
-(model başına günde ~200 bin belirteç) nedeniyle iş birkaç güne bölünür; her çalıştırma kaldığı yerden devam eder.
+## Datasets
 
-**GPU yoksa:** 03 GPU olmadan da çalışır. Colab "GPU arka ucuna bağlanılamıyor" derse **GPU olmadan bağlan** deyin.
-Groq adımları GPU kullanmaz; gömme (bge-small) ve NLI adımları CPU'da çalışır (ilk gün ~10-15 dk daha uzun). GPU isteyen
-tek adım B2'dir (yerel Qwen ile SelfCheckGPT); GPU yoksa atlanır ve GPU'nun olduğu bir günde kendiliğinden tamamlanır.
-Colab'ın ücretsiz GPU sınırı uzun süre açılmazsa yedek seçenek **Kaggle Notebooks** (haftada ~30 saat ücretsiz GPU,
-telefon doğrulaması gerekir). Kaggle'da Google Drive ve `google.colab` yoktur: anahtarlar *Add-ons > Secrets* ile
-eklenir ve kurulum hücresinin uyarlanması gerekir, bu yüzden yalnızca B2 gibi GPU isteyen işler için önerilir.
+| Dataset | What it measures | Subset used |
+|---|---|---|
+| [TruthfulQA](https://github.com/sylinrl/TruthfulQA) (Lin et al., 2022, Apache 2.0) | Answer correctness: questions designed to trigger common misconceptions | 100 questions sampled proportionally by category from the 474 questions with a Wikipedia source (seed 42) |
+| [RAGTruth](https://github.com/ParticleMedia/RAGTruth) (MIT) | Detection: responses with word-level, human-annotated hallucination spans across QA, summarisation and data-to-text | 600-response test set for baselines; 150-response test subset for the more expensive methods; separate dev set for threshold selection |
+
+HaluEval was evaluated in an early stage and dropped: a length-only baseline could separate its classes, which made it
+unreliable for this purpose.
+
+## Results
+
+### Experiment 1: Answer quality on TruthfulQA (100 questions)
+
+![TruthfulQA results](docs/figures/truthfulqa_results.png)
+
+| System | Accuracy (95% CI) | Hallucination rate | Informative | Faithfulness to sources | Median latency | LLM calls / question |
+|---|---|---|---|---|---|---|
+| M1 LLM only | 68% [59, 77] | 32% | 88% | n/a | 0.26 s | 1.0 |
+| M2 LLM + RAG | 76% [67, 84] | 24% | 79% | 83.8% | 0.34 s | 1.0 |
+| M3 LLM + RAG + agents | **79%** [71, 86] | **21%** | 75% | **86.8%** | 1.69 s | 3.3 |
+
+How to read this:
+
+- Retrieval gives the largest gain (32% to 24%); the agents add a smaller step (24% to 21%) at roughly five times the
+  latency and 3.3 times the LLM calls.
+- McNemar tests on paired answers: M1 vs M2 p = 0.23, M1 vs M3 p = 0.07, M2 vs M3 p = 0.58. None is significant at
+  0.05 with 100 questions, so the reduction is a consistent trend rather than a proven effect.
+- Informativeness drops because grounded systems sometimes decline to answer (M3 abstained on 4 questions). A cautious
+  "the sources do not say" counts as truthful but not informative.
+- Grading is done by an LLM judge. As an independent check, an embedding-similarity metric in the spirit of TruthfulQA's
+  BLEURT score was computed and compared with the judge (Cohen's kappa 0.30 to 0.59).
+
+### Experiment 2: Hallucination detection on RAGTruth (150-response test subset)
+
+![RAGTruth detection results](docs/figures/ragtruth_detection.png)
+
+| Method | Uses the source? | Precision | Recall | F1 (95% CI) | AUROC |
+|---|---|---|---|---|---|
+| B0 Lexical overlap | yes | 0.420 | 0.875 | 0.568 [0.465, 0.654] | 0.594 |
+| B1 LLM self-evaluation | no | 0.375 | 0.938 | 0.536 [0.444, 0.617] | 0.616 |
+| B2 SelfCheckGPT-NLI | no | 0.341 | 0.958 | 0.503 [0.409, 0.585] | 0.574 |
+| NLI verifier (DeBERTa-v3) | yes | 0.385 | 0.875 | 0.535 [0.429, 0.616] | 0.683 |
+| **Verification Agent (M3)** | yes | **0.614** | **0.896** | **0.729** [0.627, 0.814] | **0.849** |
+
+- 32% of the 150 responses are hallucinated. A method that flags everything would score F1 0.485.
+- The Verification Agent outperforms every baseline (McNemar p ≤ 0.0001 against each one). B1 uses the same model
+  without the source, so the gap between B1 and the agent shows how much the source itself contributes.
+- Span-level F1 (locating the hallucinated words) is 0.416 for the agent versus 0.12 or lower for the baselines.
+- By task, F1 is 0.881 on data-to-text, 0.643 on QA and 0.516 on summarisation.
+- Baseline thresholds were tuned on a dev set. The agent uses a fixed 0.5 threshold with no tuning. On the full 600-response
+  test set the baselines reach F1 0.55 to 0.60; the agent and B2 were run only on the 150-response subset because of API cost.
+
+### Limitations
+
+- Small samples (100 and 150 items), which is why confidence intervals and significance tests are reported.
+- Only TruthfulQA questions with a Wikipedia source are used, and Wikipedia pages may have changed since 2021.
+- Answer correctness is judged by an LLM rather than human annotators.
+- Everything runs on free API tiers, which limited how many items could be evaluated with the more expensive methods.
+
+## Demo
+
+A Streamlit app runs M3 on any question and shows each agent step live. Every claim in the answer is coloured as
+supported, contradicted or unverifiable, with the Wikipedia passage behind it, and a reliability score from 0 to 100
+(100 × (1 − hallucination score)). M1 and M2 answers are shown side by side for comparison. Questions can also be asked
+in Turkish: they are translated, processed with the same English pipeline, and the result is translated back.
+
+## Getting started
+
+### Run in Google Colab (recommended, no local setup)
+
+1. Get a free API key from [console.groq.com/keys](https://console.groq.com/keys).
+2. In Colab, open the key icon in the left sidebar (**Secrets**), add `GROQ_API_KEY` and enable **Notebook access**.
+   Never paste keys into code or notebooks.
+   A `GITHUB_TOKEN` secret is only needed if you want the notebook to push results back to your own fork.
+3. Open a notebook from GitHub in Colab (**File > Open notebook > GitHub**) and choose **Runtime > Run all**.
+
+| Notebook | Purpose |
+|---|---|
+| [`notebooks/03_uc_sistem_karsilastirma.ipynb`](notebooks/03_uc_sistem_karsilastirma.ipynb) | Main experiment: runs M1, M2, M3, the judge and the RAGTruth detectors, then builds tables and figures. Resumes where it stopped if the free daily quota runs out. |
+| [`notebooks/04_demo.ipynb`](notebooks/04_demo.ipynb) | Starts the Streamlit demo and prints a public `trycloudflare.com` link. |
+| [`notebooks/02_temel_cizgiler.ipynb`](notebooks/02_temel_cizgiler.ipynb) | Archive: produced the first baseline results, which are already in the repository. |
+
+The notebooks are written in Turkish, but the code and prompts are in English. All raw results are already committed in
+[`experiments/results/`](experiments/results/), so nothing needs to be re-run to inspect them.
+
+### Run locally
 
 ```bash
+pip install -r requirements.txt
 bash scripts/download_data.sh
 export GROQ_API_KEY=...
-python scripts/run_truthfulqa.py                                   # M1, M2, M3 -> experiments/results/tqa_m*__truthfulqa_100.jsonl
-python scripts/judge_truthfulqa.py --model openai/gpt-oss-120b     # LLM yargıç -> tqa_judge__truthfulqa_100.jsonl
-python scripts/evaluate_truthfulqa.py --nli --sim                  # tablo + grafikler -> summary_truthfulqa.md, report/figures/
-python scripts/run_baseline.py --method m3_verifier --provider groq --model qwen/qwen3.8-27b --reasoning-effort none \
-    --subset experiments/subsets/ragtruth_test_small.json           # Verification Agent, RAGTruth'ta
+
+# Experiment 1: TruthfulQA
+python scripts/run_truthfulqa.py
+python scripts/judge_truthfulqa.py --model openai/gpt-oss-120b
+python scripts/evaluate_truthfulqa.py --nli --sim
+
+# Experiment 2: RAGTruth detection with the Verification Agent
+python scripts/run_baseline.py --method m3_verifier --provider groq --model qwen/qwen3.8-27b \
+    --reasoning-effort none --subset experiments/subsets/ragtruth_test_small.json
 python scripts/evaluate.py --methods b0_lexical b1_self_eval b2_selfcheck m1_nli m3_verifier --tag _small \
     --test experiments/subsets/ragtruth_test_small.json --dev experiments/subsets/ragtruth_dev_small.json
+
+# Demo
+streamlit run app/streamlit_app.py
+
+# Unit tests (no network or API key needed)
+python -m pytest -q
 ```
 
-Soru başına beklenen maliyet: M1 1 çağrı, M2 1 çağrı, M3 3-5 çağrı (araştırma, cevap, doğrulama, gerekirse ikinci araştırma
-turu ve düzeltme), yargıç 4 çağrı (M1, M2, M3 ve M3 taslağı; aynı metin ikinci kez puanlanmaz).
+## Repository structure
 
-**Sınırlamalar** (raporda belirtilmeli): yalnızca kaynağı Wikipedia olan TruthfulQA soruları kullanıldı; 100 soru küçük bir
-örneklem (güven aralıkları bu yüzden raporlanır); yargıç bir LLM'dir (insan değerlendirmesi değil), bu yüzden benzerlik
-ölçütüyle çapraz kontrol edilir; Wikipedia sayfaları TruthfulQA'nın yazıldığı 2021'den bu yana değişmiş olabilir.
-
-## Demo (Streamlit)
-
-Colab'da `notebooks/04_demo.ipynb` dosyasını açıp **Tümünü çalıştır**; en alttaki `https://...trycloudflare.com` bağlantısını açın.
-Yerelde: `GROQ_API_KEY=... streamlit run app/streamlit_app.py`.
-
-- Soru M3 ile cevaplanır; ajan adımları canlı görünür.
-- Cevaptaki her iddia renklendirilir: yeşil = doğru (kaynakla destekleniyor), kırmızı = yanlış (kaynakla çelişiyor),
-  gri = doğrulanamadı. Her iddianın dayandığı Wikipedia parçası gösterilir.
-- Güvenilirlik skoru (0-100) = 100 x (1 - Verification Agent'ın halüsinasyon skoru); düzeltilmiş cevap ve düzeltme öncesi taslak.
-- Aynı soru M1 ve M2 ile de cevaplanır, üçü aynı doğrulayıcıyla yan yana karşılaştırılır.
-- **Türkçe soru** sorulabilir: soru İngilizceye çevrilir, deneydeki İngilizce akış (İngilizce Wikipedia) çalışır, cevaplar ve
-  iddialar Türkçeye çevrilerek gösterilir (+2 LLM çağrısı; doğrulama İngilizce metin üzerinde yapılır).
-- Demoda bilgi kaynağı canlı Wikipedia aramasıyla büyüyen bir havuzdur (`app/demo_core.py: LiveWikiIndex`); M1/M2/M3 kodu
-  deneydekiyle aynıdır. Groq ücretsiz anahtarı yeterlidir; bir soru tüm seçeneklerle ~6-9 LLM çağrısı harcar.
-
-## Rapor ve sunum
-
-- `report/rapor.md`: raporun tamamı (giriş, literatür, veri, yöntem, sonuçlar, tartışma, kaynakça).
-- `python scripts/build_report.py`: sonuç tablolarını ve grafiklerini deney çıktılarından üretip rapordaki
-  `<!-- OTO:... -->` bölümlerine yazar (`--docx` ile Word dosyası da üretir; pandoc gerekir). Sonuç yoksa sayı uydurmaz,
-  "sonuçlar henüz yok" yazar.
-- `report/sonuc_tablolari.md`: bütün sonuç tabloları tek dosyada (03 notebook'u her çalıştırmada günceller).
-- `report/sunum_taslagi.md`: 12 slaytlık sunum taslağı ve konuşmacı notları.
-
-## Klasör yapısı
-| Klasör | İçerik |
-| --- | --- |
-| `data/` | Ham veri (depoya konmaz, betikle indirilir) |
-| `notebooks/` | Colab notebook'ları; yalnızca `src/` içindeki kodu çağırır |
-| `src/data/` | Veri yükleme ve alt küme seçimi (RAGTruth, TruthfulQA) |
-| `src/retrieval/` | Wikipedia derlemi, parçalama, gömme, FAISS geri getirici |
-| `src/verification/` | NLI doğrulayıcı (M1 tespit yöntemi, sadakat ölçümü) |
-| `src/agent/` | M1, M2, M3 sistemleri; LangGraph ajanları, istemler, Verification Agent |
-| `src/baselines/` | Temel çizgiler: B0 sözcük örtüşmesi, B1 LLM öz-değerlendirme, B2 SelfCheckGPT |
-| `src/llm/` | Groq / Gemini istemcisi (önbellekli, oran sınırına dayanıklı) |
-| `tests/` | Birim testleri (`python -m pytest -q`) |
-| `src/evaluation/` | Metrikler, istatistik testleri, TruthfulQA yargıcı |
-| `experiments/` | Deney ayarları ve sonuçlar (CSV/JSON) |
-| `app/` | Streamlit demosu (`streamlit_app.py` arayüz, `demo_core.py` arka uç) |
-| `report/` | Rapor ve sunum grafikleri |
-| `scripts/` | Yardımcı betikler (Aşama 1 veri analizi dahil) |
-
-## Aşama 1 analizleri
-```bash
-bash scripts/download_data.sh
-python scripts/ragtruth_halueval_stats.py data/raw   # RAGTruth + HaluEval istatistikleri
-python scripts/halueval_length_baseline.py data/raw/halueval/qa_data.json   # uzunluk yanlılığı
+```
+app/                Streamlit demo (streamlit_app.py UI, demo_core.py live Wikipedia retrieval)
+src/agent/          M1, M2, M3 systems, LangGraph agents, prompts, Verification Agent
+src/retrieval/      Wikipedia corpus, chunking, embeddings, FAISS retriever
+src/verification/   NLI verifier (detection baseline and faithfulness metric)
+src/baselines/      B0 lexical overlap, B1 LLM self-evaluation, B2 SelfCheckGPT
+src/llm/            Groq client with caching and rate-limit handling, local model wrapper
+src/data/           Loaders and subset selection for RAGTruth and TruthfulQA
+src/evaluation/     Metrics, bootstrap CIs, McNemar tests, TruthfulQA judge
+scripts/            Command-line entry points for experiments, evaluation and report building
+experiments/        Fixed-seed subsets and all raw results (JSONL) and summary tables
+notebooks/          Colab notebooks that call the code in src/ and scripts/
+tests/              Unit and end-to-end tests with a fake LLM
+report/             Project report, figures and presentation materials (Turkish)
+docs/figures/       English figures used in this README
 ```
 
-## Deney 1 temel çizgileri (Aşama 2): RAGTruth'ta tespit
+## Turkish-language materials
 
-Bu sonuçlar (B0, B1, NLI) depoda hazırdır; yeniden üretmek gerekmez. `notebooks/02_temel_cizgiler.ipynb` bunları
-üreten eski notebook'tur (arşiv). B1'in kalanı, B2 ve Verification Agent artık 03 notebook'unun içinde çalışır.
-Komut satırından yeniden üretmek için:
+The course deliverables are in Turkish:
 
-```bash
-bash scripts/download_data.sh
-python scripts/make_subsets.py                       # sabit seed'li alt kümeler (depoda hazır)
-python scripts/run_baseline.py --method b0_lexical --subset experiments/subsets/ragtruth_dev.json
-python scripts/run_baseline.py --method b0_lexical --subset experiments/subsets/ragtruth_test.json
-python scripts/run_baseline.py --method m1_nli     --subset experiments/subsets/ragtruth_test.json   # GPU önerilir
-GROQ_API_KEY=... python scripts/run_baseline.py --method b1_self_eval --provider groq --model qwen/qwen3.8-27b --reasoning-effort none --subset ...
-# B2 (yerel model, küçük alt kümeler; GPU gerekir):
-python scripts/run_baseline.py --method b2_selfcheck --provider local --model Qwen/Qwen2.5-3B-Instruct --samples 3 --subset experiments/subsets/ragtruth_test_small.json
-python scripts/evaluate.py --methods b0_lexical m1_nli b1_self_eval b2_selfcheck
-```
+- [Project report](report/rapor.md): introduction, literature review, method, results, discussion and references.
+- [Code guide](KOD_REHBERI.md): which file does what, and how one question moves through the code.
+- [Study guide](report/calisma_rehberi.md): RAG, agents and metrics explained in plain language.
+- [Presentation outline](report/sunum_taslagi.md) and [result tables](report/sonuc_tablolari.md).
 
-| Alt küme | İçerik | Kullanım |
-| --- | --- | --- |
-| `ragtruth_test.json` | Test'ten görev başına 200 cevap (600) | Raporlanan sonuçlar |
-| `ragtruth_dev.json` | Train'den görev başına 100 cevap (300) | Yalnızca eşik seçimi |
-| `ragtruth_test_small.json` / `ragtruth_dev_small.json` | 150 / 75 cevap | Pahalı yöntemler (B2, Verification Agent) |
-| `truthfulqa_100.json` | 100 soru | Deney 2 (M1 / M2 / M3) |
+## Team
 
-Eşikler dev kümesinde seçilir, test kümesine o haliyle uygulanır; test sonuçlarına bakarak ayar yapılmaz.
+- Ceyda Öztürk
+- Kübra Nur Sülük
+- Neva Şahin
+- Hilal Kurt
 
-## Kurallar
-- API anahtarları koda veya notebook'a yazılmaz; Colab "Secrets" veya `.env` kullanılır.
-- Her deney sabit seed ile çalışır, sonuçlar `experiments/results/` altına yazılır.
+Dokuz Eylül University, Department of Management Information Systems, YBS 4015 Artificial Intelligence, December 2026.
+
+## Acknowledgements
+
+TruthfulQA (Lin, Hilton and Evans, 2022), RAGTruth (Niu et al., 2024), SelfCheckGPT (Manakul et al., 2023), LangGraph,
+FAISS, Sentence-Transformers and Wikipedia (CC BY-SA). The LLMs were served through Groq's free tier.
